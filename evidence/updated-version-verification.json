@@ -1,0 +1,21 @@
+{
+  "verified_utc": "2026-11-27T23:27:10.316159+00:00",
+  "sources": {
+    "agp": {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml",
+      "latest_stable": "9.5.3"
+    },
+    "media3": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/maven-metadata.xml",
+      "latest_stable": "1.11.1"
+    },
+    "media3_session": {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-session/maven-metadata.xml",
+      "latest_stable": "1.11.1"
+    },
+    "gradle": {
+      "url": "https://services.gradle.org/versions/current",
+      "latest_stable": "9.9.3"
+    }
+  }
+}

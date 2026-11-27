@@ -7,8 +7,8 @@ android {
         applicationId 'com.smoothprime.privateapp'
         minSdk 26
         targetSdk 37
-        versionCode 1
-        versionName '0.1.0-private'
+        versionCode 2
+        versionName '0.1.1-private'
         testInstrumentationRunner 'com.smoothprime.privateapp.DeviceCheck'
     }
     buildFeatures { buildConfig true }
@@ -33,4 +33,5 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
     implementation 'androidx.media3:media3-ui:1.11.1'
+    implementation 'androidx.media3:media3-session:1.11.1'
 }

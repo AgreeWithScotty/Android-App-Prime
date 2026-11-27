@@ -1,13 +1,15 @@
 {
+  "release": "0.1.1",
   "signed_release_install": true,
+  "upgrade_from_0_1_0_without_uninstall": true,
   "release_launch": "success",
   "cold_launch_output": [
     "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
     "Status: ok",
     "LaunchState: COLD",
     "Activity: com.smoothprime.privateapp/.MainActivity",
-    "TotalTime: 744",
-    "WaitTime: 751",
+    "TotalTime: 497",
+    "WaitTime: 513",
     "Complete"
   ],
   "settings_menu_opened": true,

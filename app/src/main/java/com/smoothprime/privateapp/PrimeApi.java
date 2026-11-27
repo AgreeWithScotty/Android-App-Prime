@@ -31,7 +31,7 @@ final class PrimeApi {
     record Account(String market,String base,String endpoint,boolean global) {}
     record Catalog(List<ProviderDocuments.Title> titles,String next,boolean verified) {}
     record Subtitle(String url,String language,boolean forced) {}
-    record Playback(String manifest,List<Subtitle> subtitles,String securityLevel,String quality,ProviderDocuments.Title title) {}
+    record Playback(String manifest,List<Subtitle> subtitles,String securityLevel,String quality,ProviderDocuments.Title title,WebPlayback session) {}
     static final class ServiceFailure extends IOException {
         final String stage;final int status;final List<String> codes;
         ServiceFailure(String stage,int status,List<String> codes){super("Amazon did not complete "+stage+" (HTTP "+status+").");this.stage=stage;this.status=status;this.codes=codes;}
@@ -39,7 +39,7 @@ final class PrimeApi {
     static final class SignInRequired extends IOException { SignInRequired(){super("Amazon sign-in is not verified");} }
     PrimeApi(Context context,Diagnostics log,String userAgent){
         this.context=context;this.log=log;this.userAgent=userAgent;preferences=context.getSharedPreferences("account",Context.MODE_PRIVATE);
-        String saved=preferences.getString("device","");if(saved.isEmpty()){saved=UUID.randomUUID().toString().replace("-","");preferences.edit().putString("device",saved).apply();}deviceId=saved;
+        String saved=preferences.getString("device","");if(saved.isEmpty()){saved=UUID.randomUUID().toString().replace("-","");preferences.edit().putString("device",saved).apply();}deviceId=saved;log.secret(deviceId);
     }
     static boolean validHttps(String address){
         try{URI u=new URI(address);return "https".equals(u.getScheme())&&u.getHost()!=null&&u.getRawUserInfo()==null&&(u.getPort()==-1||u.getPort()==443)&&!address.contains("\\")&&!Pattern.compile("[\\p{Cntrl} ]").matcher(address).find();}
@@ -68,7 +68,7 @@ final class PrimeApi {
     void markVerified(boolean value){preferences.edit().putBoolean("session_verified",value).apply();}
     Account discover(Diagnostics.Operation op)throws Exception{
         Map<String,String> q=new LinkedHashMap<>();q.put("deviceTypeID","A28RQHJKHM2A2W");q.put("deviceID",deviceId);q.put("firmware","1");q.put("version","1");q.put("supportedLocales","en_US");q.put("format","json");
-        JSONObject response=json(request("https://atv-ps.amazon.com/cdp/usage/v3/GetAppStartupConfig?"+query(q),null,headers(),"region_discovery",op,8*1024*1024));
+        JSONObject response=json(request("https://atv-ps.amazon.com/cdp/usage/v3/GetAppStartupConfig?"+query(q),null,headers(),"region_discovery",op,8*1024*1024),op,"region_discovery");
         log.event("region_structure","region_discovery","observed",op,shape(response));
         JSONObject territory=response.getJSONObject("territoryConfig"),customer=response.getJSONObject("customerConfig");
         String market=territory.getString("avMarketplace"),site=territory.getString("defaultVideoWebsite");
@@ -79,7 +79,8 @@ final class PrimeApi {
         if(host.matches("(?:na|eu|fe)\\.primevideo\\.com"))host="primevideo.com";
         String endpoint="https://atv-ps"+suffix+"."+host;
         if(!mediaApi(endpoint))throw new IOException("Unsupported Amazon media endpoint");
-        Account result=new Account(market,"https://www."+host,endpoint,!CLASSIC.contains(market));
+        String savedOrigin=preferences.getString("verified_origin","");
+        Account result=new Account(market,hasVerifiedAccount()&&website(savedOrigin)?savedOrigin:"https://www."+host,endpoint,!CLASSIC.contains(market));
         account=result;
         log.event("account_region","region_discovery","success",op,Diagnostics.object("website",Diagnostics.route(result.base()),"media_endpoint",Diagnostics.route(endpoint),"catalog_class",result.global()?"global":"classic","private_identifiers_omitted",true));
         return result;
@@ -93,6 +94,7 @@ final class PrimeApi {
         boolean authenticated=!doc.signInForm&&doc.signedIn&&cookiePresent(reply.address());
         if(verify&&!authenticated)throw new SignInRequired();
         if(doc.signInForm)throw new SignInRequired();
+        if(authenticated&&account!=null){String actualOrigin="https://"+URI.create(reply.address()).getHost();account=new Account(account.market(),actualOrigin,account.endpoint(),account.global());preferences.edit().putString("verified_origin",actualOrigin).apply();}
         List<ProviderDocuments.Title> titles=doc.catalog(reply.address());
         // First private milestone: a provider storefront, not a fabricated Prime-only catalog.
         if(titles.isEmpty())throw new IOException("Amazon returned no recognized catalog cards. Save the diagnostic report.");
@@ -111,62 +113,16 @@ final class PrimeApi {
     }
     Playback prepare(ProviderDocuments.Title title,Diagnostics.Operation op)throws Exception{
         if(account==null)discover(op);
-        String level=drmLevel(op);String quality=level.equals("L1")?(supportsUhd(op)?"UHD":"HD"):"SD";
-        JSONObject value=json(request(resourceAddress(title.id(),"PlaybackUrls,SubtitleUrls,ForcedNarratives,TransitionTimecodes",level,quality),new byte[0],headers(),"playback_resources",op,8*1024*1024));
-        log.event("media_protocol_structure","playback_resources","observed",op,shape(value));
-        JSONObject playback=value.optJSONObject("playbackUrls");String manifest="";int count=0;
-        if(playback!=null){
-            JSONObject sets=playback.optJSONObject("urlSets");
-            if(sets!=null){List<String> order=new ArrayList<>();String defaultId=playback.optString("defaultUrlSetId");if(sets.has(defaultId))order.add(defaultId);sets.keys().forEachRemaining(k->{if(!order.contains(k))order.add(k);});
-                for(String key:order){JSONObject item=sets.optJSONObject(key);if(item==null)continue;JSONObject urls=item.optJSONObject("urls");JSONObject m=urls==null?item:urls.optJSONObject("manifest");if(m==null)continue;String candidate=m.optString("url");if(validHttps(candidate)){count++;if(manifest.isEmpty())manifest=candidate;}}
-            }
-        }
-        if(manifest.isEmpty()){
-            JSONObject av=value.optJSONObject("audioVideoUrls");JSONArray sets=av==null?null:av.optJSONArray("avCdnUrlSets");
-            if(sets!=null)for(int i=0;i<sets.length();i++){JSONObject set=sets.optJSONObject(i);JSONArray list=set==null?null:set.optJSONArray("avUrlInfoList");if(list==null)continue;
-                for(int j=0;j<list.length();j++){JSONObject m=list.optJSONObject(j);String candidate=m==null?"":m.optString("url");if(validHttps(candidate)){count++;if(manifest.isEmpty())manifest=candidate;}}}
-        }
-        if(manifest.isEmpty())throw new IOException("Amazon returned no supported DASH manifest.");
-        List<Subtitle> subs=new ArrayList<>();
-        for(String key:new String[]{"subtitleUrls","forcedNarratives"}){JSONArray list=value.optJSONArray(key);if(list==null)continue;for(int i=0;i<list.length();i++){JSONObject item=list.optJSONObject(i);if(item!=null&&validHttps(item.optString("url")))subs.add(new Subtitle(item.getString("url"),item.optString("languageCode","und"),key.equals("forcedNarratives")));}}
-        log.event("playback_resources_ready","resource_selection","success",op,Diagnostics.object("manifest_candidates",count,"manifest",Diagnostics.route(manifest),"exact_provider_url",true,"requested_quality",quality,"subtitles",subs.size(),"security_level",level));
-        return new Playback(manifest,subs,level,quality,title);
-    }
-    String resourceAddress(String id,String wanted,String level,String quality)throws IOException{
-        if(account==null||!id.matches("[A-Za-z0-9][A-Za-z0-9_.:-]{0,249}"))throw new IOException("Invalid playback account/title context");
-        Map<String,String> p=new LinkedHashMap<>();
-        p.put("asin",id);p.put("deviceTypeID",WEB_DEVICE);p.put("firmware","1");p.put("deviceID",deviceId);p.put("marketplaceID",account.market());p.put("format","json");p.put("version","2");p.put("gascEnabled",Boolean.toString(account.global()));
-        p.put("resourceUsage","ImmediateConsumption");p.put("consumptionType","Streaming");p.put("deviceDrmOverride","CENC");p.put("deviceStreamingTechnologyOverride","DASH");p.put("deviceProtocolOverride","Https");p.put("deviceBitrateAdaptationsOverride","CVBR,CBR");p.put("audioTrackId","all");p.put("languageFeature","MLFv2");p.put("videoMaterialType","Feature");p.put("desiredResources",wanted);p.put("supportedDRMKeyScheme","DUAL_KEY");p.put("deviceVideoQualityOverride",quality);
-        if(level.equals("L1")){p.put("operatingSystemName","Windows");p.put("deviceVideoCodecOverride",quality.equals("UHD")?"H264,H265":"H264");p.put("deviceHdrFormatsOverride","None");}
-        if(wanted.contains("SubtitleUrls"))p.put("subtitleFormat","TTMLv2");
-        return account.endpoint()+"/cdp/catalog/GetPlaybackResources?"+query(p);
+        String level=drmLevel(op);
+        AndroidPlaybackCapabilities capabilities=AndroidPlaybackCapabilities.read(context,level,log,op);
+        WebPlayback session=new WebPlayback(this,title,level,capabilities.quality(),capabilities);
+        try{return session.prepare(op);}catch(Exception error){session.close();throw error;}
     }
     byte[] license(Playback selected,byte[] challenge,Diagnostics.Operation op)throws Exception{
-        if(challenge.length==0||challenge.length>1024*1024)throw new IOException("Invalid Widevine challenge size");
-        String encoded=android.util.Base64.encodeToString(challenge,android.util.Base64.NO_WRAP);
-        JSONObject value=json(request(resourceAddress(selected.title().id(),"Widevine2License",selected.securityLevel(),selected.quality()),query(headers("widevine2Challenge",encoded)).getBytes(StandardCharsets.UTF_8),
-            headers("Content-Type","application/octet-stream"),"widevine_license",op,4*1024*1024));
-        log.event("license_protocol_structure","widevine_license","observed",op,shape(value));
-        JSONObject wrapped=value.optJSONObject("widevine2License");String license=wrapped==null?"":wrapped.optString("license");
-        if(license.isEmpty())throw new IOException("Amazon did not grant a Widevine license.");
-        byte[] decoded=android.util.Base64.decode(license,android.util.Base64.DEFAULT);
-        if(decoded.length==0||decoded.length>2*1024*1024)throw new IOException("Invalid Widevine license size");
-        log.event("license_received","widevine_license","success",op,Diagnostics.object("challenge_bytes",challenge.length,"license_bytes",decoded.length));return decoded;
+        if(selected.session()==null)throw new IOException("No selected-title playback session");
+        return selected.session().license(challenge,op);
     }
     byte[] image(String url,Diagnostics.Operation op)throws Exception{if(!imageUrl(url))throw new IOException("Untrusted image URL");return request(url,null,headers(),"artwork",op,12*1024*1024).body();}
-    private boolean supportsUhd(Diagnostics.Operation op){
-        boolean secureHevc=false,display4k=false;
-        try{
-            android.media.MediaFormat format=android.media.MediaFormat.createVideoFormat("video/hevc",3840,2160);
-            format.setFeatureEnabled(android.media.MediaCodecInfo.CodecCapabilities.FEATURE_SecurePlayback,true);
-            secureHevc=new android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS).findDecoderForFormat(format)!=null;
-            android.hardware.display.DisplayManager displays=(android.hardware.display.DisplayManager)context.getSystemService(Context.DISPLAY_SERVICE);
-            android.view.Display display=displays.getDisplay(android.view.Display.DEFAULT_DISPLAY);
-            if(display!=null){android.view.Display.Mode mode=display.getMode();display4k=Math.max(mode.getPhysicalWidth(),mode.getPhysicalHeight())>=3840&&Math.min(mode.getPhysicalWidth(),mode.getPhysicalHeight())>=2160;}
-        }catch(Exception e){log.event("uhd_capability_probe","drm_capability","failure",op,Diagnostics.exception(e));}
-        log.event("uhd_capability","drm_capability","observed",op,Diagnostics.object("secure_hevc_2160p_decoder",secureHevc,"current_display_2160p",display4k,"provider_authorization_established",false));
-        return secureHevc&&display4k;
-    }
     Reply request(String address,byte[] body,Map<String,String> headers,String stage,Diagnostics.Operation op,int limit)throws Exception{
         boolean media=mediaApi(address),art=imageUrl(address);String initialHost=URI.create(address).getHost();
         if(!media&&!art&&!website(address))throw new IOException("Untrusted request destination");
@@ -179,8 +135,9 @@ final class PrimeApi {
                     connection.setRequestProperty("User-Agent",userAgent);connection.setRequestProperty("Accept-Encoding","gzip");
                     connection.setRequestProperty("Accept","application/json");
                     for(var h:headers.entrySet())connection.setRequestProperty(h.getKey(),h.getValue());
-                    if(!art){String cookie=CookieManager.getInstance().getCookie(current);if(cookie!=null&&!cookie.isEmpty())connection.setRequestProperty("Cookie",cookie);}
-                    if(media&&account!=null){connection.setRequestProperty("Origin",account.base());connection.setRequestProperty("Referer",account.base()+"/");}
+                    boolean authenticationCookiePresent=!art&&cookiePresent(current);
+                    if(!art){String cookie=CookieManager.getInstance().getCookie(current);if(cookie!=null&&!cookie.isEmpty()){connection.setRequestProperty("Cookie",cookie);for(String entry:cookie.split(";")){String[] parts=entry.trim().split("=",2);if(parts.length==2)log.secret(parts[1]);}}}
+                    if(media&&account!=null){if(!headers.containsKey("Origin"))connection.setRequestProperty("Origin",account.base());if(!headers.containsKey("Referer"))connection.setRequestProperty("Referer",account.base()+"/");}
                     if(body!=null){connection.setRequestMethod("POST");connection.setDoOutput(true);try(OutputStream output=connection.getOutputStream()){output.write(body);}}
                     int status=connection.getResponseCode();op.check();
                     if(!art)for(var h:connection.getHeaderFields().entrySet())if(h.getKey()!=null&&h.getKey().equalsIgnoreCase("Set-Cookie"))for(String cookie:h.getValue())CookieManager.getInstance().setCookie(current,cookie);
@@ -195,7 +152,9 @@ final class PrimeApi {
                     if(raw==null)bytes=new byte[0];else try(InputStream input="gzip".equalsIgnoreCase(connection.getContentEncoding())?new GZIPInputStream(raw):raw;ByteArrayOutputStream out=new ByteArrayOutputStream()){
                         byte[] buffer=new byte[16384];int read;while((read=input.read(buffer))!=-1){op.check();if(out.size()+read>limit)throw new IOException("Provider response exceeded size limit");out.write(buffer,0,read);}bytes=out.toByteArray();}
                     List<String> codes=errorCodes(bytes);
-                    log.event("http_request",stage,status>=200&&status<300?"success":"failure",op,Diagnostics.object("attempt_id",attempt,"http_status",status,"duration_ms",SystemClock.elapsedRealtime()-begin,"redirect_chain",redirects,"response_bytes",bytes.length,"content_type",contentKind(connection.getContentType()),"server_error_codes",new JSONArray(codes)));
+                    log.event("http_request",stage,status>=200&&status<300&&codes.isEmpty()?"success":"failure",op,Diagnostics.object("attempt_id",attempt,"http_status",status,"method",connection.getRequestMethod(),"request_bytes",body==null?0:body.length,"authentication_cookie_present",authenticationCookiePresent,
+                        "origin",headers.containsKey("Origin")?Diagnostics.route(headers.get("Origin")):media&&account!=null?Diagnostics.route(account.base()):null,
+                        "duration_ms",SystemClock.elapsedRealtime()-begin,"redirect_chain",redirects,"response_bytes",bytes.length,"content_type",contentKind(connection.getContentType()),"server_error_codes",new JSONArray(codes),"server_errors",media?safeErrors(bytes):new JSONArray()));
                     if(status<200||status>=300)throw new ServiceFailure(stage,status,codes);
                     return new Reply(bytes,current,status,connection.getContentType());
                 }finally{op.remove(connection);connection.disconnect();}
@@ -203,15 +162,36 @@ final class PrimeApi {
             throw new IOException("Provider redirect limit exceeded");
         }catch(Exception e){log.event("request_exception",stage,op.cancelled.get()?"cancelled":"failure",op,Diagnostics.object("attempt_id",attempt,"duration_ms",SystemClock.elapsedRealtime()-begin,"route",Diagnostics.route(address),"redirect_chain",redirects,"exception",Diagnostics.exception(e)));throw e;}
     }
-    private JSONObject json(Reply response)throws Exception{
-        JSONObject value=new JSONObject(response.text());
+    JSONObject json(Reply response,Diagnostics.Operation op,String stage)throws Exception{
+        JSONObject value;
+        try{value=new JSONObject(response.text());registerPrivate(value);}
+        catch(JSONException error){log.event("json_decode_failed",stage,"failure",op,Diagnostics.object("http_status",response.status(),"response_bytes",response.body().length,"exception",Diagnostics.exception(error)));throw error;}
         List<String> errors=errorCodes(response.body());
-        JSONObject by=value.optJSONObject("errorsByResource");boolean failed=value.has("error")||value.has("errors")||(by!=null&&(by.has("PlaybackUrls")||by.has("AudioVideoUrls")||by.has("Widevine2License")));
-        if(failed){log.event("provider_refusal","media_protocol","failure",null,Diagnostics.object("http_status",response.status(),"server_error_codes",new JSONArray(errors),"protocol",shape(value)));throw new ServiceFailure("media protocol",response.status(),errors);}
+        JSONObject by=value.optJSONObject("errorsByResource");boolean failed=failure(value.opt("error"))||failure(value.opt("errors"))||(by!=null&&(failure(by.opt("PlaybackUrls"))||failure(by.opt("AudioVideoUrls"))||failure(by.opt("Widevine2License"))));
+        for(String key:new String[]{"vodPlaylistedPlaybackUrls","widevineLicense"}){JSONObject resource=value.optJSONObject(key);if(resource!=null&&(failure(resource.opt("error"))||failure(resource.opt("errors"))||Boolean.FALSE.equals(resource.opt("ok"))))failed=true;}
+        log.event(failed?"provider_refusal":"media_protocol_parsed",stage,failed?"failure":"success",op,Diagnostics.object("http_status",response.status(),"server_error_codes",new JSONArray(errors),"server_errors",failed?safeErrors(response.body()):new JSONArray(),"protocol",shape(value)));
+        if(failed)throw new ServiceFailure(stage,response.status(),errors);
         return value;
     }
+    static boolean failure(Object value){return value!=null&&value!=JSONObject.NULL&&(!(value instanceof JSONObject o)||o.length()>0)&&(!(value instanceof JSONArray a)||a.length()>0)&&(!(value instanceof String s)||!s.isEmpty())&&!Boolean.FALSE.equals(value);}
+    private void registerPrivate(Object value){
+        ArrayDeque<Object> stack=new ArrayDeque<>();stack.push(value);int count=0;
+        while(!stack.isEmpty()&&count++<100000){Object item=stack.pop();if(item instanceof JSONObject object){Iterator<String> keys=object.keys();while(keys.hasNext()){String key=keys.next();Object v=object.opt(key);if(v instanceof JSONObject||v instanceof JSONArray)stack.push(v);
+            else if(v instanceof String text&&key.toLowerCase(Locale.ROOT).matches(".*(?:token|cookie|customer|device|secret|envelope|license|challenge|account|email).*"))log.secret(text);}}
+            else if(item instanceof JSONArray array)for(int i=0;i<array.length();i++){Object v=array.opt(i);if(v instanceof JSONObject||v instanceof JSONArray)stack.push(v);}}
+    }
+    private JSONArray safeErrors(byte[] bytes){
+        JSONArray result=new JSONArray();
+        try{Object root=new JSONTokener(new String(bytes,StandardCharsets.UTF_8)).nextValue();registerPrivate(root);ArrayDeque<Object[]> stack=new ArrayDeque<>();stack.push(new Object[]{root,false});int count=0;
+            while(!stack.isEmpty()&&count++<10000&&result.length()<12){Object[] entry=stack.pop();Object value=entry[0];boolean inError=(boolean)entry[1];
+                if(value instanceof JSONObject object){JSONObject safe=new JSONObject();Iterator<String> keys=object.keys();while(keys.hasNext()){String key=keys.next();Object v=object.opt(key);boolean childError=inError||key.toLowerCase(Locale.ROOT).contains("error");
+                    if(v instanceof JSONObject||v instanceof JSONArray)stack.push(new Object[]{v,childError});else if(inError&&Arrays.asList("errorCode","error_code","code","type","message","reason").contains(key)&&v instanceof String text)Diagnostics.put(safe,key,log.safeMessage(text));}
+                    if(safe.length()>0)result.put(safe);
+                }else if(value instanceof JSONArray array)for(int i=0;i<array.length();i++){Object v=array.opt(i);if(v instanceof JSONObject||v instanceof JSONArray)stack.push(new Object[]{v,inError});}}
+        }catch(Exception ignored){}return result;
+    }
     static JSONObject shape(JSONObject value){
-        JSONArray keys=new JSONArray();int other=0;Set<String> known=new HashSet<>(Arrays.asList("territoryConfig","customerConfig","playbackUrls","audioVideoUrls","subtitleUrls","forcedNarratives","widevine2License","errorsByResource","error","errors","message","code","type","urlSets","defaultUrlSetId","license"));
+        JSONArray keys=new JSONArray();int other=0;Set<String> known=new HashSet<>(Arrays.asList("territoryConfig","customerConfig","playbackUrls","audioVideoUrls","subtitleUrls","forcedNarratives","widevine2License","errorsByResource","error","errors","message","code","type","urlSets","defaultUrlSetId","license","globalParameters","playbackEnvelope","vodPlaylistedPlaybackUrlsRequest","widevineServiceCertificateRequest","timedTextUrlsRequest","playbackDataRequest","auditPingsRequest","transitionTimecodesRequest","vodPlaylistedPlaybackUrls","widevineServiceCertificate","widevineLicense","sessionization","timedTextUrls","result","ok"));
         Iterator<String> iter=value.keys();while(iter.hasNext()){String k=iter.next();if(known.contains(k))keys.put(k);else other++;}return Diagnostics.object("known_fields",keys,"other_fields",other);
     }
     static List<String> errorCodes(byte[] body){

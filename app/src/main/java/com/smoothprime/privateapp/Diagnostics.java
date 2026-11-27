@@ -18,6 +18,16 @@ final class Diagnostics {
     private volatile boolean writeFailed;
     private final List<String> memory = new ArrayList<>();
     private final String run = UUID.randomUUID().toString();
+    private final Set<String> secrets=Collections.synchronizedSet(new HashSet<>());
+    void secret(String value){if(value!=null&&value.length()>=4)secrets.add(value);}
+    String safeMessage(String value){
+        if(value==null)return "";String result=value;
+        synchronized(secrets){for(String secret:secrets)result=result.replace(secret,"[redacted]");}
+        result=result.replaceAll("https?://[^\\s<>\"]+","[redacted-url]").replaceAll("[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+","[redacted-email]")
+            .replaceAll("\\b[A-Za-z0-9_-]{24,}\\b","[redacted-id]").replaceAll("\\b[A-Z0-9]{8,32}\\b","[redacted-id]")
+            .replaceAll("\\b[0-9]{4,}\\b","[redacted-number]").replaceAll("[\\p{Cntrl}]"," ");
+        return result.length()>600?result.substring(0,600):result;
+    }
     private static final Set<String> ROUTES = new HashSet<>(Arrays.asList(
         "cdp","usage","v3","GetAppStartupConfig","catalog","GetPlaybackResources","UpdateStream",
         "playback","prs","GetVodPlaybackResources","drm-vod","GetWidevineLicense","storefront","subscription",
@@ -71,7 +81,7 @@ final class Diagnostics {
                 path.append('/').append(ROUTES.contains(segment)?segment:"[redacted]");
             }
             Set<String> known=new HashSet<>(Arrays.asList("deviceTypeID","firmware","format","version","gascEnabled",
-                "asin","deviceID","marketplaceID","desiredResources","resourceUsage","consumptionType","deviceDrmOverride",
+                "asin","titleId","deviceID","marketplaceID","desiredResources","resourceUsage","consumptionType","deviceDrmOverride",
                 "deviceStreamingTechnologyOverride","deviceProtocolOverride","deviceVideoQualityOverride","subtitleFormat"));
             JSONArray query=new JSONArray();int other=0;
             for(String p:Optional.ofNullable(u.getRawQuery()).orElse("").split("&")) {

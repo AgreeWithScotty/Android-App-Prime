@@ -1,6 +1,8 @@
 package com.smoothprime.privateapp;
 
 import android.content.Context;
+import android.content.Intent;
+import android.app.PendingIntent;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,12 +17,13 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.drm.*;
 import androidx.media3.exoplayer.source.*;
 import androidx.media3.ui.PlayerView;
+import androidx.media3.session.MediaSession;
 import java.io.IOException;
 import java.util.*;
 
 @OptIn(markerClass=UnstableApi.class)
 final class PrimePlayer {
-    interface Callback {void failed(Throwable error);void ended();}
+    interface Callback {void failed(Throwable error);void ended();default void firstFrame(){}}
     private final Context context;
     private final PrimeApi api;
     private final Diagnostics log;
@@ -30,6 +33,8 @@ final class PrimePlayer {
     ExoPlayer player;
     PlayerView view;
     private boolean closed,firstFrame,keysLoaded;
+    private PrimeApi.Playback playbackSession;
+    private MediaSession mediaSession;
     private long started=SystemClock.elapsedRealtime();
     private final Runnable sample=new Runnable(){@Override public void run(){
         if(closed||player==null)return;
@@ -40,6 +45,7 @@ final class PrimePlayer {
     }};
     PrimePlayer(Context context,PrimeApi api,Diagnostics.Operation op,Callback callback){this.context=context;this.api=api;this.log=api.log;this.op=op;this.callback=callback;}
     void open(PrimeApi.Playback selected,ViewGroup root){
+        playbackSession=selected;
         MediaDrmCallback license=new MediaDrmCallback(){
             @Override public MediaDrmCallback.Response executeProvisionRequest(UUID uuid,ExoMediaDrm.ProvisionRequest request)throws MediaDrmCallbackException{
                 // Provision only through the exact default URL declared by Android's installed Widevine CDM.
@@ -62,6 +68,9 @@ final class PrimePlayer {
         DefaultMediaSourceFactory media=new DefaultMediaSourceFactory(new DefaultDataSource.Factory(context,new LoggingSourceFactory()))
             .setDrmSessionManagerProvider(item->drm);
         player=new ExoPlayer.Builder(context).setMediaSourceFactory(media).build();
+        player.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS);
+        PendingIntent returnToApp=PendingIntent.getActivity(context,0,new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        mediaSession=new MediaSession.Builder(context,player).setId("smooth-prime-playback").setSessionActivity(returnToApp).build();
         view=new PlayerView(context);view.setPlayer(player);view.setUseController(true);view.setShowSubtitleButton(true);
         root.addView(view,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));view.requestFocus();
         player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),true);
@@ -70,6 +79,7 @@ final class PrimePlayer {
             @Override public void onDrmSessionManagerError(EventTime time,Exception e){log.event("drm_session_error","drm_session","failure",op,Diagnostics.exception(e));}
             @Override public void onRenderedFirstFrame(EventTime eventTime,Object output,long renderTimeMs){
                 firstFrame=true;log.event("first_video_frame","rendered_playback","success",op,Diagnostics.object("startup_ms",SystemClock.elapsedRealtime()-started,"position_ms",player==null?0:player.getCurrentPosition(),"keys_loaded",keysLoaded));
+                callback.firstFrame();
             }
             @Override public void onLoadError(EventTime time,LoadEventInfo info,MediaLoadData data,IOException error,boolean canceled){
                 Integer status=error instanceof HttpDataSource.InvalidResponseCodeException h?h.responseCode:null;
@@ -86,6 +96,7 @@ final class PrimePlayer {
         for(PrimeApi.Subtitle sub:selected.subtitles())subtitles.add(new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub.url()))
             .setMimeType(MimeTypes.APPLICATION_TTML).setLanguage(sub.language()).setSelectionFlags(sub.forced()?C.SELECTION_FLAG_FORCED:0).build());
         MediaItem item=new MediaItem.Builder().setUri(selected.manifest()).setMimeType(MimeTypes.APPLICATION_MPD)
+            .setMediaMetadata(new MediaMetadata.Builder().setTitle(selected.title().name()).build())
             .setDrmConfiguration(new MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).build())
             .setSubtitleConfigurations(subtitles).build();
         player.setMediaItem(item);player.prepare();player.play();main.postDelayed(sample,10000);
@@ -100,9 +111,9 @@ final class PrimePlayer {
         if(closed)return;closed=true;main.removeCallbacks(sample);long begin=SystemClock.elapsedRealtime();
         long position=player==null?0:Math.max(0,player.getCurrentPosition());int frames=player==null||player.getVideoDecoderCounters()==null?0:player.getVideoDecoderCounters().renderedOutputBufferCount;
         op.cancel();
-        try{if(view!=null){view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(player!=null)player.release();}
+        try{if(view!=null){view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(mediaSession!=null){mediaSession.release();mediaSession=null;}if(player!=null)player.release();}
         catch(Exception e){log.event("player_release","shutdown","failure",op,Diagnostics.exception(e));}
-        finally{player=null;view=null;op.finish(log,outcome,Diagnostics.object("position_ms",position,"rendered_frames",frames,"first_frame",firstFrame,"keys_loaded",keysLoaded,"shutdown_ms",SystemClock.elapsedRealtime()-begin));}
+        finally{player=null;view=null;if(playbackSession!=null){playbackSession.session().close();playbackSession=null;}op.finish(log,outcome,Diagnostics.object("position_ms",position,"rendered_frames",frames,"first_frame",firstFrame,"keys_loaded",keysLoaded,"shutdown_ms",SystemClock.elapsedRealtime()-begin));}
     }
     private final class LoggingSourceFactory implements DataSource.Factory {
         @Override public DataSource createDataSource(){

@@ -1,10 +1,13 @@
 {
-  "scope": "private local artifacts only; no uploads",
+  "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
+  "app_version": "0.1.1-private",
+  "version_code": 2,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.0.apk",
-    "bytes": 5979836,
-    "sha256": "9c8c9808d940d096cd677835c61e3a6505ce325ae9a183b981bc4763b555ad9d",
+    "name": "SmoothPrime-Android-Private-0.1.1.apk",
+    "bytes": 7008443,
+    "sha256": "88570f82e73b14345ff921d32f01a1f02ce55fcf43b090fa2b55282168101417",
     "signature_verified": true,
+    "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
     "assets_exact": true,
     "zip_crc_valid": true
@@ -40,7 +43,7 @@
   },
   "live_device_check": {
     "android_api": 36,
-    "live_public_catalog_cards": 147,
+    "live_public_catalog_cards": 180,
     "account_sign_in_verified": false,
     "amazon_playback_verified": false,
     "website": {
@@ -50,18 +53,20 @@
       "query_fields": [],
       "other_query_fields": 0
     },
-    "first_public_title": "A Charlie Brown Thanksgiving"
+    "first_public_title": "Madden"
   },
   "release_smoke": {
+    "release": "0.1.1",
     "signed_release_install": true,
+    "upgrade_from_0_1_0_without_uninstall": true,
     "release_launch": "success",
     "cold_launch_output": [
       "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
       "Status: ok",
       "LaunchState: COLD",
       "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 744",
-      "WaitTime: 751",
+      "TotalTime: 497",
+      "WaitTime: 513",
       "Complete"
     ],
     "settings_menu_opened": true,
@@ -81,9 +86,24 @@
     "navigation_source": "Actual provider-declared auth-redirect link; HTTPS Amazon ap/signin observed",
     "crash_log_empty": true
   },
-  "account_sign_in_verified": false,
-  "amazon_playback_verified": false,
-  "onn_device_tested": false,
+  "public_playback_contract": {
+    "credentials_used": false,
+    "authenticated_playback_verified": false,
+    "selected_title_source": "previous_real_public_provider_link",
+    "resources_obtained": true,
+    "manifest_is_exact_provider_url": true,
+    "measured_security_level": "L3",
+    "native_first_frame_rendered": true,
+    "native_playback_check_timed_out": false,
+    "observed_utc": "2026-11-27T23:38:36.255273Z",
+    "widevine_license_received": true,
+    "native_drm_keys_loaded": true,
+    "first_frame_startup_ms": 1733,
+    "scope": "Real public provider feature, native Widevine L3 and Media3 on isolated emulator; no account or ONN quality claim"
+  },
+  "previous_0_1_0_account_sign_in_verified_by_device_report": true,
+  "updated_authenticated_playback_verified": false,
+  "updated_onn_device_tested": false,
   "full_pixel_parity_certified": false,
   "key_policy": "Signing key remains in private-signing and is excluded from all artifacts."
 }

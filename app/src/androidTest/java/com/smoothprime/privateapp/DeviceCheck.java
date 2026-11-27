@@ -10,7 +10,8 @@ import java.nio.charset.StandardCharsets;
 
 /** Real emulator + real public provider responses. No credentials, fake HTTP, or playback-success assertions. */
 public final class DeviceCheck extends Instrumentation {
-    @Override public void onCreate(Bundle args){super.onCreate(args);start();}
+    private boolean playbackContract;
+    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));start();}
     @Override public void onStart(){
         Bundle result=new Bundle();Diagnostics log=new Diagnostics(getTargetContext());Diagnostics.Operation op=new Diagnostics.Operation("public_provider_device_check");
         try{
@@ -20,6 +21,36 @@ public final class DeviceCheck extends Instrumentation {
             PrimeApi api=new PrimeApi(getTargetContext(),log,ua[0]);
             PrimeApi.Account account=api.discover(op);
             PrimeApi.Catalog catalog=api.catalog("",op,false);
+            if(playbackContract){
+                // This public detail link and its FREE feature action were observed
+                // in the real provider response; no stream or HTTP result is mocked.
+                Diagnostics.Operation playback=new Diagnostics.Operation("public_playback_contract_check");
+                JSONObject contract=Diagnostics.object("credentials_used",false,"authenticated_playback_verified",false,"selected_title_source","previous_real_public_provider_link");
+                try{
+                    PrimeApi.Playback media=api.prepare(new ProviderDocuments.Title("0H4ZVIGOQLCA0IGQUWZ7FZ5PG1","Public provider contract check","https://www.primevideo.com/detail/0H4ZVIGOQLCA0IGQUWZ7FZ5PG1","","","","episode",""),playback);
+                    Diagnostics.put(contract,"resources_obtained",true);Diagnostics.put(contract,"manifest_is_exact_provider_url",PrimeApi.validHttps(media.manifest()));Diagnostics.put(contract,"measured_security_level",media.securityLevel());
+                    java.util.concurrent.CountDownLatch completed=new java.util.concurrent.CountDownLatch(1);
+                    java.util.concurrent.atomic.AtomicBoolean rendered=new java.util.concurrent.atomic.AtomicBoolean();
+                    java.util.concurrent.atomic.AtomicReference<Throwable> error=new java.util.concurrent.atomic.AtomicReference<>();
+                    PrimePlayer[] player={null};
+                    java.lang.reflect.Field rootField=MainActivity.class.getDeclaredField("root");rootField.setAccessible(true);
+                    android.view.ViewGroup root=(android.view.ViewGroup)rootField.get(activity);
+                    runOnMainSync(()->{
+                        player[0]=new PrimePlayer(activity,api,playback,new PrimePlayer.Callback(){
+                            public void failed(Throwable failure){error.set(failure);completed.countDown();}
+                            public void ended(){completed.countDown();}
+                            public void firstFrame(){rendered.set(true);completed.countDown();}
+                        });player[0].open(media,root);
+                    });
+                    boolean terminal=completed.await(40,java.util.concurrent.TimeUnit.SECONDS);
+                    Diagnostics.put(contract,"native_first_frame_rendered",rendered.get());
+                    Diagnostics.put(contract,"native_playback_check_timed_out",!terminal);
+                    if(error.get()!=null)Diagnostics.put(contract,"native_player_failure",Diagnostics.exception(error.get()));
+                    runOnMainSync(()->player[0].close(rendered.get()?"success":error.get()!=null?"failure":"cancelled"));
+                }catch(PrimeApi.ServiceFailure failure){Diagnostics.put(contract,"resources_obtained",false);Diagnostics.put(contract,"server_error_codes",new JSONArray(failure.codes));Diagnostics.put(contract,"failure_stage",failure.stage);playback.finish(log,"failure",contract);}
+                catch(Exception failure){Diagnostics.put(contract,"resources_obtained",false);Diagnostics.put(contract,"exception",Diagnostics.exception(failure));playback.finish(log,"failure",contract);}
+                try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"public-playback-contract.json"))){out.write(contract.toString(2).getBytes(StandardCharsets.UTF_8));}
+            }
             JSONObject facts=Diagnostics.object("android_api",Build.VERSION.SDK_INT,"live_public_catalog_cards",catalog.titles().size(),
                 "account_sign_in_verified",false,"amazon_playback_verified",false,"website",Diagnostics.route(account.base()),"first_public_title",catalog.titles().get(0).name());
             log.event("real_public_provider_check","catalog_parse","success",op,facts);

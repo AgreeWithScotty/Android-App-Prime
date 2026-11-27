@@ -1,12 +1,38 @@
 # SMooth Prime — private Android TV test
 
-Private, sideload-only Android TV app for the ONN 4K Pro. Nothing in this project
-uploads code or builds, creates a public release, changes PrimeScene, or updates
-ScottyWins. The Kodi application and its existing repairs are unchanged.
+Sideload-only Android TV test app for the ONN 4K Pro. The user authorizes its
+source and signed test APK on `AgreeWithScotty/Andoid-App-Prime/main` and `testing`, including
+when that repository is public. This does not authorize a release-branch upload,
+public release-channel promotion, or a ScottyWins update. The Kodi application
+and its existing repairs are unchanged. Local signing keys remain excluded.
+
+## Current update: 0.1.1-private
+
+The selected title now supplies its own feature playback envelope. The app sends
+Amazon's current VOD JSON request, retains the session handoff, and binds the
+native Android license challenge to that exact session. It reports Android
+capabilities directly and uses native Media3/MediaSession controls. See
+[Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
+
+Install this APK **over the existing app**. The package ID and signing key are
+unchanged, and the version code increases to 2. Keep the working sign-in data.
+
+[Download APK](https://github.com/AgreeWithScotty/Andoid-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.1.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Andoid-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.1-source.zip)
+
+## Branches
+
+- `main` = new builds
+- `testing` = test channel
+- `release` = public channel
+
+This update targets main/testing only. Release and ScottyWins are excluded.
+
+The existing **Update repository** Actions workflow runs manually. Its stable download links are [public APK](https://github.com/AgreeWithScotty/Andoid-App-Prime/releases/latest/download/SmoothPrime.apk) and [testing APK](https://github.com/AgreeWithScotty/Andoid-App-Prime/releases/download/testing/SmoothPrime-testing.apk). This branch update does not run that workflow; these links reflect its most recent manual run.
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.0.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.1.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Select **MOVIES** or **SETTINGS → Sign in**.
@@ -55,10 +81,16 @@ account sign-in and protected playback. `evidence/catalog-render.png` is an
 actual emulator screenshot. Compiler, Android lint, APK signature and contents
 checks are recorded in `evidence/package-validation.json` when packaged.
 
-No Amazon account has been entered in the emulator. Successful authenticated
-sign-in, a granted Amazon DRM license, rendered Amazon video, ONN remote behavior,
-HD/UHD quality, and complete visual parity still require a real ONN run. The
-emulator/public catalog check is not evidence for those claims.
+The real 0.1.0 Android device report confirms successful sign-in and 72 catalog
+cards; its two legacy resource requests failed before a manifest/license.
+The updated authenticated playback path and HD/UHD quality still require a real
+ONN run. Public provider/emulator checks are identified separately and do not
+establish protected playback on the user's account.
+
+The updated native path obtained an actual provider manifest and Widevine license,
+loaded DRM keys, and rendered the first video frame for a public feature on the
+credential-free emulator. See `evidence/public-playback-contract.json`. This is an
+L3 emulator result; signed-in ONN L1 playback and HD/UHD remain unverified.
 
 Reports contain release/environment, run/operation/attempt IDs, stages, timings,
 HTTP status, redacted destinations/redirects, parser structure, safe server error
@@ -101,7 +133,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.0.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.1.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

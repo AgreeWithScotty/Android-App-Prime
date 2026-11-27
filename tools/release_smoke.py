@@ -9,7 +9,11 @@ def main():
     adb('shell','am','force-stop','com.smoothprime.privateapp')
     adb('uninstall','com.smoothprime.privateapp.test',check=False)
     adb('uninstall','com.smoothprime.privateapp')
-    installed=adb('install',str(ROOT/'dist/SmoothPrime-Android-Private-0.1.0.apk'))
+    baseline=adb('install',str(ROOT/'dist/SmoothPrime-Android-Private-0.1.0.apk'))
+    assert 'Success' in baseline
+    current=ROOT/'app/build/outputs/apk/release/output-metadata.json'
+    version=json.loads(current.read_text())['elements'][0]['versionName'].removesuffix('-private')
+    installed=adb('install','-r',str(ROOT/'dist'/f'SmoothPrime-Android-Private-{version}.apk'))
     assert 'Success' in installed
     launched=adb('shell','am','start','-W','-n','com.smoothprime.privateapp/.MainActivity')
     assert 'Status: ok' in launched
@@ -24,7 +28,7 @@ def main():
     report=adb('exec-out','cat','/sdcard/private-release-report-ui.xml')
     assert 'Complete diagnostic report' in report
     assert 'report_status' in report and 'logging_failure' in report
-    facts={'signed_release_install':True,'release_launch':'success','cold_launch_output':launched.strip().splitlines(),
+    facts={'release':version,'signed_release_install':True,'upgrade_from_0_1_0_without_uninstall':True,'release_launch':'success','cold_launch_output':launched.strip().splitlines(),
            'settings_menu_opened':True,'complete_report_view_opened':True,'emulator':'Android TV API 36 x86_64',
            'account_sign_in_verified':False,'amazon_playback_verified':False,'onn_device_tested':False}
     (ROOT/'evidence/release-smoke.json').write_text(json.dumps(facts,indent=2)+'\n')

@@ -7,9 +7,11 @@ import java.util.regex.*;
 
 /** Bounded JSON traversal ported from the current Smooth Prime provider reader. */
 final class ProviderDocuments {
-    record Node(JSONObject value,int depth) {}
+    record Located(JSONObject value,List<Object> path) {}
+    record Feature(String title,String envelope,boolean canonicalAlias,String identityBinding,int ordinal,int candidates) {}
     record Title(String id,String name,String detail,String image,String hero,String plot,String type,String year) {}
     final List<JSONObject> nodes=new ArrayList<>();
+    final List<Located> locations=new ArrayList<>();
     int scripts,parseFailures; boolean truncated, signedIn, signInForm;
     private static final Pattern SCRIPTS=Pattern.compile("<script\\b([^>]*)>(.*?)</script\\s*>",Pattern.CASE_INSENSITIVE|Pattern.DOTALL);
     private static final Pattern DETAIL=Pattern.compile("/(?:detail|dp)/([A-Za-z0-9][A-Za-z0-9_.:-]{0,127})(?:/|$)");
@@ -34,16 +36,52 @@ final class ProviderDocuments {
         }
     }
     private void add(Object root){
-        ArrayDeque<Object[]> stack=new ArrayDeque<>();stack.push(new Object[]{root,0});int visited=0;
+        ArrayDeque<Object[]> stack=new ArrayDeque<>();stack.push(new Object[]{root,0,Collections.emptyList()});int visited=0;
         while(!stack.isEmpty()){
             Object[] entry=stack.pop();Object value=entry[0];int depth=(int)entry[1];
+            @SuppressWarnings("unchecked") List<Object> path=(List<Object>)entry[2];
             if(++visited>100000||nodes.size()>60000){truncated=true;break;}
             if(depth>40){truncated=true;continue;}
             if(value instanceof JSONObject o){
-                nodes.add(o);List<String> keys=new ArrayList<>();o.keys().forEachRemaining(keys::add);
-                for(int i=keys.size()-1;i>=0;i--){Object v=o.opt(keys.get(i));if(v instanceof JSONObject||v instanceof JSONArray)stack.push(new Object[]{v,depth+1});}
-            }else if(value instanceof JSONArray a)for(int i=a.length()-1;i>=0;i--){Object v=a.opt(i);if(v instanceof JSONObject||v instanceof JSONArray)stack.push(new Object[]{v,depth+1});}
+                nodes.add(o);locations.add(new Located(o,path));List<String> keys=new ArrayList<>();o.keys().forEachRemaining(keys::add);
+                for(int i=keys.size()-1;i>=0;i--){String key=keys.get(i);Object v=o.opt(key);if(v instanceof JSONObject||v instanceof JSONArray)stack.push(new Object[]{v,depth+1,child(path,key)});}
+            }else if(value instanceof JSONArray a)for(int i=a.length()-1;i>=0;i--){Object v=a.opt(i);if(v instanceof JSONObject||v instanceof JSONArray)stack.push(new Object[]{v,depth+1,child(path,i)});}
         }
+    }
+    private static List<Object> child(List<Object> path,Object key){List<Object> result=new ArrayList<>(path);result.add(key);return result;}
+    Feature feature(String identifier)throws java.io.IOException{
+        record Candidate(String title,String envelope,boolean alias,String binding,int score,int ordinal) {}
+        List<Candidate> candidates=new ArrayList<>();
+        for(Located located:locations){JSONObject node=located.value();List<Object> path=located.path();
+            Object opaque=node.opt("playbackEnvelope");if(opaque instanceof JSONObject wrapper)opaque=first(wrapper,"envelope","playbackEnvelope","value");
+            String title=first(node,"playbackID","titleID");
+            boolean feature="Feature".equals(node.optString("videoMaterialType"))||Boolean.FALSE.equals(node.opt("isTrailer"));
+            boolean mainPrimary=path.size()>6&&path.subList(0,5).equals(Arrays.asList("body","atf","state","action","atf"))&&"primaryActions".equals(path.get(6));
+            boolean alias=title.startsWith("amzn1.dv.gti.")&&mainPrimary&&title.equals(path.get(5));
+            String declaredUrl=resolve("https://www.primevideo.com",node.optString("playbackURL",""));
+            boolean declaredLink=mainPrimary&&PrimeApi.website(declaredUrl)&&Objects.equals(id(declaredUrl),identifier);
+            if(!feature||Boolean.TRUE.equals(node.opt("isTrailer"))||"Trailer".equals(node.optString("videoMaterialType"))||!(opaque instanceof String envelope)||envelope.isEmpty()||envelope.length()>1024*1024||title.isEmpty()
+                ||!(title.equals(identifier)||path.contains(identifier)||alias||declaredLink)||path.contains("secondaryActions")||path.contains("autoplayTrailerHero")||(!title.equals(identifier)&&!title.startsWith("amzn1.dv.gti.")))continue;
+            String entitlement=node.optString("entitlementType");
+            int score=(path.contains("primaryActions")?0:4)+(title.equals(identifier)?0:2)+(Arrays.asList("PRIME","PURCHASE","RENTAL","SUBSCRIPTION","FREE").contains(entitlement)?0:1);
+            String binding=title.equals(identifier)?"exact_playback_id":path.contains(identifier)?"selected_path_identity":alias?"canonical_main_page_alias":"provider_primary_playback_link";
+            candidates.add(new Candidate(title,envelope,alias,binding,score,candidates.size()));
+        }
+        candidates.sort(Comparator.comparingInt(Candidate::score));
+        if(candidates.isEmpty())throw new java.io.IOException("The selected title has no provider feature playback envelope");
+        Candidate best=candidates.get(0);
+        for(Candidate c:candidates)if(c.score()==best.score()&&!c.title().equals(best.title()))throw new java.io.IOException("The selected page has conflicting feature identities");
+        return new Feature(best.title(),best.envelope(),best.alias(),best.binding(),best.ordinal(),candidates.size());
+    }
+    JSONObject featureFacts(String identifier){
+        int envelopes=0,features=0,primary=0,exact=0,mainAliases=0;
+        for(Located located:locations){JSONObject node=located.value();if(!node.has("playbackEnvelope"))continue;envelopes++;
+            String title=first(node,"playbackID","titleID");List<Object> path=located.path();
+            if(Boolean.FALSE.equals(node.opt("isTrailer"))||"Feature".equals(node.optString("videoMaterialType")))features++;
+            if(path.contains("primaryActions"))primary++;if(title.equals(identifier))exact++;
+            if(title.startsWith("amzn1.dv.gti.")&&path.size()>6&&path.subList(0,5).equals(Arrays.asList("body","atf","state","action","atf"))&&title.equals(path.get(5))&&"primaryActions".equals(path.get(6)))mainAliases++;
+        }
+        return Diagnostics.object("envelope_nodes",envelopes,"feature_nodes",features,"primary_action_nodes",primary,"exact_playback_ids",exact,"canonical_main_page_aliases",mainAliases);
     }
     List<Title> catalog(String base){
         LinkedHashMap<String,Title> found=new LinkedHashMap<>();

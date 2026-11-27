@@ -1,0 +1,13 @@
+{
+  "baseline_release": "0.1.0-private",
+  "actual_device_sign_in_verified": true,
+  "catalog_cards": 72,
+  "playback_attempts": 2,
+  "failure_stage": "legacy GetPlaybackResources before manifest/license",
+  "server_error_codes": [
+    "PRS.InvalidRequest",
+    "PRSInvalidRequestException"
+  ],
+  "updated_playback_verified": false,
+  "private_report_included": false
+}

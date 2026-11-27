@@ -1,0 +1,51 @@
+# Android TV playback choice
+
+The Android app is evaluated independently from Kodi. The current choice is
+Media3 ExoPlayer, Android MediaDrm/Widevine, platform MediaCodec decoding, and an
+Android MediaSession. The ONN report establishes an L1 Widevine implementation
+and secure HEVC support; it does not establish a granted Amazon video license.
+
+| Option | Assessment for this application |
+| --- | --- |
+| Media3 ExoPlayer + Android MediaDrm | Selected. Native Android DRM and decoder integration, adaptive DASH, subtitles, track selection, DRM session handling, and Android TV control integration fit the required in-app experience. |
+| Platform MediaPlayer | Can use Widevine, but requires more application work for the streaming, tracks, diagnostics and playback lifecycle handled by Media3. No demonstrated quality advantage here. |
+| WebView as the video player | Useful for Amazon's own sign-in UI. It adds a browser playback layer and its restrictions; it is not the selected video decoder/player. |
+| Kodi or a Windows/Chrome CDM adapter | Not used. Neither is needed for native Android playback. |
+| External Prime Video app handoff | Would delegate playback to Amazon's app, but hands the screen and playback controls to another app. It does not provide the requested self-contained SMooth Prime experience. |
+| PlayReady | A separate DRM option on some Android TV implementations, not an interchangeable player. Use would require actual device support and Amazon authorization. The observed ONN L1 Widevine implementation gives no reason to add this second DRM path now. |
+
+DRM and the player solve different problems. Android's Widevine component
+processes the original CDM challenge and license. Media3 plays the resulting
+provider DASH stream through Android decoders. Neither is selected merely
+because Kodi used it. No Windows OS profile, Chrome download, CDM shim, software
+security-level override, or invented HDCP capability is used.
+
+The app advertises codecs and HDR only after checking Android's secure decoder
+and display capabilities. UHD is requested when the active display and secure
+HEVC decoder support 2160p; HD/SD follow measured DRM capability. HDR10 requires
+an advertised secure HDR10 decode profile and HDR10 display support. Dolby
+Vision requires both a secure Dolby Vision decoder and display support. Android's
+generic HDCP V1 result is not treated as proof of HDCP1.4. Android native frame
+rate hints use seamless changes only; MediaSession supplies system/remote
+control integration. Media3 retains its native adaptive buffering and audio
+capability handling rather than adding Kodi-specific heuristics.
+
+The request protocol is chosen separately from the player. The current provider
+page supplies a selected-feature playback envelope; Amazon's published SDK sends
+that envelope in the VOD request and binds the resulting session handoff to the
+license request. `WebPlayer` is that provider protocol family's name; decoding
+and DRM remain native Android. The app reports Android and its measured
+capabilities honestly. The prototype's empty legacy resource request has been
+removed. No unrelated source, title, trailer or player is silently substituted.
+
+Official platform references:
+
+- [Media3 DRM](https://developer.android.com/media/media3/exoplayer/drm)
+- [Media3 supported formats](https://developer.android.com/media/media3/exoplayer/supported-formats)
+- [Android TV playback](https://developer.android.com/training/tv/playback)
+- [Platform MediaPlayer DRM](https://developer.android.com/media/platform/mediaplayer/drm)
+
+Provider source reviewed November27,2026:
+`https://cloudfront.xp-assets.aiv-cdn.net/family/web/ATVWebPlayerSDK-1.0/wave3/ATVWebPlayerSDK.js`.
+Its SHA256 is recorded in the public protocol provenance. The SDK is inspected
+as wire-contract evidence, not bundled as an application dependency.
