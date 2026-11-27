@@ -1,0 +1,221 @@
+package com.smoothprime.privateapp;
+
+import android.annotation.SuppressLint;
+import android.app.*;
+import android.content.*;
+import android.graphics.Color;
+import android.net.Uri;
+import android.net.http.SslError;
+import android.os.*;
+import android.view.*;
+import android.webkit.*;
+import android.widget.*;
+import org.json.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.*;
+
+public final class MainActivity extends Activity implements PrimeView.Actions {
+    private FrameLayout root;
+    private PrimeView scene;
+    private Diagnostics log;
+    private PrimeApi api;
+    private Artwork artwork;
+    private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private Diagnostics.Operation active,login;
+    private WebView portal;
+    private LinearLayout loginLayout;
+    private PrimePlayer playback;
+    private String next="",catalogEntry="https://www.primevideo.com/storefront";
+    private String exportedReport="";
+    private int epoch;
+    private boolean destroyed;
+    private boolean loginLinkFollowed;
+    private static final int SAVE_REPORT=301;
+
+    @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Media3 failures are captured by our redacted analytics sink. Its stock
+        // log messages may contain signed media addresses, so disable that sink.
+        androidx.media3.common.util.Log.setLogLevel(androidx.media3.common.util.Log.LOG_LEVEL_OFF);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        root=new FrameLayout(this);root.setBackgroundColor(Color.BLACK);setContentView(root);
+        log=new Diagnostics(this);
+        String agent=WebSettings.getDefaultUserAgent(this);
+        api=new PrimeApi(this,log,agent);artwork=new Artwork(api);scene=new PrimeView(this,artwork,this);root.addView(scene,match());scene.requestFocus();
+        if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
+        Thread.UncaughtExceptionHandler previous=Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread,error)->{log.event("uncaught_exception","runtime","failure",active,Diagnostics.exception(error));if(previous!=null)previous.uncaughtException(thread,error);});
+        CookieManager.getInstance().setAcceptCookie(true);
+        if(api.hasVerifiedAccount()&&api.cookiePresent(catalogEntry))loadCatalog(true,false);
+        else {scene.message="Sign in to your Amazon account. Open SETTINGS or press Menu.";scene.invalidate();}
+    }
+    private FrameLayout.LayoutParams match(){return new FrameLayout.LayoutParams(-1,-1);}
+    private Diagnostics.Operation begin(String kind){cancel("superseded");Diagnostics.Operation op=new Diagnostics.Operation(kind);active=op;scene.busy=true;scene.invalidate();log.event("operation_started",kind,"started",op,Diagnostics.object());return op;}
+    private void cancel(String reason){if(active!=null){active.cancel();active.finish(log,"cancelled",Diagnostics.object("reason",reason));active=null;}scene.busy=false;}
+    private boolean current(Diagnostics.Operation op,int generation){return !destroyed&&op==active&&!op.cancelled.get()&&generation==epoch;}
+    private void fail(Diagnostics.Operation op,Throwable error,int generation){
+        log.event("operation_error",op.kind,op.cancelled.get()?"cancelled":"failure",op,Diagnostics.exception(error));
+        op.finish(log,op.cancelled.get()?"cancelled":"failure",Diagnostics.object("exception",Diagnostics.exception(error)));
+        main.post(()->{if(!current(op,generation))return;active=null;scene.busy=false;scene.message=message(error);scene.invalidate();showError(error);});
+    }
+    private String message(Throwable error){
+        if(error instanceof PrimeApi.SignInRequired)return "Sign-in is incomplete or has expired. Open SETTINGS → Sign in, complete Amazon’s page, then choose Done.";
+        if(error instanceof PrimeApi.ServiceFailure failure){
+            if(failure.codes.contains("PRS.NoRights.InvalidGeoIP"))return "Amazon refused playback for this network location. Check the account’s normal region and network.";
+            return "Amazon refused "+failure.stage+" (HTTP "+failure.status+"). "+String.join(", ",failure.codes)+" Save the diagnostic report.";
+        }
+        // Never display provider URLs or arbitrary exception messages.
+        if(error instanceof android.media.UnsupportedSchemeException)return "This device does not provide Widevine DRM.";
+        return "Could not complete this step. Open SETTINGS → View diagnostic report for the stage and error details.";
+    }
+    private void showError(Throwable error){new AlertDialog.Builder(this).setTitle("SMooth Prime").setMessage(message(error)).setPositiveButton("OK",null).setNeutralButton("Diagnostic report",(d,w)->report()).show();}
+    private void loadCatalog(boolean verify,boolean append){
+        if(!scene.signedIn&&!verify){signIn();return;}
+        Diagnostics.Operation op=begin(verify?"sign_in_verification":"catalog");int generation=epoch;
+        String target=append?next:catalogEntry;if(target.isEmpty()){scene.busy=false;return;}
+        worker.submit(()->{
+            try{
+                if(api.account==null||verify)api.discover(op);
+                PrimeApi.Catalog result=api.catalog(target,op,verify);op.check();
+                main.post(()->{
+                    if(!current(op,generation))return;
+                    if(verify){scene.signedIn=result.verified();api.markVerified(scene.signedIn);CookieManager.getInstance().flush();}
+                    List<ProviderDocuments.Title> cards=new ArrayList<>(append?scene.titles:Collections.emptyList());Set<String> ids=new HashSet<>();for(var t:cards)ids.add(t.id());for(var t:result.titles())if(ids.add(t.id()))cards.add(t);
+                    next=result.next();scene.catalog(cards,!next.isEmpty());active=null;
+                    op.finish(log,"success",Diagnostics.object("cards",cards.size(),"appended",append,"session_verified",scene.signedIn));
+                    if(login!=null){login.finish(log,"success",Diagnostics.object("session_verified",true));login=null;}
+                    scene.requestFocus();
+                });
+            }catch(Exception e){if(login!=null){login.finish(log,op.cancelled.get()?"cancelled":"failure",Diagnostics.object("verification_failed",true));login=null;}fail(op,e,generation);}
+        });
+    }
+    @Override public void nav(int index){
+        if(index==6){account();return;}
+        if(index==0){if(scene.signedIn)loadCatalog(false,false);else signIn();return;}
+        new AlertDialog.Builder(this).setTitle("Private playback test").setMessage("This first build contains sign-in, one provider catalog screen, and playback. The other SMooth Prime sections will follow after device validation.").setPositiveButton("OK",null).show();
+    }
+    @Override public void more(){if(!next.isEmpty())loadCatalog(false,true);}
+    @Override public void focus(ProviderDocuments.Title title){/* Focus never starts playback or substitutes another title. */}
+    @Override public void account(){
+        List<String> entries=new ArrayList<>();entries.add(scene.signedIn?"Sign in again":"Sign in");entries.add("Reload catalog");entries.add("View diagnostic report");entries.add("Save diagnostic report");entries.add("Share diagnostic report");entries.add("Sign out");
+        new AlertDialog.Builder(this).setTitle("SMooth Prime · Private test").setItems(entries.toArray(new String[0]),(dialog,index)->{
+            switch(index){case 0->signIn();case 1->loadCatalog(!scene.signedIn,false);case 2->report();case 3->saveReport();case 4->shareReport();case 5->signOut();default->{} }
+        }).setNegativeButton("Close",null).show();
+    }
+    @SuppressLint("SetJavaScriptEnabled")
+    private void signIn(){
+        stopPlayer("cancelled");cancel("sign_in_started");
+        if(portal!=null)return;
+        loginLinkFollowed=false;login=new Diagnostics.Operation("sign_in");log.event("operation_started","sign_in","started",login,Diagnostics.object("credential_entry","Amazon WebView only","passwords_read_by_app",false));
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        loginLayout=new LinearLayout(this);loginLayout.setOrientation(LinearLayout.VERTICAL);loginLayout.setBackgroundColor(Color.BLACK);
+        LinearLayout toolbar=new LinearLayout(this);toolbar.setPadding(16,8,16,8);toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title=new TextView(this);title.setText("SMOOTH PRIME  ·  Amazon sign-in");title.setTextColor(Color.WHITE);title.setTextSize(18);toolbar.addView(title,new LinearLayout.LayoutParams(0,64,1));
+        Button done=new Button(this);done.setText("Done");done.setContentDescription("Finish Amazon sign-in and verify session");toolbar.addView(done);
+        Button cancel=new Button(this);cancel.setText("Cancel");toolbar.addView(cancel);
+        loginLayout.addView(toolbar);portal=new WebView(this);WebSettings settings=portal.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);settings.setSaveFormData(false);settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setUseWideViewPort(true);settings.setLoadWithOverviewMode(true);settings.setSupportMultipleWindows(false);settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(portal,false);WebView.setWebContentsDebuggingEnabled(false);
+        // No Javascript interface, credential extraction, cookies-in-JS, or remote debugging.
+        portal.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
+                boolean allowed=PrimeApi.website(request.getUrl().toString());
+                if(request.isForMainFrame())log.event("signin_navigation","sign_in",allowed?"observed":"failure",login,Diagnostics.object("route",Diagnostics.route(request.getUrl().toString()),"method",request.getMethod(),"allowed",allowed));
+                return !allowed;
+            }
+            @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap favicon){
+                log.event("signin_page_started","sign_in","started",login,Diagnostics.object("route",Diagnostics.route(url)));
+            }
+            @Override public void onPageFinished(WebView view,String url){
+                log.event("signin_page_finished","sign_in","observed",login,Diagnostics.object("route",Diagnostics.route(url),"authentication_cookie_present",api.cookiePresent(url)));
+                // Follow an actual provider-declared sign-in link. Never synthesize an auth callback.
+                if(!loginLinkFollowed&&PrimeApi.website(url)&&!Uri.parse(url).getPath().startsWith("/ap/")){
+                    view.evaluateJavascript("JSON.stringify(Array.from(document.querySelectorAll('a[href]')).map(a=>a.href).find(h=>{try{const u=new URL(h);return u.pathname==='/ap/signin'||(u.pathname.startsWith('/auth-redirect')&&u.searchParams.get('signin')!=='0'&&u.searchParams.get('signout')!=='1');}catch(e){return false;}})||'')",encoded->{
+                        if(portal!=view||login==null)return;
+                        try{Object first=new JSONTokener(encoded).nextValue();String target=first instanceof String s?new JSONTokener(s).nextValue().toString():"";
+                            if(PrimeApi.website(target)&&!target.equals(url)){loginLinkFollowed=true;log.event("provider_signin_link","sign_in","observed",login,Diagnostics.object("route",Diagnostics.route(target),"source","declared_page_anchor"));view.loadUrl(target);}
+                        }catch(JSONException error){log.event("signin_link_decode","sign_in","failure",login,Diagnostics.exception(error));}
+                    });
+                }
+            }
+            @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,SslError error){handler.cancel();log.event("signin_tls_error","sign_in","failure",login,Diagnostics.object("tls_error",error.getPrimaryError(),"route",Diagnostics.route(error.getUrl())));}
+            @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame())log.event("signin_load_error","sign_in","failure",login,Diagnostics.object("error_code",error.getErrorCode(),"route",Diagnostics.route(request.getUrl().toString())));}
+            @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,WebResourceResponse response){if(request.isForMainFrame())log.event("signin_http_error","sign_in","failure",login,Diagnostics.object("http_status",response.getStatusCode(),"route",Diagnostics.route(request.getUrl().toString())));}
+        });
+        portal.setDownloadListener((url,agent,disposition,mime,length)->log.event("signin_download_blocked","sign_in","failure",login,Diagnostics.object("route",Diagnostics.route(url))));
+        loginLayout.addView(portal,new LinearLayout.LayoutParams(-1,0,1));root.addView(loginLayout,match());
+        done.setOnClickListener(v->{if(portal==null)return;String url=portal.getUrl();
+            if(url==null||!PrimeApi.website(url)||!api.cookiePresent(url)){new AlertDialog.Builder(this).setMessage("Complete Amazon sign-in in the page below, then choose Done.").setPositiveButton("OK",null).show();return;}
+            // Catalog always starts at the provider storefront, never an authentication callback or a selected trailer.
+            catalogEntry="https://www.primevideo.com/storefront";CookieManager.getInstance().flush();closePortal(false);loadCatalog(true,false);
+        });
+        cancel.setOnClickListener(v->closePortal(true));portal.loadUrl(catalogEntry);portal.requestFocus();
+    }
+    private void closePortal(boolean cancelled){
+        if(portal!=null){portal.stopLoading();portal.setWebViewClient(new WebViewClient());portal.loadUrl("about:blank");portal.clearHistory();portal.removeAllViews();portal.destroy();portal=null;}
+        if(loginLayout!=null){root.removeView(loginLayout);loginLayout=null;}
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if(cancelled&&login!=null){login.cancel();login.finish(log,"cancelled",Diagnostics.object("reason","user_cancel"));login=null;}
+        scene.requestFocus();
+    }
+    private void signOut(){
+        epoch++;stopPlayer("cancelled");cancel("sign_out");closePortal(true);artwork.clear();api.account=null;api.markVerified(false);scene.signedIn=false;next="";scene.titles.clear();scene.selected=0;
+        WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(value->{CookieManager.getInstance().flush();scene.message="Signed out. Open SETTINGS to sign in.";scene.invalidate();});
+        getCacheDir().listFiles(file->{if(file.getName().equals("diagnostic-report.jsonl")&&!file.delete())log.event("shared_report_cleanup","sign_out","failure",null,Diagnostics.object());return false;});
+        log.event("account_cleared","sign_out","success",null,Diagnostics.object("catalog_cleared",true,"cookie_removal_requested",true));
+    }
+    @Override public void play(ProviderDocuments.Title title){
+        if(!scene.signedIn){signIn();return;}
+        String kind=title.type();
+        if(Arrays.asList("season","series","show","tvshow").contains(kind)){
+            new AlertDialog.Builder(this).setTitle(title.name()).setMessage("This first playback test supports directly playable titles. Select a movie or an individual episode.").setPositiveButton("OK",null).show();return;
+        }
+        Diagnostics.Operation op=begin("playback");int generation=epoch;scene.message="Preparing playback…";scene.invalidate();
+        worker.submit(()->{try{PrimeApi.Playback selected=api.prepare(title,op);op.check();main.post(()->{
+            if(!current(op,generation))return;
+            try{playback=new PrimePlayer(this,api,op,new PrimePlayer.Callback(){
+                @Override public void failed(Throwable error){stopPlayer("failure");scene.message=message(error);scene.invalidate();showError(error);}
+                @Override public void ended(){stopPlayer("success");}
+            });playback.open(selected,root);scene.busy=false;scene.message="";}
+            catch(Exception error){stopPlayer("failure");fail(op,error,generation);}
+        });}catch(Exception e){fail(op,e,generation);}});
+    }
+    private void stopPlayer(String outcome){if(playback!=null){playback.close(outcome);playback=null;active=null;scene.busy=false;scene.message="";scene.invalidate();scene.requestFocus();}}
+    private void report(){
+        TextView text=new TextView(this);text.setText(log.report());text.setTextIsSelectable(true);text.setTextSize(12);text.setTextColor(Color.WHITE);text.setPadding(24,24,24,24);
+        ScrollView scroll=new ScrollView(this);scroll.addView(text);new AlertDialog.Builder(this).setTitle("Complete diagnostic report"+(log.loggingFailed()?" · FILE WRITE FAILED":"")).setView(scroll).setPositiveButton("Close",null).setNeutralButton("Save",(d,w)->saveReport()).show();
+    }
+    private void saveReport(){
+        exportedReport=log.report();Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/x-ndjson").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"SmoothPrime-Android-Report.jsonl");
+        try{startActivityForResult(intent,SAVE_REPORT);}catch(ActivityNotFoundException e){log.event("report_export","diagnostics","failure",null,Diagnostics.exception(e));new AlertDialog.Builder(this).setMessage("This TV has no file picker. Use Share diagnostic report or view the report on screen.").setPositiveButton("OK",null).show();}
+    }
+    private void shareReport(){
+        try{File file=new File(getCacheDir(),"diagnostic-report.jsonl");try(FileOutputStream out=new FileOutputStream(file)){out.write(log.report().getBytes(StandardCharsets.UTF_8));}
+            Uri uri=Uri.parse("content://com.smoothprime.privateapp.reports/diagnostic-report.jsonl");Intent intent=new Intent(Intent.ACTION_SEND).setType("application/x-ndjson").putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);intent.setClipData(ClipData.newRawUri("Diagnostic report",uri));startActivity(Intent.createChooser(intent,"Share private diagnostic report"));
+        }catch(Exception e){log.event("report_share","diagnostics","failure",null,Diagnostics.exception(e));new AlertDialog.Builder(this).setMessage("No compatible sharing app is available. The full report remains under View diagnostic report.").setPositiveButton("OK",null).show();}
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);
+        if(request!=SAVE_REPORT)return;
+        if(result!=RESULT_OK||data==null||data.getData()==null){log.event("report_export","diagnostics","cancelled",null,Diagnostics.object());return;}
+        try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new IOException("No report destination");out.write(exportedReport.getBytes(StandardCharsets.UTF_8));log.event("report_export","diagnostics","success",null,Diagnostics.object());Toast.makeText(this,"Diagnostic report saved",Toast.LENGTH_LONG).show();}
+        catch(Exception e){log.event("report_export","diagnostics","failure",null,Diagnostics.exception(e));new AlertDialog.Builder(this).setMessage("Could not save the report. The on-screen report is still available.").setPositiveButton("OK",null).show();}
+        finally{exportedReport="";}
+    }
+    private void back(){
+        if(portal!=null){closePortal(true);return;}
+        if(playback!=null){stopPlayer("cancelled");return;}
+        if(active!=null){cancel("user_back");scene.message="Cancelled.";scene.invalidate();return;}
+        if(!scene.top){scene.top=true;scene.invalidate();return;}
+        finish();
+    }
+    // API 33+ is explicitly registered above; pre-33 TV remotes use this callback.
+    @SuppressLint("GestureBackNavigation")
+    @Override public void onBackPressed(){back();}
+    @Override protected void onStop(){super.onStop();if(playback!=null)stopPlayer("cancelled");else if(active!=null&&portal==null)cancel("app_backgrounded");}
+    @Override protected void onDestroy(){destroyed=true;epoch++;stopPlayer("cancelled");cancel("activity_destroyed");closePortal(true);artwork.close();worker.shutdownNow();super.onDestroy();}
+}

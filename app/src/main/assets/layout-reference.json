@@ -1,0 +1,286 @@
+{
+  "canvas": [
+    1920,
+    1080
+  ],
+  "source_sha256": "18e55d13906817f1d0439c3fc69b9f4306abdffcebd817f2ebc503326432aa80",
+  "controls": [
+    {
+      "id": "8999",
+      "type": "button",
+      "left": "0",
+      "top": "0",
+      "width": "1",
+      "height": "1",
+      "label": ""
+    },
+    {
+      "id": "9000",
+      "type": "group"
+    },
+    {
+      "id": "94",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "1080"
+    },
+    {
+      "id": "92",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "1080"
+    },
+    {
+      "id": "93",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "1080"
+    },
+    {
+      "id": "96",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "720"
+    },
+    {
+      "id": "102",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "720"
+    },
+    {
+      "id": "100",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "720"
+    },
+    {
+      "id": "98",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "720"
+    },
+    {
+      "id": "101",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "720"
+    },
+    {
+      "id": null,
+      "type": "label",
+      "left": "72",
+      "top": "34",
+      "width": "380",
+      "height": "28",
+      "font": "Wordmark",
+      "label": "S M O O T H   P R I M E"
+    },
+    {
+      "id": "309",
+      "type": "button",
+      "left": "690",
+      "top": "26",
+      "width": "200",
+      "height": "44",
+      "font": "Nav",
+      "label": "IN PROGRESS"
+    },
+    {
+      "id": "301",
+      "type": "button",
+      "left": "470",
+      "top": "26",
+      "width": "130",
+      "height": "44",
+      "font": "Nav",
+      "label": "MOVIES"
+    },
+    {
+      "id": "302",
+      "type": "button",
+      "left": "610",
+      "top": "26",
+      "width": "70",
+      "height": "44",
+      "font": "Nav",
+      "label": "TV"
+    },
+    {
+      "id": "303",
+      "type": "button",
+      "left": "900",
+      "top": "26",
+      "width": "100",
+      "height": "44",
+      "font": "Nav",
+      "label": "EXTRAS"
+    },
+    {
+      "id": "308",
+      "type": "button",
+      "left": "1005",
+      "top": "26",
+      "width": "170",
+      "height": "44",
+      "font": "Nav",
+      "label": "WATCHLIST"
+    },
+    {
+      "id": "304",
+      "type": "button",
+      "left": "1185",
+      "top": "26",
+      "width": "120",
+      "height": "44",
+      "font": "Nav",
+      "label": "SEARCH"
+    },
+    {
+      "id": "305",
+      "type": "button",
+      "left": "1315",
+      "top": "26",
+      "width": "140",
+      "height": "44",
+      "font": "Nav",
+      "label": "SETTINGS"
+    },
+    {
+      "id": "306",
+      "type": "button",
+      "left": "1465",
+      "top": "26",
+      "width": "385",
+      "height": "44",
+      "font": "Nav",
+      "label": "$INFO[Window.Property(AccountLabel)]"
+    },
+    {
+      "id": "110",
+      "type": "multiimage",
+      "left": "72",
+      "top": "148",
+      "width": "1280",
+      "height": "268"
+    },
+    {
+      "id": "111",
+      "type": "multiimage",
+      "left": "72",
+      "top": "148",
+      "width": "1280",
+      "height": "268"
+    },
+    {
+      "id": "330",
+      "type": "textbox",
+      "left": "76",
+      "top": "468",
+      "width": "1080",
+      "height": "156",
+      "font": "Body",
+      "label": "$INFO[Container(200).ListItem.Property(Plot)]"
+    },
+    {
+      "id": "333",
+      "type": "textbox",
+      "left": "76",
+      "top": "468",
+      "width": "1080",
+      "height": "156",
+      "font": "Body",
+      "label": "$INFO[Window.Property(HeroSynopsis)]"
+    },
+    {
+      "id": "307",
+      "type": "button",
+      "left": "1504",
+      "top": "620",
+      "width": "310",
+      "height": "52",
+      "font": "font13",
+      "label": "$INFO[Window.Property(SeasonLabel)]"
+    },
+    {
+      "id": "335",
+      "type": "label",
+      "left": "76",
+      "top": "1040",
+      "width": "1768",
+      "height": "28",
+      "font": "Section",
+      "label": "$INFO[Window.Property(SectionNotice)]"
+    },
+    {
+      "id": "200",
+      "type": "fixedlist",
+      "left": "64",
+      "top": "688",
+      "width": "1820",
+      "height": "372"
+    },
+    {
+      "id": "409",
+      "type": "group"
+    },
+    {
+      "id": "410",
+      "type": "fixedlist",
+      "left": "0",
+      "top": "120",
+      "width": "1920",
+      "height": "880"
+    },
+    {
+      "id": "415",
+      "type": "panel",
+      "left": "72",
+      "top": "330",
+      "width": "1776",
+      "height": "382"
+    },
+    {
+      "id": "411",
+      "type": "group",
+      "left": "1784",
+      "top": "644",
+      "width": "22",
+      "height": "16"
+    },
+    {
+      "id": "9901",
+      "type": "image",
+      "left": "0",
+      "top": "0",
+      "width": "1920",
+      "height": "1080"
+    },
+    {
+      "id": "9902",
+      "type": "label",
+      "left": "160",
+      "top": "990",
+      "width": "1600",
+      "height": "56",
+      "font": "font30",
+      "label": "$INFO[Window.Property(StartupNotice)]"
+    }
+  ]
+}

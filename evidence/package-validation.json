@@ -1,0 +1,89 @@
+{
+  "scope": "private local artifacts only; no uploads",
+  "apk": {
+    "name": "SmoothPrime-Android-Private-0.1.0.apk",
+    "bytes": 5979836,
+    "sha256": "9c8c9808d940d096cd677835c61e3a6505ce325ae9a183b981bc4763b555ad9d",
+    "signature_verified": true,
+    "debuggable": false,
+    "assets_exact": true,
+    "zip_crc_valid": true
+  },
+  "lint": [
+    {
+      "variant": "debug",
+      "errors": 0,
+      "warnings": 6
+    },
+    {
+      "variant": "release",
+      "errors": 0,
+      "warnings": 6
+    }
+  ],
+  "versions": {
+    "verified_utc": "2026-11-27T19:38:09.529922+00:00",
+    "agp": "9.5.3",
+    "media3": "1.11.1",
+    "gradle": "9.9.3",
+    "gradle_sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b",
+    "compile_sdk": 37,
+    "compile_sdk_minor": 2,
+    "build_tools": "37.0.0",
+    "command_line_tools": "23.0.0",
+    "sdk_packages": [
+      "platforms;android-37.2",
+      "build-tools;37.0.0",
+      "platform-tools"
+    ],
+    "scope": "local private build; no upload or release action"
+  },
+  "live_device_check": {
+    "android_api": 36,
+    "live_public_catalog_cards": 147,
+    "account_sign_in_verified": false,
+    "amazon_playback_verified": false,
+    "website": {
+      "scheme": "https",
+      "host": "www.amazon.com",
+      "path": "",
+      "query_fields": [],
+      "other_query_fields": 0
+    },
+    "first_public_title": "A Charlie Brown Thanksgiving"
+  },
+  "release_smoke": {
+    "signed_release_install": true,
+    "release_launch": "success",
+    "cold_launch_output": [
+      "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
+      "Status: ok",
+      "LaunchState: COLD",
+      "Activity: com.smoothprime.privateapp/.MainActivity",
+      "TotalTime: 744",
+      "WaitTime: 751",
+      "Complete"
+    ],
+    "settings_menu_opened": true,
+    "complete_report_view_opened": true,
+    "emulator": "Android TV API 36 x86_64",
+    "account_sign_in_verified": false,
+    "amazon_playback_verified": false,
+    "onn_device_tested": false
+  },
+  "sign_in_form_check": {
+    "amazon_sign_in_page_opened": true,
+    "email_mobile_prompt_present": true,
+    "continue_button_present": true,
+    "edit_text_fields": 1,
+    "account_input_entered": false,
+    "authenticated_sign_in_verified": false,
+    "navigation_source": "Actual provider-declared auth-redirect link; HTTPS Amazon ap/signin observed",
+    "crash_log_empty": true
+  },
+  "account_sign_in_verified": false,
+  "amazon_playback_verified": false,
+  "onn_device_tested": false,
+  "full_pixel_parity_certified": false,
+  "key_policy": "Signing key remains in private-signing and is excluded from all artifacts."
+}

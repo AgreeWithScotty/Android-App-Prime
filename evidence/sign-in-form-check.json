@@ -1,0 +1,10 @@
+{
+  "amazon_sign_in_page_opened": true,
+  "email_mobile_prompt_present": true,
+  "continue_button_present": true,
+  "edit_text_fields": 1,
+  "account_input_entered": false,
+  "authenticated_sign_in_verified": false,
+  "navigation_source": "Actual provider-declared auth-redirect link; HTTPS Amazon ap/signin observed",
+  "crash_log_empty": true
+}

@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.smoothprime.privateapp'
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    buildToolsVersion '37.0.0'
+    defaultConfig {
+        applicationId 'com.smoothprime.privateapp'
+        minSdk 26
+        targetSdk 37
+        versionCode 1
+        versionName '0.1.0-private'
+        testInstrumentationRunner 'com.smoothprime.privateapp.DeviceCheck'
+    }
+    buildFeatures { buildConfig true }
+    def privateSigningFile = rootProject.file('private-signing/signing.properties')
+    if (privateSigningFile.exists()) {
+        def secrets = new Properties()
+        privateSigningFile.withInputStream { secrets.load(it) }
+        signingConfigs {
+            privateTest {
+                storeFile rootProject.file('private-signing/private-test.jks')
+                storePassword secrets.getProperty('password')
+                keyAlias 'private-test'
+                keyPassword secrets.getProperty('password')
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.privateTest; minifyEnabled false; debuggable false } }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true }
+}
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
+    implementation 'androidx.media3:media3-ui:1.11.1'
+}

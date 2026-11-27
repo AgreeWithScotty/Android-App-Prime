@@ -33,3 +33,14 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Private development tools and signing material
+.toolchain/
+**/build/
+private-signing/
+github-main-upload-*/
+__pycache__/
+*.pyc
+
+# Intentionally tracked test build
+!dist/*.apk

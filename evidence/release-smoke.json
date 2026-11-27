@@ -1,0 +1,19 @@
+{
+  "signed_release_install": true,
+  "release_launch": "success",
+  "cold_launch_output": [
+    "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
+    "Status: ok",
+    "LaunchState: COLD",
+    "Activity: com.smoothprime.privateapp/.MainActivity",
+    "TotalTime: 744",
+    "WaitTime: 751",
+    "Complete"
+  ],
+  "settings_menu_opened": true,
+  "complete_report_view_opened": true,
+  "emulator": "Android TV API 36 x86_64",
+  "account_sign_in_verified": false,
+  "amazon_playback_verified": false,
+  "onn_device_tested": false
+}
