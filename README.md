@@ -9,6 +9,8 @@
 Updates go `main` -> `testing` -> `release`, never straight to `release`.
 This upload targets **main only**. No release branch or ScottyWins update is authorized.
 
+Run **Update repository** manually from Actions (`workflow_dispatch` on `main`). It publishes the newest testing APK and, when `release` has one, the public APK. Stable URLs: https://github.com/AgreeWithScotty/Andoid-App-Prime/releases/latest/download/SmoothPrime.apk and https://github.com/AgreeWithScotty/Andoid-App-Prime/releases/download/testing/SmoothPrime-testing.apk.
+
 ## Current test build: 0.1.0-private
 
 [Download the signed test APK](https://github.com/AgreeWithScotty/Andoid-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.0.apk)

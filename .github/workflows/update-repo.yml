@@ -1,0 +1,138 @@
+name: Update repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  # Create and update GitHub Releases and their assets.
+  contents: write
+
+concurrency:
+  group: update-repository
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout testing
+        uses: actions/checkout@v4
+        with:
+          ref: testing
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Publish testing release
+        id: testing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "No dist/*.apk on testing."
+            exit 1
+          fi
+          # Version sort uses the version embedded in the file name.
+          apk=$(printf '%s\n' "${apks[@]}" | sort -V | tail -n 1)
+          base=$(basename "$apk" .apk)
+          version=${base#SmoothPrime-Android-Private-}
+          sha=$(git rev-parse HEAD)
+          echo "Testing ${version} from ${apk} at ${sha}"
+
+          stage="${RUNNER_TEMP}/testing-assets"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          cp "$apk" "${stage}/$(basename "$apk")"
+          cp "$apk" "${stage}/SmoothPrime-testing.apk"
+          assets=("${stage}/$(basename "$apk")" "${stage}/SmoothPrime-testing.apk")
+          if [ -f dist/SHA256SUMS.txt ]; then
+            cp dist/SHA256SUMS.txt "${stage}/SHA256SUMS.txt"
+            assets+=("${stage}/SHA256SUMS.txt")
+          fi
+
+          # Prerelease, and never Latest. Move the tag onto this testing commit.
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/testing" >/dev/null 2>&1; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/testing" \
+              -f sha="$sha" -F force=true >/dev/null
+          fi
+          if gh release view testing >/dev/null 2>&1; then
+            gh release edit testing \
+              --title "Testing ${version}" \
+              --prerelease \
+              --latest=false \
+              --target "$sha"
+          else
+            gh release create testing \
+              --target "$sha" \
+              --title "Testing ${version}" \
+              --prerelease \
+              --latest=false \
+              --notes "Testing ${version}"
+          fi
+          gh release upload testing "${assets[@]}" --clobber
+
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout release
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          fetch-depth: 1
+          clean: true
+          persist-credentials: true
+
+      - name: Publish public release
+        id: public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "no public APK yet"
+            echo "version=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          apk=$(printf '%s\n' "${apks[@]}" | sort -V | tail -n 1)
+          base=$(basename "$apk" .apk)
+          version=${base#SmoothPrime-Android-Private-}
+          sha=$(git rev-parse HEAD)
+          tag="v${version}"
+          echo "Public ${version} from ${apk} at ${sha}"
+
+          stage="${RUNNER_TEMP}/public-assets"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          cp "$apk" "${stage}/$(basename "$apk")"
+          cp "$apk" "${stage}/SmoothPrime.apk"
+          assets=("${stage}/$(basename "$apk")" "${stage}/SmoothPrime.apk")
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --target "$sha" \
+              --title "v${version}" \
+              --latest \
+              --notes "v${version}"
+          fi
+
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Write job summary
+        env:
+          TESTING_VERSION: ${{ steps.testing.outputs.version }}
+          PUBLIC_VERSION: ${{ steps.public.outputs.version }}
+        run: |
+          {
+            echo "### Update repository"
+            echo ""
+            echo "Testing version: ${TESTING_VERSION}"
+            echo "Public version: ${PUBLIC_VERSION}"
+            echo ""
+            echo "- https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/SmoothPrime.apk"
+            echo "- https://github.com/${GITHUB_REPOSITORY}/releases/download/testing/SmoothPrime-testing.apk"
+          } >> "$GITHUB_STEP_SUMMARY"
