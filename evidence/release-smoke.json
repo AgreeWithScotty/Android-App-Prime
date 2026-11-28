@@ -1,21 +1,21 @@
 {
-  "release": "0.1.5",
+  "release": "0.1.6",
   "signed_release_install": true,
-  "upgrade_from_0_1_0_without_uninstall": true,
+  "upgrade_from_0_1_5_without_uninstall": true,
   "release_launch": "success",
+  "complete_report_view_opened": true,
+  "previous_report_history_retained": true,
   "cold_launch_output": [
     "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
     "Status: ok",
     "LaunchState: COLD",
     "Activity: com.smoothprime.privateapp/.MainActivity",
-    "TotalTime: 814",
-    "WaitTime: 827",
+    "TotalTime: 455",
+    "WaitTime: 457",
     "Complete"
   ],
-  "settings_menu_opened": true,
-  "complete_report_view_opened": true,
   "emulator": "Android TV API 36 x86_64",
   "account_sign_in_verified": false,
-  "amazon_playback_verified": false,
-  "onn_device_tested": false
+  "onn_device_tested": false,
+  "real_public_stream_remote_controls_verified": true
 }

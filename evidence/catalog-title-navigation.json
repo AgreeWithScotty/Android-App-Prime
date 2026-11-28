@@ -1,6 +1,6 @@
 {
-  "release": "0.1.5-private",
-  "real_catalog_cards_checked": 114,
+  "release": "0.1.6-private",
+  "real_catalog_cards_checked": 180,
   "paths_repeating_host": 0,
   "catalog_selected_page_checks": [
     {
@@ -41,10 +41,5 @@
     }
   ],
   "credentials_used": false,
-  "authenticated_playback_verified": false,
-  "catalog_link_resolution": {
-    "schemeless_website_links": 127,
-    "html_ampersand_links": 127,
-    "resolution": "provider_declared_https_host_and_html_ampersands"
-  }
+  "authenticated_playback_verified": false
 }

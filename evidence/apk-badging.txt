@@ -1,4 +1,4 @@
-package: name='com.smoothprime.privateapp' versionCode='6' versionName='0.1.5-private' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.smoothprime.privateapp' versionCode='7' versionName='0.1.6-private' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 minSdkVersion:'26'
 targetSdkVersion:'37'
 uses-permission: name='android.permission.INTERNET'

@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_stop">Stop</string>
+    <string name="player_stop_description">Stop playback and return to catalog</string>
+</resources>

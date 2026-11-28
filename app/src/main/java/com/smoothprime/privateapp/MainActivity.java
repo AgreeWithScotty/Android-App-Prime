@@ -182,14 +182,24 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         Diagnostics.Operation op=begin("playback");int generation=epoch;scene.message="Preparing playback…";scene.invalidate();
         worker.submit(()->{try{PrimeApi.Playback selected=api.prepare(title,op);op.check();main.post(()->{
             if(!current(op,generation))return;
-            try{playback=new PrimePlayer(this,api,op,new PrimePlayer.Callback(){
-                @Override public void failed(Throwable error){stopPlayer("failure");scene.message=message(error);scene.invalidate();showError(error);}
-                @Override public void ended(){stopPlayer("success");}
-            });playback.open(selected,root);scene.busy=false;scene.message="";}
+            try{openPlayback(selected,op);}
             catch(Exception error){stopPlayer("failure");fail(op,error,generation);}
         });}catch(Exception e){fail(op,e,generation);}});
     }
+    void openPlayback(PrimeApi.Playback selected,Diagnostics.Operation op){
+        playback=new PrimePlayer(this,api,op,new PrimePlayer.Callback(){
+            @Override public void failed(Throwable error){stopPlayer("failure");scene.message=message(error);scene.invalidate();showError(error);}
+            @Override public void ended(){stopPlayer("success");}
+            @Override public void stopped(){stopPlayer("cancelled");}
+        });playback.open(selected,root);scene.busy=false;scene.message="";
+    }
     private void stopPlayer(String outcome){if(playback!=null){playback.close(outcome);playback=null;active=null;scene.busy=false;scene.message="";scene.invalidate();scene.requestFocus();}}
+    @Override public boolean dispatchKeyEvent(KeyEvent event){
+        if(playback!=null){
+            if(playback.dispatchKeyEvent(event))return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
     private void report(){
         TextView text=new TextView(this);text.setText(log.report());text.setTextIsSelectable(true);text.setTextSize(12);text.setTextColor(Color.WHITE);text.setPadding(24,24,24,24);
         ScrollView scroll=new ScrollView(this);scroll.addView(text);new AlertDialog.Builder(this).setTitle("Complete diagnostic report"+(log.loggingFailed()?" · FILE WRITE FAILED":"")).setView(scroll).setPositiveButton("Close",null).setNeutralButton("Save",(d,w)->saveReport()).show();
@@ -211,7 +221,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     }
     private void back(){
         if(portal!=null){closePortal(true);return;}
-        if(playback!=null){stopPlayer("cancelled");return;}
+        if(playback!=null){playback.requestStop("back");return;}
         if(active!=null){cancel("user_back");scene.message="Cancelled.";scene.invalidate();return;}
         if(!scene.top){scene.top=true;scene.invalidate();return;}
         finish();

@@ -1,30 +1,33 @@
-# SMooth Prime Android TV 0.1.5-private
+# SMooth Prime Android TV 0.1.6-private
 
-The actual 0.1.4 ONN run verifies sign-in and 72 catalog cards, then a selected
-catalog detail URL returns HTTP404. It stops before feature envelope and playback
-endpoint selection, so this run does not exercise the prior endpoint correction.
-The complete report has 222 JSON rows / 221 events with no logging failure; raw private
-report is excluded from distribution.
+The user confirmed that 0.1.5 played a stream on the ONN, then reported missing
+controls and inability to stop. Quality/resolution and the new controls on the
+ONN have not been instrumented or certified.
 
-The live provider catalog contains hostname-leading title URLs without a scheme,
-with HTML-escaped ampersands. URI-relative resolution put the hostname into the
-path a second time. A real public same-title comparison reproduces that 404, then
-returns 200 JSON with a playback envelope for the correctly resolved provider link.
-0.1.5 recognizes approved provider hosts as HTTPS authorities and decodes HTML
-ampersands. Selected title IDs and query values are preserved; no stream URLs or
-alternate titles are invented.
+0.1.6 forwards Activity remote events to Media3 PlayerView and establishes focus.
+Controls appear on startup and first video frame. A focusable Stop button joins
+native play/pause, ten-second seek, timeline scrubbing, subtitles and settings.
+Center on video toggles play/pause; Up/Down reveals controls without pausing.
+Back uses the platform callback and releases playback. Dedicated Stop and native
+MediaSession Stop also release it and restore the original catalog selection.
+New control/visibility/terminal events capture operation IDs, action/source,
+position and play state without URLs, title IDs, credentials or private values.
 
-The compiled app checked 114 real public catalog entries with 0 duplicated-host
-paths. Three actual catalog-selected pages returned 200 with identity retained.
-A separate real public feature obtained a manifest, Widevine license, native
-keys and video frame through atv-ps.primevideo.com on the TV emulator. These
-credential-free checks do not establish protected ONN account playback or HD/UHD.
-Safe facts are in catalog-title-navigation, catalog-link-reproduction and the
-current public-playback-contract evidence. Build/lint/signature/update facts
-are recorded alongside them.
+Actual public-provider video/DRM plus Android key events on the TV emulator
+verified initial visible controls, center pause/resume, dedicated Play/Pause,
+ten-second Left/Right seeking, held-direction scrubbing, pause-state retention,
+Up reveal, and all four stop routes: focused Stop button, Back, media Stop key,
+and MediaController Stop. Each released the native player and returned focus to
+the original selected catalog card. See tv-remote-controls.json and the real
+player-controls.png screenshot. No synthetic HTTP/player or fake account was
+used. The first public-fixture attempt lacked a bindable primary feature;
+a subsequent real provider response allowed the complete controls check.
 
-MainActivity, all report/view/save/share code, Diagnostics, ReportProvider,
-player/DRM implementation, startup loading fix and graphics remain byte-exact
-with 0.1.4. Only catalog URL resolution, its counters, relevant native checks and
-build version metadata change. Only Android-App-Prime main/testing are authorized.
-Never update release, ScottyWins or dispatch the public release workflow.
+Provider request, license, capability, catalog link and startup-session code are
+preserved from the now-working 0.1.5. All report view/save/share code and provider,
+diagnostic persistence and original UI assets remain byte-exact. No raw fixture,
+user report, signing key or downloaded tool is distributed. Build/lint/signature
+and signed-update checks are in the adjacent evidence.
+
+Only Android-App-Prime main/testing uploads are authorized. Never update release,
+ScottyWins or dispatch the release distribution workflow.

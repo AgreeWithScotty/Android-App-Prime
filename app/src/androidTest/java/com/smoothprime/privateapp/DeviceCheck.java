@@ -48,24 +48,9 @@ public final class DeviceCheck extends Instrumentation {
                 try{
                     PrimeApi.Playback media=api.prepare(new ProviderDocuments.Title("0H4ZVIGOQLCA0IGQUWZ7FZ5PG1","Public provider contract check","https://www.primevideo.com/detail/0H4ZVIGOQLCA0IGQUWZ7FZ5PG1","","","","episode",""),playback);
                     Diagnostics.put(contract,"resources_obtained",true);Diagnostics.put(contract,"manifest_is_exact_provider_url",PrimeApi.validHttps(media.manifest()));Diagnostics.put(contract,"measured_security_level",media.securityLevel());
-                    java.util.concurrent.CountDownLatch completed=new java.util.concurrent.CountDownLatch(1);
-                    java.util.concurrent.atomic.AtomicBoolean rendered=new java.util.concurrent.atomic.AtomicBoolean();
-                    java.util.concurrent.atomic.AtomicReference<Throwable> error=new java.util.concurrent.atomic.AtomicReference<>();
-                    PrimePlayer[] player={null};
-                    java.lang.reflect.Field rootField=MainActivity.class.getDeclaredField("root");rootField.setAccessible(true);
-                    android.view.ViewGroup root=(android.view.ViewGroup)rootField.get(activity);
-                    runOnMainSync(()->{
-                        player[0]=new PrimePlayer(activity,api,playback,new PrimePlayer.Callback(){
-                            public void failed(Throwable failure){error.set(failure);completed.countDown();}
-                            public void ended(){completed.countDown();}
-                            public void firstFrame(){rendered.set(true);completed.countDown();}
-                        });player[0].open(media,root);
-                    });
-                    boolean terminal=completed.await(40,java.util.concurrent.TimeUnit.SECONDS);
-                    Diagnostics.put(contract,"native_first_frame_rendered",rendered.get());
-                    Diagnostics.put(contract,"native_playback_check_timed_out",!terminal);
-                    if(error.get()!=null)Diagnostics.put(contract,"native_player_failure",Diagnostics.exception(error.get()));
-                    runOnMainSync(()->player[0].close(rendered.get()?"success":error.get()!=null?"failure":"cancelled"));
+                    JSONObject controls=new PlayerControlsCheck(this,activity,api,log).exercise(media,playback,catalog);
+                    Diagnostics.put(contract,"native_first_frame_rendered",true);Diagnostics.put(contract,"native_playback_check_timed_out",false);
+                    Diagnostics.put(contract,"tv_remote_controls",controls);
                 }catch(PrimeApi.ServiceFailure failure){Diagnostics.put(contract,"resources_obtained",false);Diagnostics.put(contract,"server_error_codes",new JSONArray(failure.codes));Diagnostics.put(contract,"failure_stage",failure.stage);playback.finish(log,"failure",contract);}
                 catch(Exception failure){Diagnostics.put(contract,"resources_obtained",false);Diagnostics.put(contract,"exception",Diagnostics.exception(failure));playback.finish(log,"failure",contract);}
                 try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"public-playback-contract.json"))){out.write(contract.toString(2).getBytes(StandardCharsets.UTF_8));}

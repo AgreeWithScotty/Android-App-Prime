@@ -60,3 +60,21 @@ A current public-provider run using atv-ps.primevideo.com obtained a manifest,
 Widevine license and rendered frame on the Android TV emulator; signed-in ONN
 playback authorization remains unverified. The inspected SDK was re-fetched
 byte-exact against its recorded SHA256 before this change.
+
+
+Remote integration in 0.1.6 follows the maintainer's TV guidance: Activity key
+events are delegated to PlayerView, the playback view receives focus, and
+controls are shown on startup. Center toggles playback on the video; Left/Right
+seek with video/timeline focus, held direction scrubs, and Up/Down reveals the
+controls without pausing. The native timeline and buttons remain navigable.
+A focusable Stop control, platform Back callback, media Stop key and MediaSession
+Stop release playback and restore the selected catalog card. The current
+onPlayerInteractionFinished callback handles session Stop without using the
+deprecated onPlayerCommandRequest callback. Actual public-provider playback
+checks exercised each stop route; no provider request or DRM wire change is
+included in this update.
+
+- [Media3 Android TV key delegation](https://developer.android.com/media/media3/ui/androidtv)
+- [TV playback remote recommendations](https://developer.android.com/training/tv/playback/controls)
+- [TV Back navigation](https://developer.android.com/training/tv/get-started/navigation)
+- [MediaSession interaction callback](https://developer.android.com/reference/androidx/media3/session/MediaSession.Callback#onPlayerInteractionFinished(androidx.media3.session.MediaSession,androidx.media3.session.MediaSession.ControllerInfo,androidx.media3.common.Player.Commands))

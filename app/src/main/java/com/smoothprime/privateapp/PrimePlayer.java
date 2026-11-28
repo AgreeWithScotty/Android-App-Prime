@@ -7,7 +7,16 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.FrameLayout;
 import androidx.annotation.OptIn;
 import androidx.media3.common.*;
 import androidx.media3.common.util.UnstableApi;
@@ -17,13 +26,14 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.drm.*;
 import androidx.media3.exoplayer.source.*;
 import androidx.media3.ui.PlayerView;
+import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.session.MediaSession;
 import java.io.IOException;
 import java.util.*;
 
 @OptIn(markerClass=UnstableApi.class)
 final class PrimePlayer {
-    interface Callback {void failed(Throwable error);void ended();default void firstFrame(){}}
+    interface Callback {void failed(Throwable error);void ended();void stopped();default void firstFrame(){}}
     private final Context context;
     private final PrimeApi api;
     private final Diagnostics log;
@@ -32,6 +42,8 @@ final class PrimePlayer {
     private final Handler main=new Handler(Looper.getMainLooper());
     ExoPlayer player;
     PlayerView view;
+    private Button stopButton;
+    private int revealKey=KeyEvent.KEYCODE_UNKNOWN;
     private boolean closed,firstFrame,keysLoaded;
     private PrimeApi.Playback playbackSession;
     private MediaSession mediaSession;
@@ -67,17 +79,25 @@ final class PrimePlayer {
             .setUuidAndExoMediaDrmProvider(C.WIDEVINE_UUID,FrameworkMediaDrm.DEFAULT_PROVIDER).setMultiSession(false).build(license);
         DefaultMediaSourceFactory media=new DefaultMediaSourceFactory(new DefaultDataSource.Factory(context,new LoggingSourceFactory()))
             .setDrmSessionManagerProvider(item->drm);
-        player=new ExoPlayer.Builder(context).setMediaSourceFactory(media).build();
+        player=new ExoPlayer.Builder(context).setMediaSourceFactory(media).setSeekBackIncrementMs(10000).setSeekForwardIncrementMs(10000).build();
         player.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS);
         PendingIntent returnToApp=PendingIntent.getActivity(context,0,new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        mediaSession=new MediaSession.Builder(context,player).setId("smooth-prime-playback").setSessionActivity(returnToApp).build();
+        mediaSession=new MediaSession.Builder(context,player).setId("smooth-prime-playback").setSessionActivity(returnToApp).setCallback(new MediaSession.Callback(){
+            @Override public void onPlayerInteractionFinished(MediaSession session,MediaSession.ControllerInfo controller,Player.Commands commands){
+                if(commands.contains(Player.COMMAND_STOP))main.post(()->requestStop("media_session"));
+            }
+        }).build();
         view=new PlayerView(context);view.setPlayer(player);view.setUseController(true);view.setShowSubtitleButton(true);
+        view.setFocusable(true);view.setFocusableInTouchMode(true);view.setControllerAutoShow(true);view.setControllerShowTimeoutMs(5000);view.setControllerHideDuringAds(false);
+        view.setShowPreviousButton(false);view.setShowNextButton(false);
+        addStopControl();
         root.addView(view,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));view.requestFocus();
         player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),true);
         player.addAnalyticsListener(new AnalyticsListener(){
             @Override public void onDrmKeysLoaded(EventTime eventTime){keysLoaded=true;log.event("drm_keys_loaded","drm_session","success",op,Diagnostics.object());}
             @Override public void onDrmSessionManagerError(EventTime time,Exception e){log.event("drm_session_error","drm_session","failure",op,Diagnostics.exception(e));}
             @Override public void onRenderedFirstFrame(EventTime eventTime,Object output,long renderTimeMs){
+                if(!firstFrame&&!closed&&view!=null)view.showController();
                 firstFrame=true;log.event("first_video_frame","rendered_playback","success",op,Diagnostics.object("startup_ms",SystemClock.elapsedRealtime()-started,"position_ms",player==null?0:player.getCurrentPosition(),"keys_loaded",keysLoaded));
                 callback.firstFrame();
             }
@@ -91,6 +111,7 @@ final class PrimePlayer {
         player.addListener(new Player.Listener(){
             @Override public void onPlayerError(PlaybackException error){if(closed)return;log.event("player_error","playback","failure",op,Diagnostics.object("error_code",error.getErrorCodeName(),"exception",Diagnostics.exception(error)));callback.failed(error);}
             @Override public void onPlaybackStateChanged(int state){if(closed)return;log.event("player_state","playback","observed",op,Diagnostics.object("state",state));if(state==Player.STATE_ENDED)callback.ended();}
+            @Override public void onPlayWhenReadyChanged(boolean ready,int reason){if(!closed)log.event("player_play_when_ready","playback_controls","observed",op,Diagnostics.object("play_when_ready",ready,"reason",reason));}
         });
         List<MediaItem.SubtitleConfiguration> subtitles=new ArrayList<>();
         for(PrimeApi.Subtitle sub:selected.subtitles())subtitles.add(new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub.url()))
@@ -100,8 +121,57 @@ final class PrimePlayer {
             .setDrmConfiguration(new MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).build())
             .setSubtitleConfigurations(subtitles).build();
         player.setMediaItem(item);player.prepare();player.play();main.postDelayed(sample,10000);
+        view.showController();
         log.event("player_prepared","playback","started",op,Diagnostics.object("drm_scheme","Widevine","requested_quality",selected.quality(),"security_level",selected.securityLevel()));
     }
+    private void addStopControl(){
+        stopButton=new Button(context);stopButton.setId(R.id.player_stop);stopButton.setText(R.string.player_stop);stopButton.setContentDescription(context.getString(R.string.player_stop_description));stopButton.setTextSize(18);stopButton.setFocusable(true);
+        int[][] states={new int[]{android.R.attr.state_focused},new int[]{}};
+        stopButton.setTextColor(new ColorStateList(states,new int[]{Color.BLACK,Color.WHITE}));
+        StateListDrawable background=new StateListDrawable();
+        for(int i=0;i<states.length;i++){GradientDrawable shape=new GradientDrawable();shape.setColor(i==0?Color.WHITE:0xDC303030);shape.setCornerRadius(dp(6));background.addState(states[i],shape);}
+        stopButton.setBackground(background);stopButton.setOnClickListener(v->requestStop("stop_button"));
+        FrameLayout.LayoutParams params=new FrameLayout.LayoutParams(dp(140),dp(52),Gravity.TOP|Gravity.END);params.setMargins(dp(24),dp(24),dp(24),0);view.addView(stopButton,params);
+        View playPause=view.findViewById(androidx.media3.ui.R.id.exo_play_pause);
+        if(playPause!=null){stopButton.setNextFocusDownId(playPause.getId());playPause.setNextFocusUpId(R.id.player_stop);}
+        View progress=view.findViewById(androidx.media3.ui.R.id.exo_progress);
+        if(progress instanceof DefaultTimeBar timeBar){timeBar.setKeyTimeIncrement(10000);timeBar.setNextFocusUpId(R.id.player_stop);}
+        view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)visibility->{
+            if(stopButton!=null)stopButton.setVisibility(visibility);
+            if(!closed)log.event("playback_controls_visibility","playback_controls","observed",op,Diagnostics.object("visible",visibility==View.VISIBLE));
+        });
+    }
+    private int dp(int value){return Math.round(value*context.getResources().getDisplayMetrics().density);}
+    void requestStop(String source){
+        if(closed)return;
+        control("stop",source,"requested");callback.stopped();
+    }
+    boolean dispatchKeyEvent(KeyEvent event){
+        if(closed||view==null||player==null)return false;
+        int key=event.getKeyCode();boolean down=event.getAction()==KeyEvent.ACTION_DOWN;
+        if(key==KeyEvent.KEYCODE_MEDIA_STOP){if(down&&event.getRepeatCount()==0)requestStop("media_stop_key");return true;}
+        if(key==KeyEvent.KEYCODE_MENU){if(down){view.showController();control("show","menu_key","success");}return true;}
+        if(key==revealKey&&event.getAction()==KeyEvent.ACTION_UP){revealKey=KeyEvent.KEYCODE_UNKNOWN;return true;}
+        if(key==revealKey&&down&&event.getRepeatCount()>0&&(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER))return true;
+        if(down&&!view.isControllerFullyVisible()){
+            if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){
+                revealKey=key;
+                if(player.getPlayWhenReady())player.pause();else player.play();
+                view.showController();control("play_pause","dpad_center","success");return true;
+            }
+            if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){
+                revealKey=key;boolean forward=key==KeyEvent.KEYCODE_DPAD_RIGHT;
+                boolean available=player.isCommandAvailable(forward?Player.COMMAND_SEEK_FORWARD:Player.COMMAND_SEEK_BACK);
+                if(available){if(forward)player.seekForward();else player.seekBack();}
+                view.showController();View progress=view.findViewById(androidx.media3.ui.R.id.exo_progress);if(progress!=null)progress.requestFocus();
+                control(forward?"seek_forward":"seek_back","dpad",available?"success":"unavailable");return true;
+            }
+            if(key==KeyEvent.KEYCODE_DPAD_UP||key==KeyEvent.KEYCODE_DPAD_DOWN){revealKey=key;view.showController();control("show","dpad","success");return true;}
+        }
+        if(view.dispatchMediaKeyEvent(event)){view.showController();if(down)control("media_key",KeyEvent.keyCodeToString(key),"handled");return true;}
+        return view.dispatchKeyEvent(event);
+    }
+    private void control(String action,String source,String outcome){log.event("playback_control","playback_controls",outcome,op,Diagnostics.object("action",action,"source",source,"position_ms",player==null?0:player.getCurrentPosition(),"play_when_ready",player!=null&&player.getPlayWhenReady()));}
     private static MediaDrmCallbackException drmFailure(String address,Exception error){
         Uri uri=Uri.parse(PrimeApi.validHttps(address)?address:"https://invalid.local/");DataSpec spec=new DataSpec(uri);
         return new MediaDrmCallbackException(spec,uri,Collections.emptyMap(),0,error);
@@ -113,7 +183,7 @@ final class PrimePlayer {
         op.cancel();
         try{if(view!=null){view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(mediaSession!=null){mediaSession.release();mediaSession=null;}if(player!=null)player.release();}
         catch(Exception e){log.event("player_release","shutdown","failure",op,Diagnostics.exception(e));}
-        finally{player=null;view=null;if(playbackSession!=null){playbackSession.session().close();playbackSession=null;}op.finish(log,outcome,Diagnostics.object("position_ms",position,"rendered_frames",frames,"first_frame",firstFrame,"keys_loaded",keysLoaded,"shutdown_ms",SystemClock.elapsedRealtime()-begin));}
+        finally{player=null;view=null;stopButton=null;if(playbackSession!=null){playbackSession.session().close();playbackSession=null;}op.finish(log,outcome,Diagnostics.object("position_ms",position,"rendered_frames",frames,"first_frame",firstFrame,"keys_loaded",keysLoaded,"shutdown_ms",SystemClock.elapsedRealtime()-begin));}
     }
     private final class LoggingSourceFactory implements DataSource.Factory {
         @Override public DataSource createDataSource(){
