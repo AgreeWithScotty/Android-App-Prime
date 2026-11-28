@@ -1,20 +1,12 @@
 {
-  "release": "0.1.1",
+  "release": "0.1.2",
   "signed_release_install": true,
-  "upgrade_from_0_1_0_without_uninstall": true,
+  "upgrade_from_0_1_1_without_uninstall": true,
   "release_launch": "success",
-  "cold_launch_output": [
-    "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
-    "Status: ok",
-    "LaunchState: COLD",
-    "Activity: com.smoothprime.privateapp/.MainActivity",
-    "TotalTime: 497",
-    "WaitTime: 513",
-    "Complete"
-  ],
-  "settings_menu_opened": true,
-  "complete_report_view_opened": true,
   "emulator": "Android TV API 36 x86_64",
+  "production_behavior_change": "failure dialog Diagnostic report button calls existing saveReport directly",
+  "all_other_application_source_bytes_unchanged": true,
+  "real_onn_save_transfer_verified": false,
   "account_sign_in_verified": false,
   "amazon_playback_verified": false,
   "onn_device_tested": false

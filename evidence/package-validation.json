@@ -1,11 +1,11 @@
 {
   "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
-  "app_version": "0.1.1-private",
-  "version_code": 2,
+  "app_version": "0.1.2-private",
+  "version_code": 3,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.1.apk",
-    "bytes": 7008443,
-    "sha256": "88570f82e73b14345ff921d32f01a1f02ce55fcf43b090fa2b55282168101417",
+    "name": "SmoothPrime-Android-Private-0.1.2.apk",
+    "bytes": 7008439,
+    "sha256": "4d55b33496624ae3ef6ae396a910d49c854fa7c3f917dfd7c3ff6db45a7f8e60",
     "signature_verified": true,
     "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
@@ -56,22 +56,14 @@
     "first_public_title": "Madden"
   },
   "release_smoke": {
-    "release": "0.1.1",
+    "release": "0.1.2",
     "signed_release_install": true,
-    "upgrade_from_0_1_0_without_uninstall": true,
+    "upgrade_from_0_1_1_without_uninstall": true,
     "release_launch": "success",
-    "cold_launch_output": [
-      "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
-      "Status: ok",
-      "LaunchState: COLD",
-      "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 497",
-      "WaitTime: 513",
-      "Complete"
-    ],
-    "settings_menu_opened": true,
-    "complete_report_view_opened": true,
     "emulator": "Android TV API 36 x86_64",
+    "production_behavior_change": "failure dialog Diagnostic report button calls existing saveReport directly",
+    "all_other_application_source_bytes_unchanged": true,
+    "real_onn_save_transfer_verified": false,
     "account_sign_in_verified": false,
     "amazon_playback_verified": false,
     "onn_device_tested": false

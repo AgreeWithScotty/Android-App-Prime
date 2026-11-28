@@ -72,7 +72,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         if(error instanceof android.media.UnsupportedSchemeException)return "This device does not provide Widevine DRM.";
         return "Could not complete this step. Open SETTINGS → View diagnostic report for the stage and error details.";
     }
-    private void showError(Throwable error){new AlertDialog.Builder(this).setTitle("SMooth Prime").setMessage(message(error)).setPositiveButton("OK",null).setNeutralButton("Diagnostic report",(d,w)->report()).show();}
+    private void showError(Throwable error){new AlertDialog.Builder(this).setTitle("SMooth Prime").setMessage(message(error)).setPositiveButton("OK",null).setNeutralButton("Diagnostic report",(d,w)->saveReport()).show();}
     private void loadCatalog(boolean verify,boolean append){
         if(!scene.signedIn&&!verify){signIn();return;}
         Diagnostics.Operation op=begin(verify?"sign_in_verification":"catalog");int generation=epoch;
