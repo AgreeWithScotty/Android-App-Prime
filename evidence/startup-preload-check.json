@@ -1,0 +1,21 @@
+{
+  "release": "0.1.10-private",
+  "source": "actual production startup and real public-provider requests on isolated TV emulator",
+  "credentials_used": false,
+  "onn_post_fix_run_verified": false,
+  "all_seven_entries_ready_before_navigation": true,
+  "movie_tv_shared_category_request_count": 1,
+  "prepared_search_form_used": true,
+  "account_entries": "sign-in state preloaded; no fake signed-in contents",
+  "in_app_splash_removed": true,
+  "empty_search_screen_visually_checked": true,
+  "menu_startup_durations_ms": {
+    "0": 523,
+    "1": 633,
+    "2": 0,
+    "3": 2859,
+    "4": 1,
+    "5": 1262,
+    "6": 1
+  }
+}

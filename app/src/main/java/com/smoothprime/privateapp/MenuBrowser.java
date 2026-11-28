@@ -15,6 +15,9 @@ final class MenuBrowser {
     record Page(List<ProviderDocuments.Title> titles,Request next,Request source,int menu,String kind,String heading,String notice,boolean primeOnly) {}
     private final PrimeApi api;
     private final JSONObject seeds;
+    private record PreparedSearch(MenuDocuments.SearchForm form,String source,long preparedAt) {}
+    private volatile PreparedSearch preparedSearch;
+    private long searchGeneration;
     MenuBrowser(Context context,PrimeApi api){
         this.api=api;
         try{seeds=asset(context,"menu-genres.json");}
@@ -65,6 +68,14 @@ final class MenuBrowser {
         }
         if(rows.size()<2)throw new Unavailable("Amazon did not return genre choices. Save the diagnostic report.");
         Page page=new Page(new ArrayList<>(rows.values()),null,Request.get(reply.address()),menu,"genres",menu==0?"MOVIES":"TV","",true);ready(page,op,doc);return page;
+    }
+    Page tvGenres(Page movies){
+        List<ProviderDocuments.Title> titles=new ArrayList<>();JSONArray known=seeds.optJSONArray("genres");
+        for(ProviderDocuments.Title original:movies.titles()){
+            String name=original.id().equals("menu:all")?"All TV shows":original.name(),image=original.id().equals("menu:all")?seeds.optString("tv_image"):"";
+            if(known!=null&&!original.id().equals("menu:all"))for(int i=0;i<known.length();i++){JSONObject row=known.optJSONObject(i);if(row!=null&&MenuDocuments.path(row.optString("address")).equals(MenuDocuments.path(original.detail()))){image=row.optString("tv_image");break;}}
+            titles.add(new ProviderDocuments.Title(original.id(),name,original.detail(),image,image,"Choose a genre to browse Prime TV shows.","genre",""));
+        }return new Page(titles,null,movies.source(),1,"genres","TV","",true);
     }
     Page open(ProviderDocuments.Title card,Page parent,Diagnostics.Operation op)throws Exception{
         if(card.type().equals("genre")){
@@ -127,12 +138,23 @@ final class MenuBrowser {
     private static boolean samePage(String a,String b){return URI.create(a).getHost().equals(URI.create(b).getHost())&&URI.create(a).getPath().equals(URI.create(b).getPath());}
     Page search(String phrase,Diagnostics.Operation op)throws Exception{
         if(phrase.isBlank()||phrase.length()>200)throw new IllegalArgumentException("Invalid search phrase");api.log.secret(phrase);
-        PrimeApi.Reply home=fetch(Request.get(HOME),op,"menu_search_form");MenuDocuments.SearchForm form=MenuDocuments.search(home.text(),home.address());
+        PreparedSearch stored=preparedSearch;
+        boolean prepared=stored!=null&&android.os.SystemClock.elapsedRealtime()-stored.preparedAt()<=300000;
+        if(!prepared){prepareSearch(op);stored=preparedSearch;}
+        op.check();if(stored==null)throw new InterruptedIOException("Search preparation cancelled");MenuDocuments.SearchForm form=stored.form();
+        api.log.event("menu_search_form_ready","menu_search_form","success",op,Diagnostics.object("used_prepared_form",prepared,"form_age_ms",android.os.SystemClock.elapsedRealtime()-stored.preparedAt()));
         JSONObject values=new JSONObject(form.fields());Diagnostics.put(values,form.query(),phrase);Request request;
         if(form.method().equals("get"))request=Request.get(form.address()+(form.address().contains("?")?"&":"?")+new String(formData(values),StandardCharsets.UTF_8));
-        else request=new Request(form.address(),values,home.address(),false);
+        else request=new Request(form.address(),values,stored.source(),false);
         return titles(request,5,false,"search","SEARCH RESULTS",op);
     }
+    Page prepareSearch(Diagnostics.Operation op)throws Exception{
+        long generation;synchronized(this){generation=searchGeneration;}
+        PrimeApi.Reply home=fetch(Request.get(HOME),op,"menu_search_form");MenuDocuments.SearchForm form=MenuDocuments.search(home.text(),home.address());op.check();
+        synchronized(this){if(generation!=searchGeneration)throw new InterruptedIOException("Search preparation superseded");preparedSearch=new PreparedSearch(form,home.address(),android.os.SystemClock.elapsedRealtime());}
+        return landing(5,"SEARCH","Search the Prime Video catalog. Press OK to enter a title, actor, or keyword.");
+    }
+    synchronized void clearPrepared(){searchGeneration++;preparedSearch=null;}
     Page more(Page page,Diagnostics.Operation op)throws Exception{
         if(page.next()==null)throw new IOException("No declared next page");return titles(page.next(),page.menu(),page.primeOnly(),page.kind(),page.heading(),op);
     }
@@ -157,10 +179,13 @@ final class MenuBrowser {
         if(!request.collection()&&(kind.equals("progress")||kind.equals("watchlist"))){MenuDocuments.Scope scope=MenuDocuments.personal(doc,kind);scoped=scope.document();empty=scope.empty();evidence=scope.evidence();}
         else if(!request.collection()&&!kind.equals("services")){scoped=MenuDocuments.grid(doc,kind.equals("search"));evidence=scoped==doc?"provider_catalog":kind.equals("search")?"search_results_grid":"page_owned_grid";}
         List<ProviderDocuments.Title> cards=kind.equals("services")?services(scoped,reply.address()):kind.equals("episodes")?MenuDocuments.episodes(doc,reply.address()):MenuDocuments.cards(scoped,reply.address(),primeOnly?menu:-1,primeOnly);
-        Request next=kind.equals("episodes")?episodeNext(doc,reply.address()):request.collection()?advance(request,doc,op):continuation(doc,scoped,reply.address(),kind);
+        if(MenuDocuments.personalPage(doc,kind)!=null)api.log.event("menu_personal_page_context","menu_collection_discovery","observed",op,Diagnostics.object("scope",kind,"context_source","provider_watchlist_view","declared_native_page",true));
+        Request next;String pagingNotice="";
+        try{next=kind.equals("episodes")?episodeNext(doc,reply.address()):request.collection()?advance(request,doc,op):continuation(doc,scoped,reply.address(),kind);}
+        catch(Unavailable error){if(cards.isEmpty()||!Arrays.asList("progress","watchlist").contains(kind))throw error;next=null;pagingNotice="More titles could not be loaded. Save the diagnostic report.";api.log.event("menu_pagination_unavailable","menu_collection_discovery","failure",op,Diagnostics.object("scope",kind,"readable_cards_retained",cards.size(),"structure",MenuDocuments.inventory(doc),"exception",Diagnostics.exception(error)));}
         if(next==null&&!kind.equals("progress")&&!kind.equals("watchlist"))next=directNext(scoped,reply.address());
         if(cards.isEmpty()&&!empty&&!kind.equals("search")&&next==null)throw new Unavailable("Amazon returned no readable titles for this section. Save the diagnostic report.");
-        String notice=cards.isEmpty()?(empty?kind.equals("watchlist")?"Your Watchlist is empty.":"No titles are currently in progress.":"No matching titles were returned."):"";
+        String notice=cards.isEmpty()?(empty?kind.equals("watchlist")?"Your Watchlist is empty.":"No titles are currently in progress.":"No matching titles were returned."):pagingNotice;
         Page page=new Page(cards,next,request,menu,kind,heading,notice,primeOnly);api.log.event("menu_scope","menu_title_parse","success",op,Diagnostics.object("scope",evidence,"empty_confirmed",empty,"fresh_provider_request",true,"prime_filter",primeOnly));ready(page,op,scoped);return page;
     }
     private void ready(Page page,Diagnostics.Operation op,ProviderDocuments doc){api.log.event("menu_ready","menu_parse","success",op,Diagnostics.object("menu",page.menu(),"kind",page.kind(),"cards",page.titles().size(),"next_page",page.next()!=null,"prime_filter",page.primeOnly(),"structure",doc.facts()));}
@@ -178,6 +203,7 @@ final class MenuBrowser {
     private static Request continuation(ProviderDocuments doc,ProviderDocuments scoped,String base,String scope)throws Exception{
         JSONObject page=null,capability=null;List<JSONObject> grids=new ArrayList<>();
         for(JSONObject node:doc.nodes){if(node.optJSONObject("swiftPageParameters")!=null)page=node.optJSONObject("swiftPageParameters");if(node.optJSONObject("primeVideoCapability")!=null)capability=node.optJSONObject("primeVideoCapability");}
+        JSONObject nativePage=MenuDocuments.personalPage(doc,scope);if(nativePage!=null)page=nativePage;
         for(JSONObject node:scoped.nodes){
             boolean collection=scope.equals("progress")?Boolean.TRUE.equals(node.opt("isContinueWatching")):"Grid".equals(node.optString("containerType"));
             if(collection&&!node.optString("paginationServiceToken").isEmpty()&&!Boolean.FALSE.equals(node.opt("hasMoreItems")))grids.add(node);

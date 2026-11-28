@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 final class MainMenuCheck {
     private final Instrumentation instrument;
     private MainActivity activity;
-    private Field sceneField,pageField;
+    private Field sceneField,pageField,preloaderField;
     private String stage="startup";
     MainMenuCheck(Instrumentation instrument){this.instrument=instrument;}
     private static Field field(String name)throws Exception{Field f=MainActivity.class.getDeclaredField(name);f.setAccessible(true);return f;}
@@ -28,7 +28,7 @@ final class MainMenuCheck {
     private void ready(String kind)throws IOException{await("provider_"+kind,()->!scene().busy&&page()!=null&&page().kind().equals(kind)&&!scene().titles.isEmpty(),45000);}
     private void key(int code){instrument.sendKeyDownUpSync(code);instrument.waitForIdleSync();}
     private void screenshot(String name)throws IOException{
-        SystemClock.sleep(1500);android.graphics.Bitmap bitmap=instrument.getUiAutomation().takeScreenshot();if(bitmap==null)throw new IOException("No native screenshot");
+        if(!name.equals("menu-startup-loading.png"))SystemClock.sleep(1500);android.graphics.Bitmap bitmap=instrument.getUiAutomation().takeScreenshot();if(bitmap==null)throw new IOException("No native screenshot");
         try(var out=new FileOutputStream(new File(activity.getFilesDir(),name))){bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}bitmap.recycle();
     }
     private AccessibilityNodeInfo find(AccessibilityNodeInfo root,String text,boolean editable){
@@ -43,9 +43,13 @@ final class MainMenuCheck {
         Bundle output=new Bundle();Diagnostics.Operation op=new Diagnostics.Operation("native_main_menu_check");Diagnostics log=null;
         JSONObject facts=Diagnostics.object("release",BuildConfig.VERSION_NAME,"source","actual public provider pages and production Activity on isolated TV emulator","credentials_used",false,"onn_device_tested",false,"signed_in_personal_collections_verified",false);
         try{
-            activity=(MainActivity)instrument.startActivitySync(new Intent(instrument.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));sceneField=field("scene");pageField=field("page");log=new Diagnostics(activity);
+            activity=(MainActivity)instrument.startActivitySync(new Intent(instrument.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));sceneField=field("scene");pageField=field("page");preloaderField=field("preloader");log=new Diagnostics(activity);
+            screenshot("menu-startup-loading.png");
             android.accessibilityservice.AccessibilityServiceInfo info=instrument.getUiAutomation().getServiceInfo();info.flags|=android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;instrument.getUiAutomation().setServiceInfo(info);
             ready("genres");require(ui(()->scene().nav==0&&scene().top));Diagnostics.put(facts,"movie_genres",ui(()->scene().titles.size()));
+            await("all_startup_menus_terminal",()->((MenuPreloader)read(preloaderField)).pending()==0,45000);
+            MenuPreloader preload=ui(()->(MenuPreloader)read(preloaderField));require(preload.entries()==7);for(int i=0;i<7;i++)require(preload.peek(i)!=null);
+            Diagnostics.put(facts,"all_seven_menu_roots_preloaded_before_navigation",true);Diagnostics.put(facts,"search_form_prepared_at_startup",true);Diagnostics.put(facts,"public_root_cache_pages",5);Diagnostics.put(facts,"signed_out_account_roots_ready",2);Diagnostics.put(facts,"in_app_splash_rendering_removed",true);
             key(KeyEvent.KEYCODE_DPAD_DOWN);key(KeyEvent.KEYCODE_DPAD_RIGHT);int genre=ui(()->scene().selected);require(genre==1);screenshot("menu-movies.png");
             key(KeyEvent.KEYCODE_DPAD_CENTER);ready("titles");require(ui(()->page().primeOnly()&&scene().titles.stream().allMatch(t->t.type().equals("movie"))));Diagnostics.put(facts,"prime_movie_cards",ui(()->scene().titles.size()));
             if(ui(()->page().next()!=null)){
@@ -63,7 +67,7 @@ final class MainMenuCheck {
             key(KeyEvent.KEYCODE_DPAD_RIGHT);require(ui(()->scene().nav==5&&scene().titles.isEmpty()));key(KeyEvent.KEYCODE_DPAD_CENTER);
             stage="native_search_input";SystemClock.sleep(1000);AccessibilityNodeInfo input=dialogNode("",true);require(input!=null);Bundle text=new Bundle();text.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"The Hobbit");stage="native_search_text_entry";require(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,text));stage="native_search_submit_button";AccessibilityNodeInfo submit=dialogNode("Search",false);require(submit!=null);stage="native_search_submit_click";require(submit.performAction(AccessibilityNodeInfo.ACTION_CLICK));
             ready("search");require(ui(()->scene().nav==5&&!scene().top));Diagnostics.put(facts,"real_search_results",ui(()->scene().titles.size()));Diagnostics.put(facts,"native_search_dialog_submits_provider_form",true);screenshot("menu-search.png");
-            key(KeyEvent.KEYCODE_BACK);require(ui(()->scene().nav==5&&page().kind().equals("landing")&&scene().titles.isEmpty()));Diagnostics.put(facts,"search_back_restores_own_landing",true);
+            key(KeyEvent.KEYCODE_BACK);require(ui(()->scene().nav==5&&page().kind().equals("landing")&&scene().titles.isEmpty()));Diagnostics.put(facts,"search_back_restores_own_landing",true);screenshot("menu-search-landing.png");
             key(KeyEvent.KEYCODE_DPAD_RIGHT);key(KeyEvent.KEYCODE_DPAD_CENTER);SystemClock.sleep(300);require(dialogNode("Save diagnostic report",false)!=null&&dialogNode("View diagnostic report",false)!=null);key(KeyEvent.KEYCODE_BACK);Diagnostics.put(facts,"original_settings_diagnostic_actions_available",true);
             op.finish(log,"success",facts);try(var out=new FileOutputStream(new File(activity.getFilesDir(),"main-menu-check.json"))){out.write(facts.toString(2).getBytes(StandardCharsets.UTF_8));}output.putString("facts",facts.toString());instrument.finish(Activity.RESULT_OK,output);
         }catch(Exception failure){try{if(activity!=null)screenshot("menu-failure-private.png");}catch(Exception ignored){}Diagnostics.put(facts,"failed_stage",stage);Diagnostics.put(facts,"exception",Diagnostics.exception(failure));if(log!=null)op.finish(log,"failure",facts);output.putString("failure",facts.toString());instrument.finish(Activity.RESULT_CANCELED,output);}

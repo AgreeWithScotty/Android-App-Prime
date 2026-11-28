@@ -1,0 +1,19 @@
+{
+  "release_observed": "0.1.9-private",
+  "source": "user-supplied actual ONN diagnostic report",
+  "source_sha256": "b773239dfacaca7c94daf8aac6553616260cc0dafcc3a257d36ecbe78f4e474d",
+  "logging_failure": false,
+  "android_api": 34,
+  "watchlist_attempts": 2,
+  "watchlist_http_status": 200,
+  "authentication_cookie_present": true,
+  "provider_signed_in_navigation": true,
+  "typed_watchlist_views": 1,
+  "page_grids": 1,
+  "pagination_capability_present": true,
+  "legacy_page_parameters_present": false,
+  "failure_stage": "Watchlist continuation construction after successful authenticated response",
+  "fix": "Derive the known home/Watchlist context from the provider typed Watchlist view before validating continuation metadata; retain readable cards if remaining paging is unavailable.",
+  "post_fix_onn_watchlist_success_verified": false,
+  "raw_user_report_published": false
+}

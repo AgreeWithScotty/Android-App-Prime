@@ -6,17 +6,38 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.9-private
+## Current update: 0.1.10-private
 
-The main menu now opens its own screens and provider-backed actions:
+All seven main-menu entries begin preparing as soon as the app opens. Movies
+and TV share the actual genre request; Extras loads its provider directory,
+In Progress and Watchlist load for the saved signed-in account, Search prepares
+the real provider form, and Settings is ready locally. Navigation shares pending
+startup requests and uses completed pages immediately. The first visible artwork
+is warmed in the existing image cache. Pages remain in memory for the current
+account; personal sections refresh in the background on return. Sign-out clears
+them, and returning to the app refreshes the menu data.
+
+Loading uses one text message. The branded splash no longer appears on loading,
+empty sections, or menu navigation. Android 12+ uses a black starting window with
+a transparent icon instead of showing an additional branded launch screen.
+
+The supplied ONN report showed authenticated Watchlist responses with HTTP 200,
+but a typed native Watchlist view lacked the legacy page parameters required by
+the continuation guard. This build derives the known Watchlist page context
+from that typed view before validating continuation metadata. Readable cards
+are retained if optional next-page metadata is unavailable. The old failure is
+documented in `evidence/onn-report-watchlist-summary.json`; a post-fix signed-in
+ONN Watchlist success has not yet been observed.
+
+Each main menu keeps its own screen and provider-backed actions:
 
 | Menu | Behavior |
 | --- | --- |
 | Movies | Original illustrated genre panels, then Prime movie cards and provider-declared next pages. |
 | TV | Separate genre selection, Prime TV cards, seasons, then ordered episodes. Back restores each level. |
-| In Progress | Fresh Amazon Continue Watching collection on entry and playback return. Requires sign-in. |
+| In Progress | Preloaded Amazon Continue Watching collection, refreshed on return. Requires sign-in. |
 | Extras | Amazon's Browse all subscriptions directory and each selected service's catalog. |
-| Watchlist | Fresh, read-only Amazon Watchlist collection. Requires sign-in. |
+| Watchlist | Preloaded, read-only Amazon Watchlist collection with background refresh. Requires sign-in. |
 | Search | Native TV text entry, Amazon's actual search form, and its Top results collection. |
 | Settings | Existing account, reload, diagnostic view/save/share, and sign-out actions. |
 
@@ -61,8 +82,8 @@ resolve to that hostname over HTTPS. HTML-escaped ampersands in those links are
 decoded. This fixes duplicated-host paths that returned 404 before playback
 could start. The original selected title and query are preserved.
 
-A saved verified account starts with **Loading your programs…** while Amazon
-refreshes the session. It shows a sign-in request if Amazon confirms the session
+A saved verified account keeps its signed-in header while Amazon refreshes the
+session and the menu sections preload. It shows a sign-in request if Amazon confirms the session
 is no longer authenticated. Playback selects the service domain from the actual
 selected-title website, following the provider SDK's current-domain rule. A
 Prime Video session therefore uses the Prime Video playback service, preserving
@@ -80,10 +101,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 10. Keep the working sign-in data.
+unchanged, and the version code increases to 11. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.9.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.9-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.10.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.10-source.zip)
 
 ## Branches
 
@@ -97,7 +118,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.9.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.10.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
@@ -150,6 +171,10 @@ and corrected APK on the emulator; it does not claim an observed ONN transfer.
 `evidence/main-menu-check.json` records native remote navigation, real Prime movie
 paging, TV seasons/episodes, 102 subscription services, a service catalog, native
 Search submission/results, Back restoration and original Settings actions.
+`evidence/startup-preload-check.json` records all seven entries ready before
+navigation, the shared Movies/TV request and reuse of the prepared Search form.
+`evidence/menu-startup-loading.png` and `evidence/menu-search-landing.png` show
+the actual loading and empty-section screens without a branded splash.
 The adjacent menu screenshots are actual emulator renders. In Progress and
 Watchlist account contents still need a signed-in ONN run; the credential-free
 check verifies their separate sign-in state without claiming account access.
@@ -184,7 +209,8 @@ are present; a visitor cookie alone is insufficient.
 
 The maintainer version metadata is saved in `evidence/versions.json` and its
 adjacent original metadata files. This build targets the newest published stable
-AGP/Media3/Gradle and SDK platform found there on November 27, 2026. Java 17
+AGP/Media3/Gradle and SDK platform found there on November 27, 2026. AGP, Media3 and Gradle were reverified against
+maintainer metadata on November 28; see `evidence/updated-version-verification.json`. Java 17
 source compatibility preserves older Android TV support; the available local
 JDK 21 runs the build and is not represented as a newly verified JDK release.
 
@@ -213,7 +239,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.9.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.10.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

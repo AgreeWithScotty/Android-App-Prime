@@ -1,5 +1,5 @@
 {
-  "release": "0.1.9-private",
+  "release": "0.1.10-private",
   "scope": "original Settings Save action and actual SEND/content-provider permission, separate-UID attachment read and file save on isolated TV emulator",
   "credentials_used": false,
   "onn_transfer_tested": false,
@@ -7,16 +7,17 @@
     "actual_content_uri_read": true,
     "received_file_saved": true,
     "filename": "diagnostic-report.jsonl",
-    "bytes": 540329,
+    "bytes": 639937,
     "declared_bytes_match": true,
-    "valid_json_lines": 897,
-    "release": "0.1.9-private",
+    "valid_json_lines": 1117,
+    "release": "0.1.10-private",
     "read_permission_granted": true,
-    "sha256": "37a13b3277cbc2ed246f428206020b440ef6c417455511de650481e8154fa6fc"
+    "sha256": "3383882994133f35f46d3705751d4e1d677325df77a707ddd4b514b5972e9572"
   },
   "complete_report_includes_resume_events": true,
   "complete_report_includes_remote_button_events": true,
   "complete_report_includes_main_menu_events": true,
+  "complete_report_includes_preload_events": true,
   "logging_failure": false,
   "main_activity_exporter_and_diagnostic_provider_unchanged": true
 }

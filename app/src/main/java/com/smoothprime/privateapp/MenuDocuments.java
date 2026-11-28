@@ -12,6 +12,12 @@ final class MenuDocuments {
     record Scope(ProviderDocuments document,boolean empty,String evidence) {}
     record SearchForm(String address,String method,LinkedHashMap<String,String> fields,String query) {}
     static String normalized(String value){return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z]","");}
+    static JSONObject personalPage(ProviderDocuments doc,String collection){
+        if(!collection.equals("watchlist"))return null;
+        for(JSONObject node:doc.nodes)if(node.optString("__type").endsWith("#MyStuffWatchlistView")||"watchlist".equals(node.optString("myStuffViewType"))&&node.optJSONObject("baseOutput")!=null)
+            return Diagnostics.object("pageType","home","pageId","Watchlist","myStuffViewType","watchlist");
+        return null;
+    }
     static String path(String address){return URI.create(address).getPath().replaceFirst("^/region/[a-z]{2,4}(?=/|$)","");}
     static JSONObject inventory(ProviderDocuments doc){
         int grids=0,history=0,watchlist=0,seasons=0,episodes=0;boolean capability=false,parameters=false;

@@ -19,7 +19,7 @@ final class PrimeView extends View {
     private final Map<String,Typeface> fonts=new HashMap<>();
     private final JSONObject genreType;
     List<ProviderDocuments.Title> titles=new ArrayList<>();
-    int selected,nav=0;boolean top=true,signedIn,busy,hasNext;
+    int selected,nav=0;boolean top=true,signedIn,busy,hasNext,preloading;
     String message="Sign in to your Amazon account to begin.",section="",layout="titles";
     private float scale=1,offsetX,offsetY;
     private static final String[] NAV={"MOVIES","TV","IN PROGRESS","EXTRAS","WATCHLIST","SEARCH","SETTINGS"};
@@ -35,7 +35,7 @@ final class PrimeView extends View {
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);scale=Math.min(getWidth()/1920f,getHeight()/1080f);offsetX=(getWidth()-1920*scale)/2;offsetY=(getHeight()-1080*scale)/2;
         canvas.drawColor(Color.BLACK);canvas.save();canvas.translate(offsetX,offsetY);canvas.scale(scale,scale);
-        if(titles.isEmpty()){asset(canvas,"splash.png",0,0,1920,1080,255,false);if(!section.isEmpty())titleArt.draw(canvas,section,72,148);}
+        if(titles.isEmpty()){if(!section.isEmpty())titleArt.draw(canvas,section,72,148);}
         else if(layout.equals("genres"))drawGenres(canvas);
         else if(layout.equals("services"))drawServices(canvas);
         else{
@@ -62,7 +62,7 @@ final class PrimeView extends View {
             rect(canvas,64,446,1260,154,0xDF000000);
             text(canvas,message,80,460,1220,130,"regular",Color.WHITE,4,24);
         }
-        if(busy)text(canvas,"LOADING…",80,1020,1100,34,"medium",0xFFE6E8EB,1,18);
+        if(busy||preloading)text(canvas,preloading?"Loading menus…":"Loading…",80,1020,1100,34,"medium",0xFFE6E8EB,1,18);
         canvas.restore();
     }
     private void drawGenres(Canvas canvas){

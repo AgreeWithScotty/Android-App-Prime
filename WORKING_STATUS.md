@@ -1,68 +1,62 @@
-# SMooth Prime Android TV 0.1.9-private
+# SMooth Prime Android TV 0.1.10-private
 
-The main menu now opens distinct screens/actions for Movies, TV, In Progress,
-Extras, Watchlist, Search and Settings. Movies/TV open original illustrated genre
-panels with independently selected Prime title lists. TV follows provider season
-links and ordered episode records, including canonical/internal IDs paired with
-compact link IDs for the same episode. No title or stream substitution occurs.
-Back restores the selected genre, service or TV hierarchy level. Changing from
-Movies to TV starts at its first genre instead of reusing another section index.
+All seven main-menu entries prepare at app startup, independently of navigation.
+Movies and TV share one real categories request; Extras preloads its actual
+provider directory, In Progress and Watchlist load for the saved account, Search
+prepares the actual provider form, and Settings is local. Foreground navigation
+shares pending requests instead of restarting them. Completed pages remain in
+account-scoped memory, with first visible artwork warmed using the existing
+cache. Personal pages refresh in the background on revisit and playback return;
+foreground return refreshes menus. Account changes clear old work and pages.
 
-Extras follows the actual Browse all subscriptions directory and catalogs, with
-no ownership filter or signup/checkout fallback. Search uses the provider's
-actual form/action/query/hidden fields and its explicit Top results Grid; the
-separate More to explore recommendations Grid is excluded. Movies/TV require
-explicit Prime evidence; Search/Extras do not imply Prime access. Only declared
-next links and the existing verified read-only PaginateCollection protocol are
-used. Service tokens remain opaque. An occasional 502/503/504 read receives one
-logged retry of the same route/payload. Other failures remain explicit.
+Loading uses a single text message. No in-app branded splash is drawn during
+startup, navigation or empty sections. Android 12+ has a black system starting
+window with transparent icon; the operating system's launch window still exists.
+Original menu/card fonts, images, genre panels and title graphics are preserved.
 
-In Progress and Watchlist request fresh provider data, scope it to explicit
-Continue Watching or typed Watchlist collections, and distinguish unreadable from
-confirmed empty. They never substitute recommendations/local history. Account
-changes cancel old operations and clear navigation state. Personal refreshes
-retain matching selection by title identity, and foreground/playback return
-refreshes stay in the same account. These account contents have not been tested
-with signed-in Android credentials: the actual credential-free UI check only
-establishes their independent sign-in state. No ONN menu success is claimed.
-Local per-title resume remains separate; no cloud progress sync is introduced.
+The supplied actual ONN 0.1.9 report had two authenticated HTTP 200 Watchlist
+responses, typed MyStuffWatchlistView, one Grid, pagination capability and no
+legacy swiftPageParameters. The continuation guard rejected missing page context
+before assigning the existing native Watchlist context. This build derives it
+from that typed view before the guard. Readable cards remain visible with an
+explicit notice if optional paging is unavailable. The public-safe summary is
+evidence/onn-report-watchlist-summary.json; the raw user report is excluded.
+Post-fix signed-in ONN Watchlist contents have NOT been observed.
 
-Actual production Activity/D-pad/public-provider checks on the TV emulator:
-- 13 movie genre choices, 9 first-page Prime movie cards plus 30 new cards from
-  an actual next-page request, keeping the selected card.
-- Separate TV genre state, 70 Prime TV cards, a provider-bound single season and
-  its 2 ordered episodes; Back restored each hierarchy level.
-- 102 subscription services and 92 cards from the selected service's catalog.
-- Native Search dialog entered/submitted a query and rendered 9 real results;
-  Back restored Search's own landing, and original Settings report actions stayed.
-- Actual genre/episode/Extras/Search screenshots were visually inspected.
+Actual production Activity and public-provider emulator checks passed: all seven
+roots ready before navigation, one shared Movie/TV request, prepared Search form
+reused, 13 genres, 9 Prime movie cards plus 30 new next-page cards retaining
+selection, 70 TV cards, one season/two ordered episodes and Back restoration,
+102 services/92 selected-service cards, 9 actual Search results, original Settings
+actions. Credential-free personal entries establish their own sign-in state,
+not account contents. Actual startup and Search landing screenshots were checked.
 
-The complete 0.1.8 remote test passed again with real DRM video: exact fifteen-
-second skips, OK in visible/hidden/timeline/after-skip states, held-key behavior,
-play-state retention, and all four stop/release routes. Resume again saved 45013
-ms to disk and rendered at 45013 ms after force-stop; other title isolation,
-natural completion clearing and fresh restart at 0 ms passed.
+Actual DRM video regression passed all remote controls: exact +/-15000 ms skips,
+OK with controls visible/hidden/timeline/after skip, held-key behavior, retained
+play/pause state, and Stop button/Back/media Stop/MediaController Stop. Resume
+saved 45000 ms to disk and rendered at
+45013 ms after force-stop; title isolation, natural
+completion clearing and fresh start at 0 ms passed.
 
-The native player, DRM/feature/license implementation, capability probes,
-ResumeStore, Diagnostics, ReportProvider, original report view/save/share block,
-fonts and existing graphic assets are preserved. PrimeApi only adds redacted
-menu-redirect-rejection diagnostics; HTTP and playback behavior stay unchanged.
-New menu diagnostics record operation/attempt/stage/timing/status/redirects,
-collection scope, parser/protocol inventories and explicit outcomes, excluding
-raw titles/IDs, queries, opaque tokens, cookies or account values. Query text is
-registered for redaction. The original Save action exported the complete
-540329-byte/897-line report with menu, remote and resume events, read and saved
-by a separate Android app under the original content-URI grant. logging_failure
-was false. Signed 0.1.8 -> 0.1.9 install-r, launch, retained report history,
-complete viewer and original attachment Save passed. See adjacent evidence.
+PrimePlayer, ResumeStore, ProviderDocuments, PrimeApi, WebPlayback, capability
+probes, Diagnostics, ReportProvider and the original report/view/save/share block
+are unchanged from 0.1.9. No file picker or new report-saving flow was introduced.
+The original Save action transferred the complete 639937-byte /
+1117-line report to a separate Android UID, which read and
+saved it using the original content-URI grant. It included menu/preload, remote
+and resume events; logging_failure was false. Signed 0.1.9 -> 0.1.10 install-r, launch, retained report history, complete
+viewer and original attachment Save passed.
 
-New metadata uses the provider's actual genre routes and first matching Prime
-movie/TV artwork for all 12 genres, plus the original genre PNG mapping. The
-standard catalog row, menu assets and title glyphs retain their original bytes.
-Lists use provider-supplied pages; exhaustive storefront coverage, personal
-Android account views and ONN rendering remain outside the observed evidence.
-Watchlist editing, purchases and collection bundles are not part of this update.
+Menu preload diagnostics capture operation IDs, account generation, stages,
+timings, cache use, parser/protocol structure and explicit outcomes, with normal
+HTTP/redirect/error diagnostics retained. Secrets and private account values are
+excluded. Build/lint passed with 0 errors and 6 existing warnings per variant.
+AGP 9.5.3, Media3/session 1.11.1 and Gradle 9.9.3 were reverified against
+maintainer metadata on November 28, 2026. No dependency version changed.
 
-Only main/testing are authorized. Never update release/ScottyWins or dispatch the
-distribution workflow. Signing keys, raw responses, reports and local helpers
-remain excluded from source/APK uploads.
+No updated ONN playback, controls, resume, HD/UHD or full pixel parity claim is
+made. The user's earlier successful ONN playback remains historical evidence.
+Watchlist editing, cloud progress sync, purchases and exhaustive storefront
+coverage are outside this update. Only main/testing are authorized; never update
+release, ScottyWins or dispatch the distribution workflow. Signing keys, raw
+provider responses, private reports, toolchains and local helpers stay excluded.

@@ -1,5 +1,5 @@
 {
-  "release": "0.1.9-private",
+  "release": "0.1.10-private",
   "credentials_used": false,
   "genre_navigation_from_actual_provider_response": true,
   "genre_count": 12,
@@ -22,5 +22,7 @@
       "sha256": "10a14751f31583ea3cf6edd6873dde5f7ce371eae75431f5d17f9a9c45f98395"
     }
   ],
-  "genre_text_graphics": "Original bundled genre-type PNGs and copied original genre_type.json mapping; existing PNG bytes preserved."
+  "genre_text_graphics": "Original bundled genre-type PNGs and copied original genre_type.json mapping; existing PNG bytes preserved.",
+  "watchlist_context": "Provider-native typed MyStuffWatchlistView maps to the existing home/Watchlist pagination context before validation; no endpoint or stream URL invented.",
+  "startup_preload": "Seven account-scoped memory entries; Movies/TV share one actual categories read; native Search prepares the actual provider form."
 }
