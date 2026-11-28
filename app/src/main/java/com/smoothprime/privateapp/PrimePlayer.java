@@ -33,6 +33,7 @@ import java.util.*;
 
 @OptIn(markerClass=UnstableApi.class)
 final class PrimePlayer {
+    private static final int SEEK_MS=15000;
     interface Callback {void failed(Throwable error);void ended();void stopped();default void firstFrame(){}}
     private final Context context;
     private final PrimeApi api;
@@ -84,7 +85,7 @@ final class PrimePlayer {
             .setUuidAndExoMediaDrmProvider(C.WIDEVINE_UUID,FrameworkMediaDrm.DEFAULT_PROVIDER).setMultiSession(false).build(license);
         DefaultMediaSourceFactory media=new DefaultMediaSourceFactory(new DefaultDataSource.Factory(context,new LoggingSourceFactory()))
             .setDrmSessionManagerProvider(item->drm);
-        player=new ExoPlayer.Builder(context).setMediaSourceFactory(media).setSeekBackIncrementMs(10000).setSeekForwardIncrementMs(10000).build();
+        player=new ExoPlayer.Builder(context).setMediaSourceFactory(media).setSeekBackIncrementMs(SEEK_MS).setSeekForwardIncrementMs(SEEK_MS).build();
         player.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS);
         PendingIntent returnToApp=PendingIntent.getActivity(context,0,new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         mediaSession=new MediaSession.Builder(context,player).setId("smooth-prime-playback").setSessionActivity(returnToApp).setCallback(new MediaSession.Callback(){
@@ -162,7 +163,7 @@ final class PrimePlayer {
         View playPause=view.findViewById(androidx.media3.ui.R.id.exo_play_pause);
         if(playPause!=null){stopButton.setNextFocusDownId(playPause.getId());playPause.setNextFocusUpId(R.id.player_stop);}
         View progress=view.findViewById(androidx.media3.ui.R.id.exo_progress);
-        if(progress instanceof DefaultTimeBar timeBar){timeBar.setKeyTimeIncrement(10000);timeBar.setNextFocusUpId(R.id.player_stop);}
+        if(progress instanceof DefaultTimeBar timeBar){timeBar.setKeyTimeIncrement(SEEK_MS);timeBar.setNextFocusUpId(R.id.player_stop);}
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)visibility->{
             if(stopButton!=null)stopButton.setVisibility(visibility);
             if(!closed)log.event("playback_controls_visibility","playback_controls","observed",op,Diagnostics.object("visible",visibility==View.VISIBLE));
@@ -179,24 +180,35 @@ final class PrimePlayer {
         if(key==KeyEvent.KEYCODE_MEDIA_STOP){if(down&&event.getRepeatCount()==0)requestStop("media_stop_key");return true;}
         if(key==KeyEvent.KEYCODE_MENU){if(down){view.showController();control("show","menu_key","success");}return true;}
         if(key==revealKey&&event.getAction()==KeyEvent.ACTION_UP){revealKey=KeyEvent.KEYCODE_UNKNOWN;return true;}
-        if(key==revealKey&&down&&event.getRepeatCount()>0&&(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER))return true;
-        if(down&&!view.isControllerFullyVisible()){
-            if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){
+        if(key==revealKey&&down&&event.getRepeatCount()>0&&confirmKey(key))return true;
+        boolean visible=view.isControllerFullyVisible();View focused=view.findFocus();
+        boolean transport=!visible||focused==null||focused==view||focused.getId()==androidx.media3.ui.R.id.exo_progress||focused.getId()==androidx.media3.ui.R.id.exo_play_pause;
+        if(down&&transport){
+            if(confirmKey(key)){
                 revealKey=key;
-                if(player.getPlayWhenReady())player.pause();else player.play();
-                view.showController();control("play_pause","dpad_center","success");return true;
+                if(event.getRepeatCount()==0){long began=SystemClock.elapsedRealtime(),before=player.getContentPosition();
+                    if(player.getPlayWhenReady())player.pause();else player.play();
+                    showTransportControls();remoteControl(event,"play_pause","success",before,began,visible,focused);
+                }return true;
             }
             if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){
-                revealKey=key;boolean forward=key==KeyEvent.KEYCODE_DPAD_RIGHT;
+                revealKey=key;boolean forward=key==KeyEvent.KEYCODE_DPAD_RIGHT;long began=SystemClock.elapsedRealtime(),before=player.getContentPosition();
                 boolean available=player.isCommandAvailable(forward?Player.COMMAND_SEEK_FORWARD:Player.COMMAND_SEEK_BACK);
                 if(available){if(forward)player.seekForward();else player.seekBack();}
-                view.showController();View progress=view.findViewById(androidx.media3.ui.R.id.exo_progress);if(progress!=null)progress.requestFocus();
-                control(forward?"seek_forward":"seek_back","dpad",available?"success":"unavailable");return true;
+                showTransportControls();remoteControl(event,forward?"seek_forward":"seek_back",available?"success":"unavailable",before,began,visible,focused);return true;
             }
-            if(key==KeyEvent.KEYCODE_DPAD_UP||key==KeyEvent.KEYCODE_DPAD_DOWN){revealKey=key;view.showController();control("show","dpad","success");return true;}
+        }
+        if(down&&!visible&&(key==KeyEvent.KEYCODE_DPAD_UP||key==KeyEvent.KEYCODE_DPAD_DOWN)){
+            revealKey=key;showTransportControls();control("show","dpad","success");return true;
         }
         if(view.dispatchMediaKeyEvent(event)){view.showController();if(down)control("media_key",KeyEvent.keyCodeToString(key),"handled");return true;}
         return view.dispatchKeyEvent(event);
+    }
+    private static boolean confirmKey(int key){return key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER||key==KeyEvent.KEYCODE_NUMPAD_ENTER||key==KeyEvent.KEYCODE_BUTTON_A;}
+    private void showTransportControls(){view.showController();View playPause=view.findViewById(androidx.media3.ui.R.id.exo_play_pause);if(playPause!=null)playPause.requestFocus();}
+    private void remoteControl(KeyEvent event,String action,String outcome,long before,long began,boolean visible,View focused){
+        String focus=focused==null||focused==view?"video":focused.getId()==androidx.media3.ui.R.id.exo_progress?"timeline":"play_pause";
+        log.event("playback_remote_button","playback_controls",outcome,op,Diagnostics.object("attempt_id",UUID.randomUUID().toString(),"key",KeyEvent.keyCodeToString(event.getKeyCode()),"repeat_count",event.getRepeatCount(),"action",action,"seek_increment_ms",SEEK_MS,"position_before_ms",before,"position_after_ms",player.getContentPosition(),"play_when_ready",player.getPlayWhenReady(),"controls_visible_before",visible,"focus_before",focus,"duration_ms",SystemClock.elapsedRealtime()-began));
     }
     private void control(String action,String source,String outcome){log.event("playback_control","playback_controls",outcome,op,Diagnostics.object("action",action,"source",source,"position_ms",player==null?0:player.getCurrentPosition(),"play_when_ready",player!=null&&player.getPlayWhenReady()));}
     private static MediaDrmCallbackException drmFailure(String address,Exception error){

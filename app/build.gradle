@@ -7,8 +7,8 @@ android {
         applicationId 'com.smoothprime.privateapp'
         minSdk 26
         targetSdk 37
-        versionCode 8
-        versionName '0.1.7-private'
+        versionCode 9
+        versionName '0.1.8-private'
         testInstrumentationRunner 'com.smoothprime.privateapp.DeviceCheck'
     }
     buildFeatures { buildConfig true }

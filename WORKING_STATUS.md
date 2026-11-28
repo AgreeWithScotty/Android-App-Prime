@@ -1,65 +1,56 @@
-# SMooth Prime Android TV 0.1.7-private
+# SMooth Prime Android TV 0.1.8-private
 
-0.1.7 saves private local positions for each selected movie/episode, using a
-hashed provider/title key and content position rather than an advertisement's
-playhead. It resumes automatically when that title is selected again, including
-after a process restart. Ten-second checkpoints, pause, seek and player-close
-events save progress. Natural completion clears the bookmark. Live playback and
-unseekable/unknown timelines do not save movie positions. No account progress
-sync or new catalog/diagnostic UI is introduced.
+The user reported that the ONN remote was not behaving as expected and specified
+15-second forward/back skips and OK to pause. The old custom handler applied
+only while controls were hidden. It then focused the native timeline, where OK
+could commit scrubbing instead of toggling playback. Visible controls also used
+native focus navigation for Left/Right rather than the requested direct skips.
 
-Storage writes use a serial background worker with checked disk commits and a
-bounded wait for pause/close durability. Failures log attempt IDs, operation,
-stage, timing and sanitized exception locations without raw title identifiers.
-The real run recorded 15 successful saves, no resume-storage errors, and a
-maximum observed commit duration of 16 ms. First-frame gating preserves an old
-position if a new playback attempt fails before video starts.
+0.1.8 routes OK and Left/Right consistently while video, timeline or Play/Pause
+has focus, regardless of controller visibility. Each Left/Right press skips
+15000 ms and preserves the paused/playing state. Held direction repeats the same
+increment; a held OK press toggles once. After a skip, Play/Pause receives focus
+so OK reliably pauses/resumes. The Media3 player and timebar both use 15000 ms.
+An explicitly selected Stop, subtitle or settings button retains its action;
+Up/Down navigation and the existing four stop/release routes remain available.
 
-Actual public-provider DRM video on the TV emulator saved a stopped position
-of 45013 ms in the private preference file. After an Android force-stop, a fresh
-process rendered video at 45013 ms. Another catalog title had no inherited
-position. Seeking near the end and allowing the real stream to finish cleared
-the bookmark; reopening it rendered video from 0 ms. Periodic saves were also
-observed during actual playback. See resume-playback-check.json.
+New playback_remote_button events report safe key names, repeat counts, focus
+role, controller visibility, requested increment, actual before/after position,
+play state, attempt/operation IDs, timing and outcome. No title identifier,
+account value, URL, token or cookie is introduced into these events.
 
-The unchanged Settings Save diagnostic report action exported a complete
-411799-byte, 681-line JSONL report through its original SEND/content-provider
-permission flow. A separate Android app read the attachment and saved the file;
-resume events were included and logging_failure was false. MainActivity,
-Diagnostics and ReportProvider remain unchanged from 0.1.6. See
-resume-report-export-check.json. This is an emulator check, not an ONN transfer.
-The signed 0.1.7 APK also installed over signed 0.1.6 without uninstalling,
-launched, retained the earlier diagnostic history, and exported the complete
-report using the same original Save action. See release-smoke.json.
+Actual public-provider DRM video on the isolated Android TV emulator verified:
+- Visible and hidden controls: Right +15000 ms and Left -15000 ms exactly.
+- Dedicated forward/back keys: +15000/-15000 ms.
+- OK pause/resume at startup, with controls shown/hidden, with timeline focus,
+  and immediately after skipping while playing or paused.
+- Held OK toggled once; held Right repeated fifteen-second skips.
+- Seeking retained play/pause state; Up revealed controls without pausing.
+- Stop button, Back, media Stop and MediaController Stop released playback and
+  returned focus to the same catalog card.
 
-The user confirmed that 0.1.5 played a stream on the ONN, then reported missing
-controls and inability to stop. Quality/resolution and the new controls on the
-ONN have not been instrumented or certified.
+No ONN hardware key capture or new ONN confirmation is claimed. The user's
+previous 0.1.5 stream-playback success remains recorded separately. The public
+catalog initially returned HTTP 503; retrying the same real provider succeeded.
+No mocked HTTP/player, alternative title or fabricated stream was used.
 
-The working controls forward Activity remote events to Media3 PlayerView and establish focus.
-Controls appear on startup and first video frame. A focusable Stop button joins
-native play/pause, ten-second seek, timeline scrubbing, subtitles and settings.
-Center on video toggles play/pause; Up/Down reveals controls without pausing.
-Back uses the platform callback and releases playback. Dedicated Stop and native
-MediaSession Stop also release it and restore the original catalog selection.
-New control/visibility/terminal events capture operation IDs, action/source,
-position and play state without URLs, title IDs, credentials or private values.
+Resume was checked again with actual video: a stopped position of 45013 ms was
+confirmed on disk, survived force-stop and rendered at 45013 ms after reopening.
+Another title did not inherit it. Natural stream completion cleared it, and the
+next playback began at 0 ms. The resume implementation and storage are unchanged.
 
-Actual public-provider video/DRM plus Android key events on the TV emulator
-verified initial visible controls, center pause/resume, dedicated Play/Pause,
-ten-second Left/Right seeking, held-direction scrubbing, pause-state retention,
-Up reveal, and all four stop routes: focused Stop button, Back, media Stop key,
-and MediaController Stop. Each released the native player and returned focus to
-the original selected catalog card. See tv-remote-controls.json and the real
-player-controls.png screenshot. No synthetic HTTP/player or fake account was
-used. These checks passed again on 0.1.7. The first public-fixture attempt lacked a bindable primary feature;
-a subsequent real provider response allowed the complete controls check.
+The original Settings Save diagnostic report action exported a complete
+469698-byte/775-line JSONL attachment, including resume and remote events, read
+and saved by a separate Android app with the original content-URI permission.
+logging_failure was false. MainActivity, Diagnostics, ReportProvider, provider
+requests/envelope/license/capabilities, catalog renderer and original assets
+remain unchanged from 0.1.7. No diagnostic navigation/export changes were made.
 
-Provider request, license, capability, catalog link and startup-session code are
-preserved from the now-working 0.1.6. All report view/save/share code and provider,
-diagnostic persistence and original UI assets remain byte-exact. No raw fixture,
-user report, signing key or downloaded tool is distributed. Build/lint/signature
-and signed-update checks are in the adjacent evidence.
+The signed 0.1.8 APK installed over signed 0.1.7 without uninstalling, launched,
+retained the earlier diagnostic history, opened the complete report and exported
+it using the same original Save action. See release-smoke.json.
 
-Only Android-App-Prime main/testing uploads are authorized. Never update release,
-ScottyWins or dispatch the release distribution workflow.
+Build, lint, signing, private-source packaging and signed-update evidence are
+adjacent. No private reports, local check helpers, signing keys or build tools
+are included. Only Android-App-Prime main/testing uploads are authorized. Never
+update release or ScottyWins, or dispatch the distribution workflow.

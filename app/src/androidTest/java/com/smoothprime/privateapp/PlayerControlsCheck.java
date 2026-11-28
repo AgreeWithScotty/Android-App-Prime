@@ -40,6 +40,18 @@ final class PlayerControlsCheck {
         throw new IOException("TV control check timed out: "+label);
     }
     private void key(int key){instrument.sendKeyDownUpSync(key);instrument.waitForIdleSync();}
+    private void require(boolean result,String label)throws IOException{if(!result)throw new IOException("TV control observation failed: "+label);}
+    private long skip(int key,long expected)throws IOException{
+        long before=ui(()->active().player.getContentPosition());key(key);
+        await(()->Math.abs(active().player.getContentPosition()-before-expected)<100,"exact fifteen-second skip",5000);
+        require(!ui(()->active().player.getPlayWhenReady()),"skip retains paused state");
+        return ui(()->active().player.getContentPosition())-before;
+    }
+    private void hold(int key,int count){
+        long downTime=SystemClock.uptimeMillis();
+        for(int i=0;i<count;i++){instrument.sendKeySync(new KeyEvent(downTime,SystemClock.uptimeMillis(),KeyEvent.ACTION_DOWN,key,i));SystemClock.sleep(120);}
+        instrument.sendKeySync(new KeyEvent(downTime,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,key,0));instrument.waitForIdleSync();
+    }
     private void hide()throws IOException{ui(()->{active().view.hideController();return null;});await(()->!active().view.isControllerFullyVisible(),"controls hidden",3000);SystemClock.sleep(300);}
     private void frame()throws IOException{await(()->active()!=null&&active().player!=null&&active().player.getVideoDecoderCounters()!=null&&active().player.getVideoDecoderCounters().renderedOutputBufferCount>0&&active().player.isPlaying(),"real rendered playing video",40000);}
     private void stopped(int selected,String action)throws IOException{
@@ -60,19 +72,28 @@ final class PlayerControlsCheck {
             int selected=ui(()->{scene().catalog(catalog.titles(),!catalog.next().isEmpty());scene().selected=Math.min(2,catalog.titles().size()-1);scene().top=false;activity.openPlayback(media,playback);return scene().selected;});
             frame();await(()->active().view.isControllerFullyVisible(),"initial controls visible",3000);
             Diagnostics.put(facts,"first_video_frame",true);Diagnostics.put(facts,"initial_controls_visible",true);
+            key(KeyEvent.KEYCODE_DPAD_CENTER);await(()->!active().player.getPlayWhenReady(),"OK pauses while initial controls are visible",3000);Diagnostics.put(facts,"center_pauses_with_initial_controls_visible",true);
+            key(KeyEvent.KEYCODE_DPAD_CENTER);frame();Diagnostics.put(facts,"center_resumes_with_controls_visible",true);
             hide();key(KeyEvent.KEYCODE_DPAD_CENTER);await(()->!active().player.getPlayWhenReady()&&active().view.isControllerFullyVisible(),"center pauses",3000);Diagnostics.put(facts,"center_pauses_and_shows_controls",true);
             key(KeyEvent.KEYCODE_DPAD_CENTER);await(()->active().player.getPlayWhenReady(),"center resumes",3000);Diagnostics.put(facts,"center_resumes",true);
+            hold(KeyEvent.KEYCODE_DPAD_CENTER,4);await(()->!active().player.getPlayWhenReady(),"held OK toggles once",3000);Diagnostics.put(facts,"held_center_pauses_once",true);
+            key(KeyEvent.KEYCODE_DPAD_CENTER);frame();
             key(KeyEvent.KEYCODE_MEDIA_PAUSE);await(()->!active().player.getPlayWhenReady(),"media pause",3000);Diagnostics.put(facts,"dedicated_pause",true);
-            hide();long before=ui(()->active().player.getCurrentPosition());key(KeyEvent.KEYCODE_DPAD_RIGHT);
-            await(()->active().player.getCurrentPosition()>=before+9500,"right seeks ten seconds",3000);Diagnostics.put(facts,"right_seeks_ten_seconds",true);
-            key(KeyEvent.KEYCODE_DPAD_LEFT);await(()->active().player.getCurrentPosition()<=before+1000,"left seeks back",4000);Diagnostics.put(facts,"left_seeks_ten_seconds",true);
-            long heldBefore=ui(()->active().player.getCurrentPosition()),downTime=SystemClock.uptimeMillis();
-            for(int i=0;i<4;i++){instrument.sendKeySync(new KeyEvent(downTime,SystemClock.uptimeMillis(),KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_RIGHT,i));SystemClock.sleep(120);}
-            instrument.sendKeySync(new KeyEvent(downTime,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,KeyEvent.KEYCODE_DPAD_RIGHT,0));
-            await(()->active().player.getCurrentPosition()>=heldBefore+29000,"held right scrubs",4000);
-            Diagnostics.put(facts,"held_direction_scrubs",true);Diagnostics.put(facts,"seeking_keeps_paused_state",ui(()->!active().player.getPlayWhenReady()));
+            ui(()->{active().player.seekTo(90000);return null;});await(()->active().player.getPlaybackState()==androidx.media3.common.Player.STATE_READY,"actual seek ready",15000);
+            Diagnostics.put(facts,"visible_right_skip_ms",skip(KeyEvent.KEYCODE_DPAD_RIGHT,15000));Diagnostics.put(facts,"visible_left_skip_ms",skip(KeyEvent.KEYCODE_DPAD_LEFT,-15000));
+            hide();Diagnostics.put(facts,"hidden_right_skip_ms",skip(KeyEvent.KEYCODE_DPAD_RIGHT,15000));hide();Diagnostics.put(facts,"hidden_left_skip_ms",skip(KeyEvent.KEYCODE_DPAD_LEFT,-15000));
+            Diagnostics.put(facts,"dedicated_forward_skip_ms",skip(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,15000));Diagnostics.put(facts,"dedicated_back_skip_ms",skip(KeyEvent.KEYCODE_MEDIA_REWIND,-15000));
+            long heldBefore=ui(()->active().player.getContentPosition());hold(KeyEvent.KEYCODE_DPAD_RIGHT,4);
+            await(()->Math.abs(active().player.getContentPosition()-heldBefore-60000)<100,"held right repeats fifteen-second skips",4000);
+            Diagnostics.put(facts,"held_direction_repeats_fifteen_second_skips",true);require(!ui(()->active().player.getPlayWhenReady()),"held seek stays paused");Diagnostics.put(facts,"seeking_keeps_paused_state",true);
+            key(KeyEvent.KEYCODE_DPAD_CENTER);frame();Diagnostics.put(facts,"center_resumes_immediately_after_skipping",true);
+            ui(()->{active().view.findViewById(androidx.media3.ui.R.id.exo_progress).requestFocus();return null;});key(KeyEvent.KEYCODE_DPAD_CENTER);
+            await(()->!active().player.getPlayWhenReady(),"OK pauses even when timeline has focus",3000);Diagnostics.put(facts,"center_pauses_with_timeline_focused",true);
+            key(KeyEvent.KEYCODE_DPAD_CENTER);frame();long playingBefore=ui(()->active().player.getContentPosition());key(KeyEvent.KEYCODE_DPAD_RIGHT);
+            await(()->active().player.getContentPosition()>=playingBefore+15000&&active().player.getPlayWhenReady(),"seek keeps playing",5000);Diagnostics.put(facts,"skipping_while_playing_keeps_playing",true);
+            key(KeyEvent.KEYCODE_DPAD_CENTER);await(()->!active().player.getPlayWhenReady(),"OK pauses immediately after playing skip",3000);Diagnostics.put(facts,"center_pauses_immediately_after_skipping",true);
             key(KeyEvent.KEYCODE_MEDIA_PLAY);frame();Diagnostics.put(facts,"dedicated_play",true);
-            hide();key(KeyEvent.KEYCODE_DPAD_UP);await(()->active().view.isControllerFullyVisible(),"up reveals",3000);Diagnostics.put(facts,"up_reveals_without_pausing",ui(()->active().player.getPlayWhenReady()));
+            hide();key(KeyEvent.KEYCODE_DPAD_UP);await(()->active().view.isControllerFullyVisible(),"up reveals",3000);require(ui(()->active().player.getPlayWhenReady()),"Up retains play state");Diagnostics.put(facts,"up_reveals_without_pausing",true);
             key(KeyEvent.KEYCODE_DPAD_UP);await(()->active().view.findViewById(R.id.player_stop).hasFocus(),"Stop focus via remote",3000);
             try(FileOutputStream out=new FileOutputStream(new File(activity.getFilesDir(),"player-controls.png"))){android.graphics.Bitmap shot=instrument.getUiAutomation().takeScreenshot();if(shot==null)throw new IOException("No control screenshot");shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);shot.recycle();}
             PrimePlayer first=ui(this::active);key(KeyEvent.KEYCODE_DPAD_CENTER);stopped(selected,"visible Stop button");Diagnostics.put(facts,"stop_button_releases_player_and_returns_catalog",first.player==null);
