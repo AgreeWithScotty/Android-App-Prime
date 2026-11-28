@@ -49,3 +49,14 @@ Provider source reviewed November27,2026:
 `https://cloudfront.xp-assets.aiv-cdn.net/family/web/ATVWebPlayerSDK-1.0/wave3/ATVWebPlayerSDK.js`.
 Its SHA256 is recorded in the public protocol provenance. The SDK is inspected
 as wire-contract evidence, not bundled as an application dependency.
+
+0.1.4 endpoint correction: the browser SDK PartnerServiceEndpoint defaults
+clientConfig.useCurrentDomain to true. It combines the current provider website
+domain with the regional service prefix. The app now applies that rule to the
+selected title page, keeping normal Android cookie-domain scoping. The actual
+0.1.3 report showed authenticated primevideo.com page requests followed by an
+unauthenticated atv-ps.amazon.com resource request and globalError Denied.
+A current public-provider run using atv-ps.primevideo.com obtained a manifest,
+Widevine license and rendered frame on the Android TV emulator; signed-in ONN
+playback authorization remains unverified. The inspected SDK was re-fetched
+byte-exact against its recorded SHA256 before this change.

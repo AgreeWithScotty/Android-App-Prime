@@ -7,9 +7,12 @@
   "measured_security_level": "L3",
   "native_first_frame_rendered": true,
   "native_playback_check_timed_out": false,
-  "observed_utc": "2026-11-27T23:38:36.255273Z",
+  "provider_sdk_site_domain_rule_applied": true,
+  "playback_endpoint_hosts": [
+    "atv-ps.primevideo.com"
+  ],
   "widevine_license_received": true,
   "native_drm_keys_loaded": true,
-  "first_frame_startup_ms": 1733,
-  "scope": "Real public provider feature, native Widevine L3 and Media3 on isolated emulator; no account or ONN quality claim"
+  "release": "0.1.4-private",
+  "observed_utc": "2026-11-28T03:36:53.394102Z"
 }

@@ -9,13 +9,13 @@ import java.util.*;
 
 /** Provider-published envelope/session protocol. DRM and decoding stay native to Android. */
 final class WebPlayback {
-    static final String REVISION="android-envelope-session-v1";
+    static final String REVISION="android-envelope-session-v2-site-domain";
     private final PrimeApi api;
     private final Diagnostics log;
     private final PrimeApi.Account account;
     private final ProviderDocuments.Title selected;
     private final String level,quality;
-    private String envelope="",canonical="",handoff="",certificate="",origin="",referer="";
+    private String envelope="",canonical="",handoff="",certificate="",origin="",referer="",endpoint="";
     private final AndroidPlaybackCapabilities capabilities;
     WebPlayback(PrimeApi api,ProviderDocuments.Title selected,String level,String quality,AndroidPlaybackCapabilities capabilities){
         this.api=api;this.log=api.log;this.account=api.account;this.selected=selected;this.level=level;this.quality=quality;this.capabilities=capabilities;
@@ -31,6 +31,8 @@ final class WebPlayback {
         try{feature=documents.feature(selected.id());}
         catch(IOException error){log.event("feature_envelope","selected_title_envelope","failure",op,Diagnostics.object("document",documents.facts(),"feature_structure",documents.featureFacts(selected.id()),"exception",Diagnostics.exception(error)));throw error;}
         canonical=feature.title();envelope=feature.envelope();origin="https://"+URI.create(detail.address()).getHost();referer=detail.address();
+        endpoint=PrimeApi.playbackEndpoint(origin,account.endpoint());
+        log.event("playback_endpoint","playback_resources","selected",op,Diagnostics.object("selection","provider_sdk_current_website_domain","website",Diagnostics.route(origin),"discovery_endpoint",Diagnostics.route(account.endpoint()),"selected_endpoint",Diagnostics.route(endpoint),"site_authentication_cookie_present",api.cookiePresent(origin),"endpoint_authentication_cookie_present",api.cookiePresent(endpoint),"cookie_domain_scope_preserved",true));
         log.secret(canonical);log.secret(envelope);
         log.event("feature_envelope","selected_title_envelope","success",op,Diagnostics.object("protocol_revision",REVISION,"document",documents.facts(),"feature_candidates",feature.candidates(),"selected_ordinal",feature.ordinal(),"canonical_page_alias",feature.canonicalAlias(),"identity_binding",feature.identityBinding(),"selection","provider_primary_action_order","envelope_present",true,"title_substituted",false));
         JSONObject body=body();
@@ -78,7 +80,7 @@ final class WebPlayback {
     private JSONObject call(String operation,JSONObject body,String stage,Diagnostics.Operation op)throws Exception{
         if(!Arrays.asList("prs/GetVodPlaybackResources","drm-vod/GetWidevineLicense").contains(operation)||canonical.isEmpty()||envelope.isEmpty())throw new IOException("Invalid playback session operation");
         Map<String,String> query=PrimeApi.headers("deviceID",api.deviceId,"deviceTypeID",PrimeApi.WEB_DEVICE,"gascEnabled",Boolean.toString(account.global()),"marketplaceID",account.market(),"firmware","1","titleId",canonical);
-        String address=account.endpoint()+"/playback/"+operation+"?"+PrimeApi.query(query);
+        String address=endpoint+"/playback/"+operation+"?"+PrimeApi.query(query);
         PrimeApi.Reply response=api.request(address,body.toString().getBytes(StandardCharsets.UTF_8),PrimeApi.headers("Origin",origin,"Referer",referer,"Content-Type","text/plain;charset=UTF-8","Accept","application/json"),stage,op,8*1024*1024);
         JSONObject value=api.json(response,op,stage);String required=operation.startsWith("prs/")?"vodPlaylistedPlaybackUrls":"widevineLicense";
         JSONObject resource=value.optJSONObject(required);
@@ -101,5 +103,5 @@ final class WebPlayback {
         if(encoded.length()>(limit*4L/3)+16)throw new IOException("Provider DRM data exceeds its size limit");
         try{byte[] bytes=android.util.Base64.decode(encoded,android.util.Base64.DEFAULT);if(bytes.length==0||bytes.length>limit)throw new IOException("Invalid provider DRM data size");return bytes;}catch(IllegalArgumentException e){throw new IOException("Invalid provider DRM encoding",e);}
     }
-    void close(){envelope="";canonical="";handoff="";certificate="";referer="";}
+    void close(){envelope="";canonical="";handoff="";certificate="";referer="";endpoint="";}
 }

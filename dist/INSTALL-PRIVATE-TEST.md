@@ -6,7 +6,14 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.3-private
+## Current update: 0.1.4-private
+
+A saved verified account starts with **Loading your programs…** while Amazon
+refreshes the session. It shows a sign-in request if Amazon confirms the session
+is no longer authenticated. Playback selects the service domain from the actual
+selected-title website, following the provider SDK's current-domain rule. A
+Prime Video session therefore uses the Prime Video playback service, preserving
+Android cookie-domain scope. Provider `globalError` responses are logged as failures.
 
 The failure dialog's **Diagnostic report** button and **Save diagnostic report**
 now invoke the original share/export function. It sends the complete
@@ -20,10 +27,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 4. Keep the working sign-in data.
+unchanged, and the version code increases to 5. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.3.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.3-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.4.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.4-source.zip)
 
 ## Branches
 
@@ -37,7 +44,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.3.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.4.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Select **MOVIES** or **SETTINGS → Sign in**.
@@ -141,7 +148,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.3.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.4.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

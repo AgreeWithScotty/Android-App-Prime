@@ -16,5 +16,14 @@
     "playbackEnvelope_occurrences": 3,
     "playbackToken_occurrences": 0,
     "playbackID_occurrences": 3
+  },
+  "browser_endpoint_rule": {
+    "class": "PartnerServiceEndpoint",
+    "configuration": "clientConfig.useCurrentDomain",
+    "default": true,
+    "domain_source": "current provider website host",
+    "service_prefix_source": "regional marketplace",
+    "reviewed_sdk_sha256": "51a16bae4c8e566c45a6db37d1983860c3137e46d47c9bda13c71c663fdedcda",
+    "rechecked_utc": "2026-11-28T03:37:43.784214+00:00"
   }
 }

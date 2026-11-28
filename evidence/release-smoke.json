@@ -1,14 +1,20 @@
 {
-  "release": "0.1.3",
+  "release": "0.1.4",
   "signed_release_install": true,
   "upgrade_from_0_1_0_without_uninstall": true,
   "release_launch": "success",
+  "cold_launch_output": [
+    "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
+    "Status: ok",
+    "LaunchState: COLD",
+    "Activity: com.smoothprime.privateapp/.MainActivity",
+    "TotalTime: 520",
+    "WaitTime: 527",
+    "Complete"
+  ],
+  "settings_menu_opened": true,
+  "complete_report_view_opened": true,
   "emulator": "Android TV API 36 x86_64",
-  "original_and_corrected_attachment_received_and_saved": true,
-  "report_history_retained": true,
-  "production_behavior_change": "Save delegates to original shareReport instead of ACTION_CREATE_DOCUMENT",
-  "all_other_application_source_bytes_unchanged_from_0_1_2": true,
-  "real_onn_save_transfer_verified": false,
   "account_sign_in_verified": false,
   "amazon_playback_verified": false,
   "onn_device_tested": false

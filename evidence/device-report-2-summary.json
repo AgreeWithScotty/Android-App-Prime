@@ -1,0 +1,21 @@
+{
+  "valid_json_rows": 195,
+  "report_release": "0.1.3-private",
+  "logging_failure": false,
+  "report_events": 194,
+  "latest_catalog_cards": 72,
+  "failure_stage": "playback_resources before manifest/license",
+  "server_error_codes": [
+    "Denied"
+  ],
+  "resource_http_status": 200,
+  "resource_auth_cookie_present": false,
+  "page_auth_cookie_present": true,
+  "site_domain": "primevideo.com",
+  "resource_domain": "amazon.com",
+  "updated_account_playback_verified": false,
+  "account_sign_in_verified": true,
+  "report_export_received_intact": true,
+  "correction": "Use the provider SDK current website domain rule for playback; preserve cookie-domain scope",
+  "provider_error_parser_correction": "Treat globalError as failure instead of logging parse success"
+}

@@ -57,6 +57,17 @@ final class PrimeApi {
             for(String prefix:new String[]{"atv-ps.","atv-ps-eu.","atv-ps-fe."})if(h.equals(prefix+domain))return true;
         return false;
     }
+    static String playbackEndpoint(String website,String discoveredEndpoint)throws IOException{
+        if(!website(website)||!mediaApi(discoveredEndpoint))throw new IOException("Unsupported playback account origin");
+        String domain=URI.create(website).getHost().toLowerCase(Locale.ROOT);
+        if(domain.startsWith("www."))domain=domain.substring(4);
+        if(domain.matches("(?:na|eu|fe)\\.primevideo\\.com"))domain="primevideo.com";
+        if(!DOMAINS.contains(domain))throw new IOException("Unsupported playback website domain");
+        String regionHost=URI.create(discoveredEndpoint).getHost().split("\\.",2)[0];
+        String endpoint="https://"+regionHost+"."+domain;
+        if(!mediaApi(endpoint))throw new IOException("Unsupported playback service domain");
+        return endpoint;
+    }
     static boolean imageUrl(String address){return validHttps(address)&&Arrays.asList("m.media-amazon.com","images-na.ssl-images-amazon.com").contains(URI.create(address).getHost());}
     static boolean knownPublicHost(String host){return website("https://"+host)||mediaApi("https://"+host)||imageUrl("https://"+host);}
     boolean cookiePresent(String address){
@@ -167,7 +178,7 @@ final class PrimeApi {
         try{value=new JSONObject(response.text());registerPrivate(value);}
         catch(JSONException error){log.event("json_decode_failed",stage,"failure",op,Diagnostics.object("http_status",response.status(),"response_bytes",response.body().length,"exception",Diagnostics.exception(error)));throw error;}
         List<String> errors=errorCodes(response.body());
-        JSONObject by=value.optJSONObject("errorsByResource");boolean failed=failure(value.opt("error"))||failure(value.opt("errors"))||(by!=null&&(failure(by.opt("PlaybackUrls"))||failure(by.opt("AudioVideoUrls"))||failure(by.opt("Widevine2License"))));
+        JSONObject by=value.optJSONObject("errorsByResource");boolean failed=failure(value.opt("globalError"))||failure(value.opt("error"))||failure(value.opt("errors"))||(by!=null&&(failure(by.opt("PlaybackUrls"))||failure(by.opt("AudioVideoUrls"))||failure(by.opt("Widevine2License"))));
         for(String key:new String[]{"vodPlaylistedPlaybackUrls","widevineLicense"}){JSONObject resource=value.optJSONObject(key);if(resource!=null&&(failure(resource.opt("error"))||failure(resource.opt("errors"))||Boolean.FALSE.equals(resource.opt("ok"))))failed=true;}
         log.event(failed?"provider_refusal":"media_protocol_parsed",stage,failed?"failure":"success",op,Diagnostics.object("http_status",response.status(),"server_error_codes",new JSONArray(errors),"server_errors",failed?safeErrors(response.body()):new JSONArray(),"protocol",shape(value)));
         if(failed)throw new ServiceFailure(stage,response.status(),errors);
@@ -191,7 +202,7 @@ final class PrimeApi {
         }catch(Exception ignored){}return result;
     }
     static JSONObject shape(JSONObject value){
-        JSONArray keys=new JSONArray();int other=0;Set<String> known=new HashSet<>(Arrays.asList("territoryConfig","customerConfig","playbackUrls","audioVideoUrls","subtitleUrls","forcedNarratives","widevine2License","errorsByResource","error","errors","message","code","type","urlSets","defaultUrlSetId","license","globalParameters","playbackEnvelope","vodPlaylistedPlaybackUrlsRequest","widevineServiceCertificateRequest","timedTextUrlsRequest","playbackDataRequest","auditPingsRequest","transitionTimecodesRequest","vodPlaylistedPlaybackUrls","widevineServiceCertificate","widevineLicense","sessionization","timedTextUrls","result","ok"));
+        JSONArray keys=new JSONArray();int other=0;Set<String> known=new HashSet<>(Arrays.asList("territoryConfig","customerConfig","playbackUrls","audioVideoUrls","subtitleUrls","forcedNarratives","widevine2License","errorsByResource","error","errors","message","code","type","urlSets","defaultUrlSetId","license","globalError","globalParameters","playbackEnvelope","vodPlaylistedPlaybackUrlsRequest","widevineServiceCertificateRequest","timedTextUrlsRequest","playbackDataRequest","auditPingsRequest","transitionTimecodesRequest","vodPlaylistedPlaybackUrls","widevineServiceCertificate","widevineLicense","sessionization","timedTextUrls","result","ok"));
         Iterator<String> iter=value.keys();while(iter.hasNext()){String k=iter.next();if(known.contains(k))keys.put(k);else other++;}return Diagnostics.object("known_fields",keys,"other_fields",other);
     }
     static List<String> errorCodes(byte[] body){

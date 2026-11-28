@@ -50,7 +50,9 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         Thread.UncaughtExceptionHandler previous=Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread,error)->{log.event("uncaught_exception","runtime","failure",active,Diagnostics.exception(error));if(previous!=null)previous.uncaughtException(thread,error);});
         CookieManager.getInstance().setAcceptCookie(true);
-        if(api.hasVerifiedAccount()&&api.cookiePresent(catalogEntry))loadCatalog(true,false);
+        if(api.hasVerifiedAccount()){
+            scene.signedIn=true;scene.message="Loading your programs…";loadCatalog(true,false);
+        }
         else {scene.message="Sign in to your Amazon account. Open SETTINGS or press Menu.";scene.invalidate();}
     }
     private FrameLayout.LayoutParams match(){return new FrameLayout.LayoutParams(-1,-1);}
@@ -60,7 +62,9 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private void fail(Diagnostics.Operation op,Throwable error,int generation){
         log.event("operation_error",op.kind,op.cancelled.get()?"cancelled":"failure",op,Diagnostics.exception(error));
         op.finish(log,op.cancelled.get()?"cancelled":"failure",Diagnostics.object("exception",Diagnostics.exception(error)));
-        main.post(()->{if(!current(op,generation))return;active=null;scene.busy=false;scene.message=message(error);scene.invalidate();showError(error);});
+        main.post(()->{if(!current(op,generation))return;active=null;scene.busy=false;
+            if(error instanceof PrimeApi.SignInRequired){scene.signedIn=false;api.markVerified(false);}
+            scene.message=message(error);scene.invalidate();showError(error);});
     }
     private String message(Throwable error){
         if(error instanceof PrimeApi.SignInRequired)return "Sign-in is incomplete or has expired. Open SETTINGS → Sign in, complete Amazon’s page, then choose Done.";
