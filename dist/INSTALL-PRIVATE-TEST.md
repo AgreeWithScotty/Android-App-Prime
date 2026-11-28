@@ -6,7 +6,17 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.10-private
+## Current update: 0.1.11-private
+
+The upper-right on-screen Stop button is removed. Back during playback stops
+the movie and returns to the selected catalog card. Back continues to return
+through catalogs, seasons and menus. At the root menu, the first Back shows
+**push back again to exit**; another distinct Back within three seconds closes
+the application. A held Back counts once. Navigation, another remote action,
+backgrounding or expiry clears the confirmation.
+
+Prime Video supports separate Amazon profiles, but this app does not yet have
+a profile picker or separate local resume storage per profile.
 
 All seven main-menu entries begin preparing as soon as the app opens. Movies
 and TV share the actual genre request; Extras loads its provider directory,
@@ -60,18 +70,19 @@ is not implemented. Live playback does not receive an old movie position.
 
 Playback now receives remote events through the production Activity, following
 Google's Media3 TV guidance. Controls appear at startup and can be revealed with
-Up/Down. A visible, focusable **Stop** button and Back both release playback and
-restore the selected catalog card. Native media-session Stop does the same.
+Up/Down. Back releases playback and restores the selected catalog card. Dedicated
+media Stop and native media-session Stop do the same.
 
 | Remote action | Playback behavior |
 | --- | --- |
-| OK/Center on the video, timeline or Play/Pause | Pause/resume and show controls. An explicitly focused Stop, subtitle or settings button keeps its selection action. |
+| OK/Center on the video, timeline or Play/Pause | Pause/resume and show controls. An explicitly focused subtitle or settings button keeps its selection action. |
 | Left/Right on the video, timeline or Play/Pause | Skip 15 seconds. Holding repeats 15-second skips. The paused/playing choice is retained. |
-| Up/Down | Reveal controls without pausing. Up from Play/Pause or the timeline reaches Stop. |
-| Back or Stop | Stop playback and return to the selected catalog card. |
+| Up/Down | Reveal controls without pausing. |
+| Back during playback | Stop playback and return to the selected catalog card. |
+| Back at the root menu | Show the exit message; press Back again within three seconds to close the app. |
 | Dedicated Play/Pause/seek keys | Native Media3 transport actions. |
 
-![Actual TV-emulator controls with Stop focused](evidence/player-controls.png)
+![Actual TV-emulator controls without the on-screen Stop button](evidence/player-controls.png)
 
 The user confirmed stream playback on the ONN with 0.1.5. The current controls
 were exercised using real public-provider DRM playback and actual Android key
@@ -101,10 +112,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 11. Keep the working sign-in data.
+unchanged, and the version code increases to 12. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.10.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.10-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.11.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.11-source.zip)
 
 ## Branches
 
@@ -118,7 +129,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.10.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.11.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
@@ -239,7 +250,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.10.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.11.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

@@ -94,10 +94,10 @@ final class PlayerControlsCheck {
             key(KeyEvent.KEYCODE_DPAD_CENTER);await(()->!active().player.getPlayWhenReady(),"OK pauses immediately after playing skip",3000);Diagnostics.put(facts,"center_pauses_immediately_after_skipping",true);
             key(KeyEvent.KEYCODE_MEDIA_PLAY);frame();Diagnostics.put(facts,"dedicated_play",true);
             hide();key(KeyEvent.KEYCODE_DPAD_UP);await(()->active().view.isControllerFullyVisible(),"up reveals",3000);require(ui(()->active().player.getPlayWhenReady()),"Up retains play state");Diagnostics.put(facts,"up_reveals_without_pausing",true);
-            key(KeyEvent.KEYCODE_DPAD_UP);await(()->active().view.findViewById(R.id.player_stop).hasFocus(),"Stop focus via remote",3000);
+            require(!ui(()->hasStopButton(active().view)),"No on-screen Stop button remains");Diagnostics.put(facts,"on_screen_stop_button_removed",true);
             try(FileOutputStream out=new FileOutputStream(new File(activity.getFilesDir(),"player-controls.png"))){android.graphics.Bitmap shot=instrument.getUiAutomation().takeScreenshot();if(shot==null)throw new IOException("No control screenshot");shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);shot.recycle();}
-            PrimePlayer first=ui(this::active);key(KeyEvent.KEYCODE_DPAD_CENTER);stopped(selected,"visible Stop button");Diagnostics.put(facts,"stop_button_releases_player_and_returns_catalog",first.player==null);
-            openAgain(media.title(),"back");PrimePlayer back=ui(this::active);key(KeyEvent.KEYCODE_BACK);stopped(selected,"Back");Diagnostics.put(facts,"back_releases_player_and_returns_catalog",back.player==null);
+            PrimePlayer back=ui(this::active);key(KeyEvent.KEYCODE_BACK);stopped(selected,"Back");Diagnostics.put(facts,"back_releases_player_and_returns_catalog",back.player==null);
+            require(!ui(()->activity.isFinishing()),"Back during playback returns to the app");Diagnostics.put(facts,"playback_back_does_not_exit_application",true);
             openAgain(media.title(),"media_stop");PrimePlayer mediaStop=ui(this::active);key(KeyEvent.KEYCODE_MEDIA_STOP);stopped(selected,"media Stop");Diagnostics.put(facts,"media_stop_releases_player_and_returns_catalog",mediaStop.player==null);
             openAgain(media.title(),"session_stop");PrimePlayer sessionStop=ui(this::active);
             var future=ui(()->new MediaController.Builder(activity,((MediaSession)read(sessionField,active())).getToken()).buildAsync());
@@ -109,5 +109,10 @@ final class PlayerControlsCheck {
             return facts;
         }catch(Exception failure){check.finish(log,"failure",Diagnostics.exception(failure));throw failure;}
         finally{ui(()->{if(active()!=null)active().requestStop("test_cleanup");return null;});}
+    }
+    private static boolean hasStopButton(View view){
+        if(view instanceof android.widget.TextView text&&"Stop".contentEquals(text.getText()))return true;
+        if(view instanceof ViewGroup group)for(int i=0;i<group.getChildCount();i++)if(hasStopButton(group.getChildAt(i)))return true;
+        return false;
     }
 }

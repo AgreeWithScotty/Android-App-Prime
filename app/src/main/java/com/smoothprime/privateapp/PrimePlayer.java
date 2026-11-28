@@ -7,16 +7,9 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.FrameLayout;
 import androidx.annotation.OptIn;
 import androidx.media3.common.*;
 import androidx.media3.common.util.UnstableApi;
@@ -44,7 +37,6 @@ final class PrimePlayer {
     private final Handler main=new Handler(Looper.getMainLooper());
     ExoPlayer player;
     PlayerView view;
-    private Button stopButton;
     private int revealKey=KeyEvent.KEYCODE_UNKNOWN;
     private boolean closed,firstFrame,keysLoaded;
     private boolean resumeValidated,completed,completionStored;
@@ -96,7 +88,7 @@ final class PrimePlayer {
         view=new PlayerView(context);view.setPlayer(player);view.setUseController(true);view.setShowSubtitleButton(true);
         view.setFocusable(true);view.setFocusableInTouchMode(true);view.setControllerAutoShow(true);view.setControllerShowTimeoutMs(5000);view.setControllerHideDuringAds(false);
         view.setShowPreviousButton(false);view.setShowNextButton(false);
-        addStopControl();
+        configureControls();
         root.addView(view,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));view.requestFocus();
         player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),true);
         player.addAnalyticsListener(new AnalyticsListener(){
@@ -152,24 +144,14 @@ final class PrimePlayer {
         if("periodic".equals(trigger)&&(!player.getPlayWhenReady()||position==lastCheckpointMs))return;
         if(resumes.save(playbackSession.title(),position,duration,trigger,durable,op))lastCheckpointMs=position;
     }
-    private void addStopControl(){
-        stopButton=new Button(context);stopButton.setId(R.id.player_stop);stopButton.setText(R.string.player_stop);stopButton.setContentDescription(context.getString(R.string.player_stop_description));stopButton.setTextSize(18);stopButton.setFocusable(true);
-        int[][] states={new int[]{android.R.attr.state_focused},new int[]{}};
-        stopButton.setTextColor(new ColorStateList(states,new int[]{Color.BLACK,Color.WHITE}));
-        StateListDrawable background=new StateListDrawable();
-        for(int i=0;i<states.length;i++){GradientDrawable shape=new GradientDrawable();shape.setColor(i==0?Color.WHITE:0xDC303030);shape.setCornerRadius(dp(6));background.addState(states[i],shape);}
-        stopButton.setBackground(background);stopButton.setOnClickListener(v->requestStop("stop_button"));
-        FrameLayout.LayoutParams params=new FrameLayout.LayoutParams(dp(140),dp(52),Gravity.TOP|Gravity.END);params.setMargins(dp(24),dp(24),dp(24),0);view.addView(stopButton,params);
-        View playPause=view.findViewById(androidx.media3.ui.R.id.exo_play_pause);
-        if(playPause!=null){stopButton.setNextFocusDownId(playPause.getId());playPause.setNextFocusUpId(R.id.player_stop);}
+    private void configureControls(){
         View progress=view.findViewById(androidx.media3.ui.R.id.exo_progress);
-        if(progress instanceof DefaultTimeBar timeBar){timeBar.setKeyTimeIncrement(SEEK_MS);timeBar.setNextFocusUpId(R.id.player_stop);}
+        if(progress instanceof DefaultTimeBar timeBar)timeBar.setKeyTimeIncrement(SEEK_MS);
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)visibility->{
-            if(stopButton!=null)stopButton.setVisibility(visibility);
             if(!closed)log.event("playback_controls_visibility","playback_controls","observed",op,Diagnostics.object("visible",visibility==View.VISIBLE));
         });
+        log.event("playback_controls_configured","playback_controls","success",op,Diagnostics.object("on_screen_stop_button",false,"back_action","stop_and_return","seek_increment_ms",SEEK_MS));
     }
-    private int dp(int value){return Math.round(value*context.getResources().getDisplayMetrics().density);}
     void requestStop(String source){
         if(closed)return;
         control("stop",source,"requested");callback.stopped();
@@ -222,7 +204,7 @@ final class PrimePlayer {
         op.cancel();
         try{if(view!=null){view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(mediaSession!=null){mediaSession.release();mediaSession=null;}if(player!=null)player.release();}
         catch(Exception e){log.event("player_release","shutdown","failure",op,Diagnostics.exception(e));}
-        finally{player=null;view=null;stopButton=null;if(playbackSession!=null){playbackSession.session().close();playbackSession=null;}op.finish(log,outcome,Diagnostics.object("position_ms",position,"rendered_frames",frames,"first_frame",firstFrame,"keys_loaded",keysLoaded,"shutdown_ms",SystemClock.elapsedRealtime()-begin));}
+        finally{player=null;view=null;if(playbackSession!=null){playbackSession.session().close();playbackSession=null;}op.finish(log,outcome,Diagnostics.object("position_ms",position,"rendered_frames",frames,"first_frame",firstFrame,"keys_loaded",keysLoaded,"shutdown_ms",SystemClock.elapsedRealtime()-begin));}
     }
     private final class LoggingSourceFactory implements DataSource.Factory {
         @Override public DataSource createDataSource(){

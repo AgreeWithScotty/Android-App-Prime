@@ -1,0 +1,14 @@
+{
+  "release": "0.1.11-private",
+  "source": "production Activity and actual Android key events on isolated TV emulator",
+  "credentials_used": false,
+  "onn_remote_tested": false,
+  "dialog_back_does_not_arm_exit": true,
+  "first_root_back_keeps_application_open": true,
+  "prompt_screenshot_captured": true,
+  "toast_text_observed_in_accessibility_event": true,
+  "expired_confirmation_requires_new_first_back": true,
+  "menu_navigation_cancels_exit_confirmation": true,
+  "held_back_counts_as_one_press": true,
+  "second_distinct_root_back_exits_application": true
+}

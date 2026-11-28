@@ -13,8 +13,10 @@ public final class DeviceCheck extends Instrumentation {
     private boolean playbackContract;
     private String resumeCheck="";
     private boolean menuCheck;
-    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));start();}
+    private boolean backExitCheck;
+    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));backExitCheck=args!=null&&"true".equals(args.getString("backExitCheck"));start();}
     @Override public void onStart(){
+        if(backExitCheck){new BackExitCheck(this).run();return;}
         if(menuCheck){new MainMenuCheck(this).run();return;}
         if(!resumeCheck.isEmpty()){new ResumePlaybackCheck(this).run(resumeCheck);return;}
         Bundle result=new Bundle();Diagnostics log=new Diagnostics(getTargetContext());Diagnostics.Operation op=new Diagnostics.Operation("public_provider_device_check");

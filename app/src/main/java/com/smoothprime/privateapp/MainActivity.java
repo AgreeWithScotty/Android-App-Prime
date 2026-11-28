@@ -44,6 +44,11 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private boolean destroyed;
     private boolean loginLinkFollowed;
     private static final int SAVE_REPORT=301;
+    private static final long EXIT_CONFIRM_MS=3000;
+    private Diagnostics.Operation exitAttempt;
+    private long exitPromptAt;
+    private Toast exitToast;
+    private final Runnable expireExitPrompt=()->clearExitPrompt("cancelled","timeout");
 
     @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
     @Override public void onCreate(Bundle state){
@@ -137,7 +142,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         scene.invalidate();
     }
     private void showMenu(int index,boolean activate){
-        if(index<0||index>=MENU_NAMES.length)return;wantedMenu=index;
+        if(index<0||index>=MENU_NAMES.length)return;clearExitPrompt("cancelled","menu_navigation");wantedMenu=index;
         if(index==5||index==6){
             if(page!=null&&!page.kind().equals("landing"))lastBrowse=snapshot();cancel("menu_changed");pendingMenu=-1;pendingReturn=null;browseBack.clear();
             present(MenuBrowser.landing(index,MENU_NAMES[index],index==5?"Search the Prime Video catalog. Press OK to enter a title, actor, or keyword.":"Press OK for account and diagnostic options."),0,true);
@@ -288,7 +293,16 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         });playback.open(selected,root);scene.busy=false;scene.message="";
     }
     private void stopPlayer(String outcome){if(playback!=null){playback.close(outcome);playback=null;active=null;scene.busy=false;scene.message="";scene.invalidate();scene.requestFocus();if(page!=null&&page.kind().equals("progress"))main.post(()->{if(!destroyed&&!isFinishing()&&hasWindowFocus()&&playback==null&&portal==null&&page!=null&&page.kind().equals("progress"))reloadMenu();});}}
+    // API 33+ Back stays with the registered system dispatcher. Older TV key
+    // releases share its handler, so held repeats cannot confirm an exit.
+    @SuppressLint("GestureBackNavigation")
     @Override public boolean dispatchKeyEvent(KeyEvent event){
+        if(event.getKeyCode()==KeyEvent.KEYCODE_BACK){
+            if(Build.VERSION.SDK_INT>=33)return super.dispatchKeyEvent(event);
+            if(event.getAction()==KeyEvent.ACTION_UP&&!event.isCanceled())back();
+            return true;
+        }
+        if(event.getAction()==KeyEvent.ACTION_DOWN)clearExitPrompt("cancelled","other_remote_action");
         if(playback!=null){
             if(playback.dispatchKeyEvent(event))return true;
         }
@@ -314,17 +328,30 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         finally{exportedReport="";}
     }
     private void back(){
+        if(portal!=null||playback!=null||active!=null||!browseBack.isEmpty()||!scene.top)clearExitPrompt("cancelled","back_navigation");
         if(portal!=null){closePortal(true);preloader.reset(scene.signedIn);showMenu(wantedMenu,false);return;}
         if(playback!=null){playback.requestStop("back");return;}
         if(active!=null){BrowseSnapshot previous=pendingReturn;cancel("user_back");pendingMenu=-1;pendingReturn=null;if(previous!=null)restore(previous);else{scene.message="Cancelled.";scene.invalidate();}return;}
         if(!browseBack.isEmpty()){BrowseSnapshot previous=browseBack.pop();restore(previous);if(page.kind().equals("progress")||page.kind().equals("watchlist"))reloadMenu();return;}
         if(!scene.top){scene.top=true;scene.invalidate();return;}
-        finish();
+        confirmExit();
+    }
+    private void confirmExit(){
+        long now=SystemClock.elapsedRealtime();
+        if(exitAttempt!=null&&now-exitPromptAt<=EXIT_CONFIRM_MS){clearExitPrompt("success","second_back");finish();return;}
+        clearExitPrompt("cancelled","expired");exitAttempt=new Diagnostics.Operation("application_exit");exitPromptAt=now;
+        log.event("application_exit_prompt","application_exit","started",exitAttempt,Diagnostics.object("confirmation_window_ms",EXIT_CONFIRM_MS,"source","root_back"));
+        exitToast=Toast.makeText(this,R.string.back_again_to_exit,Toast.LENGTH_LONG);exitToast.show();main.postDelayed(expireExitPrompt,EXIT_CONFIRM_MS);
+    }
+    private void clearExitPrompt(String outcome,String reason){
+        main.removeCallbacks(expireExitPrompt);
+        if(exitToast!=null){exitToast.cancel();exitToast=null;}
+        if(exitAttempt!=null){exitAttempt.finish(log,outcome,Diagnostics.object("reason",reason,"confirmation_window_ms",EXIT_CONFIRM_MS));exitAttempt=null;}
     }
     // API 33+ is explicitly registered above; pre-33 TV remotes use this callback.
     @SuppressLint("GestureBackNavigation")
     @Override public void onBackPressed(){back();}
     @Override protected void onResume(){super.onResume();if(backgrounded&&portal==null&&preloader!=null){backgrounded=false;preloader.refreshAll();scene.preloading=preloader.pending()>0;}else if(page!=null&&(page.kind().equals("progress")||page.kind().equals("watchlist"))&&scene.signedIn&&playback==null&&!scene.busy)reloadMenu();}
-    @Override protected void onStop(){super.onStop();backgrounded=true;if(playback!=null)stopPlayer("cancelled");else if(active!=null&&portal==null)cancel("app_backgrounded");}
-    @Override protected void onDestroy(){destroyed=true;epoch++;stopPlayer("cancelled");cancel("activity_destroyed");closePortal(true);preloader.close();artwork.close();worker.shutdownNow();super.onDestroy();}
+    @Override protected void onStop(){super.onStop();clearExitPrompt("cancelled","app_backgrounded");backgrounded=true;if(playback!=null)stopPlayer("cancelled");else if(active!=null&&portal==null)cancel("app_backgrounded");}
+    @Override protected void onDestroy(){destroyed=true;epoch++;clearExitPrompt("cancelled","activity_destroyed");stopPlayer("cancelled");cancel("activity_destroyed");closePortal(true);preloader.close();artwork.close();worker.shutdownNow();super.onDestroy();}
 }
