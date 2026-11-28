@@ -1,56 +1,68 @@
-# SMooth Prime Android TV 0.1.8-private
+# SMooth Prime Android TV 0.1.9-private
 
-The user reported that the ONN remote was not behaving as expected and specified
-15-second forward/back skips and OK to pause. The old custom handler applied
-only while controls were hidden. It then focused the native timeline, where OK
-could commit scrubbing instead of toggling playback. Visible controls also used
-native focus navigation for Left/Right rather than the requested direct skips.
+The main menu now opens distinct screens/actions for Movies, TV, In Progress,
+Extras, Watchlist, Search and Settings. Movies/TV open original illustrated genre
+panels with independently selected Prime title lists. TV follows provider season
+links and ordered episode records, including canonical/internal IDs paired with
+compact link IDs for the same episode. No title or stream substitution occurs.
+Back restores the selected genre, service or TV hierarchy level. Changing from
+Movies to TV starts at its first genre instead of reusing another section index.
 
-0.1.8 routes OK and Left/Right consistently while video, timeline or Play/Pause
-has focus, regardless of controller visibility. Each Left/Right press skips
-15000 ms and preserves the paused/playing state. Held direction repeats the same
-increment; a held OK press toggles once. After a skip, Play/Pause receives focus
-so OK reliably pauses/resumes. The Media3 player and timebar both use 15000 ms.
-An explicitly selected Stop, subtitle or settings button retains its action;
-Up/Down navigation and the existing four stop/release routes remain available.
+Extras follows the actual Browse all subscriptions directory and catalogs, with
+no ownership filter or signup/checkout fallback. Search uses the provider's
+actual form/action/query/hidden fields and its explicit Top results Grid; the
+separate More to explore recommendations Grid is excluded. Movies/TV require
+explicit Prime evidence; Search/Extras do not imply Prime access. Only declared
+next links and the existing verified read-only PaginateCollection protocol are
+used. Service tokens remain opaque. An occasional 502/503/504 read receives one
+logged retry of the same route/payload. Other failures remain explicit.
 
-New playback_remote_button events report safe key names, repeat counts, focus
-role, controller visibility, requested increment, actual before/after position,
-play state, attempt/operation IDs, timing and outcome. No title identifier,
-account value, URL, token or cookie is introduced into these events.
+In Progress and Watchlist request fresh provider data, scope it to explicit
+Continue Watching or typed Watchlist collections, and distinguish unreadable from
+confirmed empty. They never substitute recommendations/local history. Account
+changes cancel old operations and clear navigation state. Personal refreshes
+retain matching selection by title identity, and foreground/playback return
+refreshes stay in the same account. These account contents have not been tested
+with signed-in Android credentials: the actual credential-free UI check only
+establishes their independent sign-in state. No ONN menu success is claimed.
+Local per-title resume remains separate; no cloud progress sync is introduced.
 
-Actual public-provider DRM video on the isolated Android TV emulator verified:
-- Visible and hidden controls: Right +15000 ms and Left -15000 ms exactly.
-- Dedicated forward/back keys: +15000/-15000 ms.
-- OK pause/resume at startup, with controls shown/hidden, with timeline focus,
-  and immediately after skipping while playing or paused.
-- Held OK toggled once; held Right repeated fifteen-second skips.
-- Seeking retained play/pause state; Up revealed controls without pausing.
-- Stop button, Back, media Stop and MediaController Stop released playback and
-  returned focus to the same catalog card.
+Actual production Activity/D-pad/public-provider checks on the TV emulator:
+- 13 movie genre choices, 9 first-page Prime movie cards plus 30 new cards from
+  an actual next-page request, keeping the selected card.
+- Separate TV genre state, 70 Prime TV cards, a provider-bound single season and
+  its 2 ordered episodes; Back restored each hierarchy level.
+- 102 subscription services and 92 cards from the selected service's catalog.
+- Native Search dialog entered/submitted a query and rendered 9 real results;
+  Back restored Search's own landing, and original Settings report actions stayed.
+- Actual genre/episode/Extras/Search screenshots were visually inspected.
 
-No ONN hardware key capture or new ONN confirmation is claimed. The user's
-previous 0.1.5 stream-playback success remains recorded separately. The public
-catalog initially returned HTTP 503; retrying the same real provider succeeded.
-No mocked HTTP/player, alternative title or fabricated stream was used.
+The complete 0.1.8 remote test passed again with real DRM video: exact fifteen-
+second skips, OK in visible/hidden/timeline/after-skip states, held-key behavior,
+play-state retention, and all four stop/release routes. Resume again saved 45013
+ms to disk and rendered at 45013 ms after force-stop; other title isolation,
+natural completion clearing and fresh restart at 0 ms passed.
 
-Resume was checked again with actual video: a stopped position of 45013 ms was
-confirmed on disk, survived force-stop and rendered at 45013 ms after reopening.
-Another title did not inherit it. Natural stream completion cleared it, and the
-next playback began at 0 ms. The resume implementation and storage are unchanged.
+The native player, DRM/feature/license implementation, capability probes,
+ResumeStore, Diagnostics, ReportProvider, original report view/save/share block,
+fonts and existing graphic assets are preserved. PrimeApi only adds redacted
+menu-redirect-rejection diagnostics; HTTP and playback behavior stay unchanged.
+New menu diagnostics record operation/attempt/stage/timing/status/redirects,
+collection scope, parser/protocol inventories and explicit outcomes, excluding
+raw titles/IDs, queries, opaque tokens, cookies or account values. Query text is
+registered for redaction. The original Save action exported the complete
+540329-byte/897-line report with menu, remote and resume events, read and saved
+by a separate Android app under the original content-URI grant. logging_failure
+was false. Signed 0.1.8 -> 0.1.9 install-r, launch, retained report history,
+complete viewer and original attachment Save passed. See adjacent evidence.
 
-The original Settings Save diagnostic report action exported a complete
-469698-byte/775-line JSONL attachment, including resume and remote events, read
-and saved by a separate Android app with the original content-URI permission.
-logging_failure was false. MainActivity, Diagnostics, ReportProvider, provider
-requests/envelope/license/capabilities, catalog renderer and original assets
-remain unchanged from 0.1.7. No diagnostic navigation/export changes were made.
+New metadata uses the provider's actual genre routes and first matching Prime
+movie/TV artwork for all 12 genres, plus the original genre PNG mapping. The
+standard catalog row, menu assets and title glyphs retain their original bytes.
+Lists use provider-supplied pages; exhaustive storefront coverage, personal
+Android account views and ONN rendering remain outside the observed evidence.
+Watchlist editing, purchases and collection bundles are not part of this update.
 
-The signed 0.1.8 APK installed over signed 0.1.7 without uninstalling, launched,
-retained the earlier diagnostic history, opened the complete report and exported
-it using the same original Save action. See release-smoke.json.
-
-Build, lint, signing, private-source packaging and signed-update evidence are
-adjacent. No private reports, local check helpers, signing keys or build tools
-are included. Only Android-App-Prime main/testing uploads are authorized. Never
-update release or ScottyWins, or dispatch the distribution workflow.
+Only main/testing are authorized. Never update release/ScottyWins or dispatch the
+distribution workflow. Signing keys, raw responses, reports and local helpers
+remain excluded from source/APK uploads.

@@ -1,12 +1,12 @@
 {
-  "release": "0.1.8-private",
+  "release": "0.1.9-private",
   "source": "real public provider native playback on isolated Android TV emulator",
   "credentials_used": false,
   "onn_device_tested": false,
   "private_disk_record_verified": true,
   "force_stopped_between_phases": true,
   "write_phase": {
-    "release": "0.1.8-private",
+    "release": "0.1.9-private",
     "phase": "write",
     "credentials_used": false,
     "onn_device_tested": false,
@@ -17,7 +17,7 @@
     "stop_position_saved": true
   },
   "fresh_process_read_phase": {
-    "release": "0.1.8-private",
+    "release": "0.1.9-private",
     "phase": "read",
     "credentials_used": false,
     "onn_device_tested": false,

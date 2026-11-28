@@ -6,7 +6,25 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.8-private
+## Current update: 0.1.9-private
+
+The main menu now opens its own screens and provider-backed actions:
+
+| Menu | Behavior |
+| --- | --- |
+| Movies | Original illustrated genre panels, then Prime movie cards and provider-declared next pages. |
+| TV | Separate genre selection, Prime TV cards, seasons, then ordered episodes. Back restores each level. |
+| In Progress | Fresh Amazon Continue Watching collection on entry and playback return. Requires sign-in. |
+| Extras | Amazon's Browse all subscriptions directory and each selected service's catalog. |
+| Watchlist | Fresh, read-only Amazon Watchlist collection. Requires sign-in. |
+| Search | Native TV text entry, Amazon's actual search form, and its Top results collection. |
+| Settings | Existing account, reload, diagnostic view/save/share, and sign-out actions. |
+
+Left/Right selects a top menu and opens its screen. Down or OK enters its choices.
+Search and Settings open their dialogs on OK. Genres retain the original expanded
+cover and narrow neighboring spines; Extras uses the original service-card layout.
+The existing fonts, title graphics, menu glow and standard title row are retained.
+Back returns to the selected genre, service or TV hierarchy level.
 
 Left/Right now skip exactly **15 seconds**. OK pauses/resumes with the controls
 visible or hidden, including immediately after a skip and with the timeline
@@ -62,10 +80,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 9. Keep the working sign-in data.
+unchanged, and the version code increases to 10. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.8.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.8-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.9.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.9-source.zip)
 
 ## Branches
 
@@ -79,26 +97,27 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.8.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.9.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
-2. Open **SMooth Prime Private**. Select **MOVIES** or **SETTINGS → Sign in**.
+2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
+   **SETTINGS → Sign in** if the app is not already signed in.
 3. Complete Amazon's own sign-in page with the TV remote. Amazon may require a
    verification step. Choose **Done** in the toolbar after signing in.
-4. Browse the returned catalog with Left/Right. Select a movie or an individual
-   episode to try protected playback. Back stops playback and restores the
+4. Choose a genre, then browse the returned catalog with Left/Right. For TV,
+   choose a show, season, then episode. Back stops playback and restores the
    selected card. Select that title again to resume. Up returns to the top menu.
 5. If any step fails, open **SETTINGS → Save diagnostic report** or **Share
    diagnostic report**. Choose a private destination. The complete report can
    also be read under **View diagnostic report**; a file/share app is optional.
 
-The first milestone implements one provider storefront catalog. It does not
-claim that every displayed title is included with Prime. The other top menu
-labels preserve the original screen's appearance but are explicitly marked
-unavailable when selected. Full genre browsing, TV hierarchy, Watchlist,
-In Progress, purchases, search, and account progress synchronization are future
-work. This app has its own Android data and sign-in; it does not import Kodi
-credentials or require Kodi to run.
+Movies and TV filter explicit Prime inclusion and title type. Search and Extras
+can return titles that need another subscription, rental or purchase. Lists use
+the pages and continuations Amazon actually supplies; exhaustive storefront
+coverage is not certified. Personal collections are scoped to their own provider
+records, never recommendations or local resume history. Account progress
+synchronization, Watchlist editing, purchases and collection bundles are outside
+this update. This app has its own Android sign-in and does not import Kodi data.
 
 ## Appearance and playback
 
@@ -128,6 +147,12 @@ account sign-in and protected playback. `evidence/catalog-render.png` is an
 actual emulator screenshot. `evidence/report-export-verification.json` records
 actual attachment reads and saves by a separate Android app for both the original
 and corrected APK on the emulator; it does not claim an observed ONN transfer.
+`evidence/main-menu-check.json` records native remote navigation, real Prime movie
+paging, TV seasons/episodes, 102 subscription services, a service catalog, native
+Search submission/results, Back restoration and original Settings actions.
+The adjacent menu screenshots are actual emulator renders. In Progress and
+Watchlist account contents still need a signed-in ONN run; the credential-free
+check verifies their separate sign-in state without claiming account access.
 `evidence/resume-playback-check.json` records actual streamed-video checkpoints,
 on-disk persistence, resumption after a force-stopped process, title isolation,
 and clearing the position after the stream actually ends.
@@ -188,7 +213,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.8.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.9.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

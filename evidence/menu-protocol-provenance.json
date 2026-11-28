@@ -1,0 +1,26 @@
+{
+  "release": "0.1.9-private",
+  "credentials_used": false,
+  "genre_navigation_from_actual_provider_response": true,
+  "genre_count": 12,
+  "movie_covers_from_matching_prime_titles": 12,
+  "tv_covers_from_matching_prime_titles": 12,
+  "separate_movie_tv_cover_selection": true,
+  "search_form": "provider_declared_form_action_method_query_and_hidden_inputs",
+  "extras_directory": "provider_declared_browse_all_subscriptions",
+  "tv_hierarchy": "provider_season_links_and_ordered_episode_ids",
+  "native_pagination_protocol": "existing verified read-only DVWebClient PaginateCollection form; opaque tokens unchanged",
+  "new_account_login_or_personal_collection_success_claimed": false,
+  "raw_provider_responses_in_artifacts": false,
+  "new_assets": [
+    {
+      "path": "app/src/main/assets/genre-type.json",
+      "sha256": "bbf90423b558873464c99e138ba861babdf746c480d02ae56d38fabb3141b2dd"
+    },
+    {
+      "path": "app/src/main/assets/menu-genres.json",
+      "sha256": "10a14751f31583ea3cf6edd6873dde5f7ce371eae75431f5d17f9a9c45f98395"
+    }
+  ],
+  "genre_text_graphics": "Original bundled genre-type PNGs and copied original genre_type.json mapping; existing PNG bytes preserved."
+}

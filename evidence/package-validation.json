@@ -1,11 +1,11 @@
 {
   "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
-  "app_version": "0.1.8-private",
-  "version_code": 9,
+  "app_version": "0.1.9-private",
+  "version_code": 10,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.8.apk",
-    "bytes": 7018971,
-    "sha256": "e7f799da9dfde00c03503766e8d88819f0f516c3b365c408e06e32af7ed8aef0",
+    "name": "SmoothPrime-Android-Private-0.1.9.apk",
+    "bytes": 7042256,
+    "sha256": "f0ec3834fb234a057e16a3036cb82ea7aa9c8203e080d8c7d9816a82e7521197",
     "signature_verified": true,
     "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
@@ -43,7 +43,7 @@
   },
   "live_device_check": {
     "android_api": 36,
-    "live_public_catalog_cards": 180,
+    "live_public_catalog_cards": 147,
     "account_sign_in_verified": false,
     "amazon_playback_verified": false,
     "website": {
@@ -53,12 +53,12 @@
       "query_fields": [],
       "other_query_fields": 0
     },
-    "first_public_title": "Madden"
+    "first_public_title": "A Charlie Brown Thanksgiving"
   },
   "release_smoke": {
-    "release": "0.1.8",
+    "release": "0.1.9",
     "signed_release_install": true,
-    "upgrade_from_0_1_7_without_uninstall": true,
+    "upgrade_from_0_1_8_without_uninstall": true,
     "release_launch": "success",
     "complete_report_view_opened": true,
     "previous_report_history_retained": true,
@@ -67,20 +67,20 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 1097,
+      "bytes": 5192,
       "declared_bytes_match": true,
-      "valid_json_lines": 3,
-      "release": "0.1.8-private",
+      "valid_json_lines": 10,
+      "release": "0.1.9-private",
       "read_permission_granted": true,
-      "sha256": "50b96dc0c91ee51b43374720fd981ba966a023e62bdc3b661c1a78eeac9318ea"
+      "sha256": "30008d2bdd5c540edb6304115477bdb90ce2fb1f0c295202f374c61fd29d58de"
     },
     "cold_launch_output": [
       "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
       "Status: ok",
       "LaunchState: COLD",
       "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 403",
-      "WaitTime: 413",
+      "TotalTime: 460",
+      "WaitTime: 469",
       "Complete"
     ],
     "emulator": "Android TV API 36 x86_64",
@@ -108,7 +108,7 @@
     "native_first_frame_rendered": true,
     "native_playback_check_timed_out": false,
     "tv_remote_controls": {
-      "release": "0.1.8-private",
+      "release": "0.1.9-private",
       "source": "real public provider feature on isolated Android TV emulator",
       "credentials_used": false,
       "onn_remote_tested": false,
@@ -139,8 +139,8 @@
       "media_stop_releases_player_and_returns_catalog": true,
       "session_stop_releases_player_and_returns_catalog": true
     },
-    "release": "0.1.8-private",
-    "observed_utc": "2026-11-28T05:21:45.094630+00:00",
+    "release": "0.1.9-private",
+    "observed_utc": "2026-11-28T06:54:29.554910+00:00",
     "widevine_license_received": true,
     "native_drm_keys_loaded": true,
     "playback_endpoint_hosts": [
@@ -180,7 +180,7 @@
     "real_onn_transfer_verified": false
   },
   "tv_remote_controls": {
-    "release": "0.1.8-private",
+    "release": "0.1.9-private",
     "source": "real public provider feature on isolated Android TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -212,14 +212,14 @@
     "session_stop_releases_player_and_returns_catalog": true
   },
   "resume_playback_check": {
-    "release": "0.1.8-private",
+    "release": "0.1.9-private",
     "source": "real public provider native playback on isolated Android TV emulator",
     "credentials_used": false,
     "onn_device_tested": false,
     "private_disk_record_verified": true,
     "force_stopped_between_phases": true,
     "write_phase": {
-      "release": "0.1.8-private",
+      "release": "0.1.9-private",
       "phase": "write",
       "credentials_used": false,
       "onn_device_tested": false,
@@ -230,7 +230,7 @@
       "stop_position_saved": true
     },
     "fresh_process_read_phase": {
-      "release": "0.1.8-private",
+      "release": "0.1.9-private",
       "phase": "read",
       "credentials_used": false,
       "onn_device_tested": false,
@@ -245,7 +245,7 @@
     }
   },
   "resume_report_export_check": {
-    "release": "0.1.8-private",
+    "release": "0.1.9-private",
     "scope": "original Settings Save action and actual SEND/content-provider permission, separate-UID attachment read and file save on isolated TV emulator",
     "credentials_used": false,
     "onn_transfer_tested": false,
@@ -253,17 +253,43 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 469698,
+      "bytes": 540329,
       "declared_bytes_match": true,
-      "valid_json_lines": 775,
-      "release": "0.1.8-private",
+      "valid_json_lines": 897,
+      "release": "0.1.9-private",
       "read_permission_granted": true,
-      "sha256": "f6fcdf58fbe1adadcc9fe162c74a73cd7cda690348e5bebab77760f3d01028de"
+      "sha256": "37a13b3277cbc2ed246f428206020b440ef6c417455511de650481e8154fa6fc"
     },
     "complete_report_includes_resume_events": true,
     "complete_report_includes_remote_button_events": true,
+    "complete_report_includes_main_menu_events": true,
     "logging_failure": false,
     "main_activity_exporter_and_diagnostic_provider_unchanged": true
+  },
+  "main_menu_check": {
+    "release": "0.1.9-private",
+    "source": "actual public provider pages and production Activity on isolated TV emulator",
+    "credentials_used": false,
+    "onn_device_tested": false,
+    "signed_in_personal_collections_verified": false,
+    "movie_genres": 13,
+    "prime_movie_cards": 9,
+    "movie_pagination_new_cards": 30,
+    "pagination_keeps_selected_card": true,
+    "back_restores_selected_genre": true,
+    "tv_genres_start_at_first_choice": true,
+    "prime_tv_cards": 70,
+    "provider_seasons": 1,
+    "ordered_provider_episodes": 2,
+    "tv_back_restores_each_hierarchy_level": true,
+    "in_progress_has_own_account_state": true,
+    "provider_subscription_services": 102,
+    "selected_service_catalog_cards": 92,
+    "watchlist_has_own_account_state": true,
+    "real_search_results": 9,
+    "native_search_dialog_submits_provider_form": true,
+    "search_back_restores_own_landing": true,
+    "original_settings_diagnostic_actions_available": true
   },
   "previous_0_1_5_onn_stream_playback_reported_by_user": true,
   "previous_0_1_0_account_sign_in_verified_by_device_report": true,

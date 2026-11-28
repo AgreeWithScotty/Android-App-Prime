@@ -6,33 +6,38 @@ import android.text.*;
 import android.view.*;
 import java.io.IOException;
 import java.util.*;
+import org.json.JSONObject;
 
 /** A native 1920x1080 scene using the current Kodi screen's exact measurements/assets. */
 final class PrimeView extends View {
-    interface Actions {void nav(int index);void play(ProviderDocuments.Title title);void more();void account();void focus(ProviderDocuments.Title title);}
+    interface Actions {void nav(int index);void play(ProviderDocuments.Title title);void more();void account();void focus(ProviderDocuments.Title title);default void menuFocus(int index){}}
     private final Actions actions;
     private final Artwork artwork;
     private final TitleArt titleArt;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private final Map<String,Bitmap> assets=new HashMap<>();
     private final Map<String,Typeface> fonts=new HashMap<>();
+    private final JSONObject genreType;
     List<ProviderDocuments.Title> titles=new ArrayList<>();
     int selected,nav=0;boolean top=true,signedIn,busy,hasNext;
-    String message="Sign in to your Amazon account to begin.",section="";
+    String message="Sign in to your Amazon account to begin.",section="",layout="titles";
     private float scale=1,offsetX,offsetY;
     private static final String[] NAV={"MOVIES","TV","IN PROGRESS","EXTRAS","WATCHLIST","SEARCH","SETTINGS"};
     private static final float[] NAV_X={470,610,690,900,1010,1185,1315},NAV_W={130,70,200,100,165,120,140};
     PrimeView(Context context,Artwork artwork,Actions actions){
         super(context);this.artwork=artwork;this.actions=actions;setFocusable(true);setFocusableInTouchMode(true);setContentDescription("SMooth Prime catalog. Use direction keys to browse, select to play, and Menu for account and diagnostics.");
         try{titleArt=new TitleArt(context);}catch(Exception e){throw new IllegalStateException("Bundled title artwork is invalid",e);}
+        try{genreType=MenuBrowser.asset(context,"genre-type.json").getJSONObject("titles");}catch(Exception e){throw new IllegalStateException("Bundled genre artwork is invalid",e);}
         for(String file:new String[]{"Inter-Regular.ttf","Inter-Medium.ttf","Inter-Bold.ttf","BebasNeue-Regular.ttf"})fonts.put(file,Typeface.createFromAsset(context.getAssets(),"fonts/"+file));
     }
-    void catalog(List<ProviderDocuments.Title> value,boolean next){titles=new ArrayList<>(value);hasNext=next;selected=Math.min(selected,Math.max(0,titles.size()-1));top=titles.isEmpty();busy=false;message="";section="CATALOG";invalidate();announceForAccessibility(titles.size()+" titles loaded");}
+    void catalog(List<ProviderDocuments.Title> value,boolean next){titles=new ArrayList<>(value);hasNext=next;selected=Math.min(selected,Math.max(0,titles.size()-1));top=titles.isEmpty();busy=false;message="";section="CATALOG";layout="titles";invalidate();announceForAccessibility(titles.size()+" titles loaded");}
     private Typeface font(String kind){return fonts.get(switch(kind){case "hero"->"BebasNeue-Regular.ttf";case "medium"->"Inter-Medium.ttf";case "bold"->"Inter-Bold.ttf";default->"Inter-Regular.ttf";});}
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);scale=Math.min(getWidth()/1920f,getHeight()/1080f);offsetX=(getWidth()-1920*scale)/2;offsetY=(getHeight()-1080*scale)/2;
         canvas.drawColor(Color.BLACK);canvas.save();canvas.translate(offsetX,offsetY);canvas.scale(scale,scale);
-        if(titles.isEmpty())asset(canvas,"splash.png",0,0,1920,1080,255,false);
+        if(titles.isEmpty()){asset(canvas,"splash.png",0,0,1920,1080,255,false);if(!section.isEmpty())titleArt.draw(canvas,section,72,148);}
+        else if(layout.equals("genres"))drawGenres(canvas);
+        else if(layout.equals("services"))drawServices(canvas);
         else{
             ProviderDocuments.Title item=titles.get(selected);
             Bitmap hero=artwork.get(item.hero().isEmpty()?item.image():item.hero(),this::invalidate);
@@ -59,6 +64,27 @@ final class PrimeView extends View {
         }
         if(busy)text(canvas,"LOADING…",80,1020,1100,34,"medium",0xFFE6E8EB,1,18);
         canvas.restore();
+    }
+    private void drawGenres(Canvas canvas){
+        int first=Math.max(0,selected-1);float x=0;
+        for(int i=first;i<Math.min(titles.size(),selected+2);i++){
+            ProviderDocuments.Title item=titles.get(i);boolean active=i==selected;float width=active?(selected==0||selected==titles.size()-1?1760:1600):160;
+            Bitmap cover=artwork.get(item.image(),this::invalidate);if(cover!=null)bitmap(canvas,cover,x,120,width,880,active?172:86,true);rect(canvas,x,120,width,880,active?0x3F000000:0xC9000000);
+            JSONObject glyph=genreType.optJSONObject(item.name());String file=glyph==null?"":glyph.optString(active?"title":"spine");
+            if(!file.isEmpty())asset(canvas,"genre-type/"+file,x+(active?80:25),active?400:148,width-(active?160:50),active?280:824,255,false);
+            else if(active)centered(canvas,item.name().toUpperCase(Locale.ROOT),x+80,420,width-160,120,54,Color.WHITE);
+            if(active&&!top)rect(canvas,x+48,973,width-96,4,Color.WHITE);else if(!active)rect(canvas,x,120,1,880,0x4DFFFFFF);x+=width;
+        }
+    }
+    private void drawServices(Canvas canvas){
+        text(canvas,"EXTRAS",84,112,1700,50,"medium",Color.WHITE,1,28);int first=selected/3*3;
+        for(int i=first;i<Math.min(titles.size(),first+6);i++){
+            ProviderDocuments.Title item=titles.get(i);float x=80+(i%3)*560,y=180+(i-first)/3*374;rect(canvas,x,y,536,310,Color.BLACK);
+            Bitmap logo=artwork.get(item.image(),this::invalidate);if(logo!=null)bitmap(canvas,logo,x+8,y+8,520,292,255,false);
+            if(i==selected&&!top){rect(canvas,x,y,536,4,Color.WHITE);rect(canvas,x,y+306,536,4,Color.WHITE);rect(canvas,x,y,4,310,Color.WHITE);rect(canvas,x+532,y,4,310,Color.WHITE);}
+            text(canvas,item.name(),x+10,y+316,516,40,"bold",Color.WHITE,1,24);
+        }
+        text(canvas,(selected+1)+" / "+titles.size(),1560,1020,300,32,"regular",0xFFB7BEC6,1,16);
     }
     private void drawCard(Canvas c,ProviderDocuments.Title item,float x,float y,boolean selected){
         rect(c,x+8,y+16,392,220,Color.BLACK);Bitmap thumb=artwork.get(item.image(),this::invalidate);
@@ -88,20 +114,22 @@ final class PrimeView extends View {
     }
     @Override public boolean onKeyDown(int key,KeyEvent event){
         if(key==KeyEvent.KEYCODE_MENU){actions.account();return true;}
-        if(key==KeyEvent.KEYCODE_DPAD_UP){top=true;invalidate();return true;}
-        if(key==KeyEvent.KEYCODE_DPAD_DOWN){if(!titles.isEmpty()){top=false;focus();}else actions.account();invalidate();return true;}
+        if(key==KeyEvent.KEYCODE_DPAD_UP){if(layout.equals("services")&&!top&&selected>=3){selected-=3;focus();}else top=true;invalidate();return true;}
+        if(key==KeyEvent.KEYCODE_DPAD_DOWN){if(!titles.isEmpty()){if(layout.equals("services")&&!top){if(selected+3>=titles.size()&&hasNext&&!busy)actions.more();else selected=Math.min(titles.size()-1,selected+3);}top=false;focus();}invalidate();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){int delta=key==KeyEvent.KEYCODE_DPAD_LEFT?-1:1;
-            if(top)nav=Math.max(0,Math.min(NAV.length-1,nav+delta));
+            if(top){int previous=nav;nav=Math.max(0,Math.min(NAV.length-1,nav+delta));if(previous!=nav)actions.menuFocus(nav);}
             else {int next=selected+delta;if(next>=titles.size()){if(hasNext&&!busy)actions.more();}else{selected=Math.max(0,next);focus();}}
             invalidate();return true;}
-        if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){performClick();if(top)actions.nav(nav);else if(!titles.isEmpty()&&!busy)actions.play(titles.get(selected));return true;}
+        if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){if(event.getRepeatCount()>0)return true;performClick();if(top)actions.nav(nav);else if(!titles.isEmpty()&&!busy)actions.play(titles.get(selected));return true;}
         return super.onKeyDown(key,event);
     }
-    private void focus(){if(!titles.isEmpty()){setContentDescription(titles.get(selected).name()+". Select to play.");announceForAccessibility(titles.get(selected).name());actions.focus(titles.get(selected));}}
+    private void focus(){if(!titles.isEmpty()){String type=titles.get(selected).type();boolean browse=Arrays.asList("genre","service","tvshow","season").contains(type);setContentDescription(titles.get(selected).name()+(browse?". Select to browse.":". Select to play."));announceForAccessibility(titles.get(selected).name());actions.focus(titles.get(selected));}}
     @Override public boolean performClick(){super.performClick();return true;}
     @Override public boolean onTouchEvent(android.view.MotionEvent e){
         if(e.getAction()!=MotionEvent.ACTION_UP)return true;float x=(e.getX()-offsetX)/scale,y=(e.getY()-offsetY)/scale;
         if(y<90){if(x>1580)actions.account();else for(int i=0;i<NAV.length;i++)if(x>=NAV_X[i]&&x<=NAV_X[i]+NAV_W[i]){top=true;nav=i;actions.nav(i);break;}}
+        else if(layout.equals("genres")&&y>=120&&!titles.isEmpty()){float left=selected==0?0:160,width=selected==0||selected==titles.size()-1?1760:1600;if(x>=left&&x<left+width){top=false;actions.play(titles.get(selected));}else{selected=Math.max(0,Math.min(titles.size()-1,selected+(x<left?-1:1)));top=false;focus();}}
+        else if(layout.equals("services")&&y>=180&&!titles.isEmpty()){int index=selected/3*3+(int)((y-180)/374)*3+(int)((x-80)/560);if(index>=0&&index<titles.size()){if(index==selected&&!top)actions.play(titles.get(index));else{selected=index;top=false;focus();}}}
         else if(y>=688&&!titles.isEmpty()){int index=selected+(int)((x-64)/420);if(index>=0&&index<titles.size()){if(index==selected&&!top)actions.play(titles.get(index));else{selected=index;top=false;focus();}}}
         else if(titles.isEmpty())actions.account();performClick();invalidate();return true;
     }

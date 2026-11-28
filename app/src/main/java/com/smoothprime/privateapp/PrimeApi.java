@@ -155,6 +155,7 @@ final class PrimeApi {
                     redirects.put(Diagnostics.object("route",Diagnostics.route(current),"http_status",status));
                     if(status>=300&&status<=399){
                         String target=ProviderDocuments.resolve(current,connection.getHeaderField("Location"));
+                        if(stage.startsWith("menu_")&&body!=null)log.event("menu_redirect_rejected",stage,"failure",op,Diagnostics.object("attempt_id",attempt,"http_status",status,"source",Diagnostics.route(current),"target",Diagnostics.route(target),"post_body_forwarded",false));
                         if(body!=null||media||art||!website(target))throw new IOException("Unsupported provider redirect; credentials were not forwarded");
                         current=target;continue;
                     }
