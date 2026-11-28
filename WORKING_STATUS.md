@@ -15,7 +15,7 @@ Current compiler/lint/signature/upgrade evidence and real public-provider result
 are recorded under evidence. Public/emulator checks do not establish authenticated
 ONN playback or HD/UHD licensing. The user must test a selected title on the ONN.
 
-Publication is authorized to AgreeWithScotty/Andoid-App-Prime main and testing.
+Publication is authorized to AgreeWithScotty/Android-App-Prime main and testing.
 Never promote to release or update ScottyWins. Signing keys/build tools stay local.
 
 Actual public-feature check obtained provider manifest/license, loaded native
