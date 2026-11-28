@@ -6,11 +6,12 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.2-private
+## Current update: 0.1.3-private
 
-The failure dialog's **Diagnostic report** button goes directly to the existing
-save action. Viewing and scrolling the full report is no longer required first.
-Report contents, storage, filename, file picker, and sharing remain unchanged.
+The failure dialog's **Diagnostic report** button and **Save diagnostic report**
+now invoke the original share/export function. It sends the complete
+`diagnostic-report.jsonl` attachment through the original private share chooser.
+The original exporter, report format, storage and sharing permissions are retained.
 
 The selected title now supplies its own feature playback envelope. The app sends
 Amazon's current VOD JSON request, retains the session handoff, and binds the
@@ -19,10 +20,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 3. Keep the working sign-in data.
+unchanged, and the version code increases to 4. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.2.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.2-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.3.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.3-source.zip)
 
 ## Branches
 
@@ -36,7 +37,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.2.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.3.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Select **MOVIES** or **SETTINGS → Sign in**.
@@ -82,7 +83,10 @@ The local checks use a real Android TV emulator, real Amazon HTTP responses,
 and the compiled application. `evidence/live-provider-device-check.json` records
 the returned card count and explicitly distinguishes public catalog access from
 account sign-in and protected playback. `evidence/catalog-render.png` is an
-actual emulator screenshot. Compiler, Android lint, APK signature and contents
+actual emulator screenshot. `evidence/report-export-verification.json` records
+actual attachment reads and saves by a separate Android app for both the original
+and corrected APK on the emulator; it does not claim an observed ONN transfer.
+Compiler, Android lint, APK signature and contents
 checks are recorded in `evidence/package-validation.json` when packaged.
 
 The real 0.1.0 Android device report confirms successful sign-in and 72 catalog
@@ -137,7 +141,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.2.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.3.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

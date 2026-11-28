@@ -191,8 +191,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         ScrollView scroll=new ScrollView(this);scroll.addView(text);new AlertDialog.Builder(this).setTitle("Complete diagnostic report"+(log.loggingFailed()?" · FILE WRITE FAILED":"")).setView(scroll).setPositiveButton("Close",null).setNeutralButton("Save",(d,w)->saveReport()).show();
     }
     private void saveReport(){
-        exportedReport=log.report();Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/x-ndjson").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"SmoothPrime-Android-Report.jsonl");
-        try{startActivityForResult(intent,SAVE_REPORT);}catch(ActivityNotFoundException e){log.event("report_export","diagnostics","failure",null,Diagnostics.exception(e));new AlertDialog.Builder(this).setMessage("This TV has no file picker. Use Share diagnostic report or view the report on screen.").setPositiveButton("OK",null).show();}
+        shareReport();
     }
     private void shareReport(){
         try{File file=new File(getCacheDir(),"diagnostic-report.jsonl");try(FileOutputStream out=new FileOutputStream(file)){out.write(log.report().getBytes(StandardCharsets.UTF_8));}

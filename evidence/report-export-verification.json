@@ -1,0 +1,32 @@
+{
+  "scope": "Actual signed original APK and corrected APK, real Android SEND/content-provider/read grant and separate-UID receiver file save on isolated TV emulator; not an ONN transfer claim",
+  "credentials_used": false,
+  "original_action": "0.1.0 Settings > Share diagnostic report",
+  "corrected_action": "0.1.3 Settings > Save diagnostic report",
+  "original": {
+    "actual_content_uri_read": true,
+    "received_file_saved": true,
+    "filename": "diagnostic-report.jsonl",
+    "bytes": 665,
+    "declared_bytes_match": true,
+    "valid_json_lines": 2,
+    "release": "0.1.0-private",
+    "read_permission_granted": true,
+    "sha256": "6a84d588ae4ef4d345171df61b42aa1057f282df5b4e7430c84668f325eade82"
+  },
+  "corrected": {
+    "actual_content_uri_read": true,
+    "received_file_saved": true,
+    "filename": "diagnostic-report.jsonl",
+    "bytes": 1097,
+    "declared_bytes_match": true,
+    "valid_json_lines": 3,
+    "release": "0.1.3-private",
+    "read_permission_granted": true,
+    "sha256": "e8d8dcd1d74041aa1f11b971fa0009690e1e3b932d35095a7afcb4b954f511c4"
+  },
+  "original_export_function_unchanged": true,
+  "previous_report_history_retained_after_upgrade": true,
+  "upgrade_without_uninstall": true,
+  "real_onn_transfer_verified": false
+}
