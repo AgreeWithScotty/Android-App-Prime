@@ -1,21 +1,33 @@
 {
-  "release": "0.1.6",
+  "release": "0.1.7",
   "signed_release_install": true,
-  "upgrade_from_0_1_5_without_uninstall": true,
+  "upgrade_from_0_1_6_without_uninstall": true,
   "release_launch": "success",
   "complete_report_view_opened": true,
   "previous_report_history_retained": true,
+  "original_save_attachment_export_verified": true,
+  "export_receipt": {
+    "actual_content_uri_read": true,
+    "received_file_saved": true,
+    "filename": "diagnostic-report.jsonl",
+    "bytes": 1097,
+    "declared_bytes_match": true,
+    "valid_json_lines": 3,
+    "release": "0.1.7-private",
+    "read_permission_granted": true,
+    "sha256": "0af8535cccc8d24e132ac5bc303317e6e6f586db45ae060efaddaccf9b47b9ee"
+  },
   "cold_launch_output": [
     "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
     "Status: ok",
     "LaunchState: COLD",
     "Activity: com.smoothprime.privateapp/.MainActivity",
-    "TotalTime: 455",
-    "WaitTime: 457",
+    "TotalTime: 414",
+    "WaitTime: 420",
     "Complete"
   ],
   "emulator": "Android TV API 36 x86_64",
   "account_sign_in_verified": false,
   "onn_device_tested": false,
-  "real_public_stream_remote_controls_verified": true
+  "real_public_stream_remote_controls_and_resume_verified_in_debug_build": true
 }

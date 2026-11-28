@@ -6,7 +6,14 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.6-private
+## Current update: 0.1.7-private
+
+Select the same movie or episode again to resume automatically where you stopped.
+Each title has its own saved position on this TV. Progress is saved during
+playback and when you pause, stop, or leave, and survives closing the app or
+restarting it. A title that plays to the end starts from the beginning next time.
+These positions are stored privately on the TV; account progress synchronization
+is not implemented. Live playback does not receive an old movie position.
 
 Playback now receives remote events through the production Activity, following
 Google's Media3 TV guidance. Controls appear at startup and can be revealed with
@@ -23,7 +30,7 @@ restore the selected catalog card. Native media-session Stop does the same.
 
 ![Actual TV-emulator controls with Stop focused](evidence/player-controls.png)
 
-The user confirmed stream playback on the ONN with 0.1.5. The 0.1.6 controls
+The user confirmed stream playback on the ONN with 0.1.5. The current controls
 were exercised using real public-provider DRM playback and actual Android key
 events on the emulator; ONN control testing remains separate.
 
@@ -51,10 +58,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 7. Keep the working sign-in data.
+unchanged, and the version code increases to 8. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.6.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.6-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.7.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.7-source.zip)
 
 ## Branches
 
@@ -68,7 +75,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.6.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.7.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Select **MOVIES** or **SETTINGS → Sign in**.
@@ -76,7 +83,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
    verification step. Choose **Done** in the toolbar after signing in.
 4. Browse the returned catalog with Left/Right. Select a movie or an individual
    episode to try protected playback. Back stops playback and restores the
-   selected card. Up returns to the top menu.
+   selected card. Select that title again to resume. Up returns to the top menu.
 5. If any step fails, open **SETTINGS → Save diagnostic report** or **Share
    diagnostic report**. Choose a private destination. The complete report can
    also be read under **View diagnostic report**; a file/share app is optional.
@@ -85,7 +92,7 @@ The first milestone implements one provider storefront catalog. It does not
 claim that every displayed title is included with Prime. The other top menu
 labels preserve the original screen's appearance but are explicitly marked
 unavailable when selected. Full genre browsing, TV hierarchy, Watchlist,
-In Progress, purchases, search, resume, and progress synchronization are future
+In Progress, purchases, search, and account progress synchronization are future
 work. This app has its own Android data and sign-in; it does not import Kodi
 credentials or require Kodi to run.
 
@@ -117,13 +124,18 @@ account sign-in and protected playback. `evidence/catalog-render.png` is an
 actual emulator screenshot. `evidence/report-export-verification.json` records
 actual attachment reads and saves by a separate Android app for both the original
 and corrected APK on the emulator; it does not claim an observed ONN transfer.
+`evidence/resume-playback-check.json` records actual streamed-video checkpoints,
+on-disk persistence, resumption after a force-stopped process, title isolation,
+and clearing the position after the stream actually ends.
+`evidence/resume-report-export-check.json` records the current build's original
+attachment export, including the resume events, read by a separate Android app.
 Compiler, Android lint, APK signature and contents
 checks are recorded in `evidence/package-validation.json` when packaged.
 
 The real 0.1.0 Android device report confirms successful sign-in and 72 catalog
 cards; its two legacy resource requests failed before a manifest/license.
 The user reports successful ONN playback with 0.1.5. HD/UHD quality and the
-updated 0.1.6 control behavior still require an ONN run. Public provider/emulator checks are identified separately and do not
+updated controls and resume behavior still require an ONN run. Public provider/emulator checks are identified separately and do not
 establish protected playback on the user's account.
 
 The updated native path obtained an actual provider manifest and Widevine license,
@@ -172,7 +184,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.6.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.7.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

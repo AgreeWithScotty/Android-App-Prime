@@ -11,8 +11,10 @@ import java.nio.charset.StandardCharsets;
 /** Real emulator + real public provider responses. No credentials, fake HTTP, or playback-success assertions. */
 public final class DeviceCheck extends Instrumentation {
     private boolean playbackContract;
-    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));start();}
+    private String resumeCheck="";
+    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");start();}
     @Override public void onStart(){
+        if(!resumeCheck.isEmpty()){new ResumePlaybackCheck(this).run(resumeCheck);return;}
         Bundle result=new Bundle();Diagnostics log=new Diagnostics(getTargetContext());Diagnostics.Operation op=new Diagnostics.Operation("public_provider_device_check");
         try{
             Intent intent=new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

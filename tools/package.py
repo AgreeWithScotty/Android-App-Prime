@@ -47,6 +47,7 @@ def main():
     tool_names=('bootstrap.py','build.ps1','capture_emulator.py','install_sdk.py','package.py','prepare_assets.py','release_smoke.py','setup_emulator.py','start_emulator.ps1','verify_build_versions.py')
     source_paths.extend(ROOT/'tools'/name for name in tool_names)
     evidence_names=('versions.json','asset-provenance.json','live-provider-device-check.json','catalog-render.png','release-smoke.json','sign-in-form-check.json','lint-debug.txt','lint-release.txt','apk-signature.txt','apk-badging.txt','apk-manifest.txt','gradle-metadata.json','agp-metadata.xml','media3-metadata.xml','sdk-metadata.xml','updated-version-verification.json','provider-protocol-provenance.json','public-playback-contract.json','device-regression-summary.json','report-export-verification.json','device-report-2-summary.json','device-report-3-summary.json','catalog-title-navigation.json','catalog-link-reproduction.json','tv-remote-controls.json','player-controls.png','onn-playback-user-confirmation.json')
+    evidence_names+=('resume-playback-check.json','resume-report-export-check.json')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -55,6 +56,8 @@ def main():
         'public_playback_contract':json.loads((EVIDENCE/'public-playback-contract.json').read_text()) if (EVIDENCE/'public-playback-contract.json').exists() else None,
         'report_export_verification':json.loads((EVIDENCE/'report-export-verification.json').read_text()) if (EVIDENCE/'report-export-verification.json').exists() else None,
         'tv_remote_controls':json.loads((EVIDENCE/'tv-remote-controls.json').read_text()) if (EVIDENCE/'tv-remote-controls.json').exists() else None,
+        'resume_playback_check':json.loads((EVIDENCE/'resume-playback-check.json').read_text()) if (EVIDENCE/'resume-playback-check.json').exists() else None,
+        'resume_report_export_check':json.loads((EVIDENCE/'resume-report-export-check.json').read_text()) if (EVIDENCE/'resume-report-export-check.json').exists() else None,
         'previous_0_1_5_onn_stream_playback_reported_by_user':True,
         'previous_0_1_0_account_sign_in_verified_by_device_report':True,'updated_authenticated_playback_verified':False,'updated_onn_device_tested':False,'full_pixel_parity_certified':False,
         'key_policy':'Signing key remains in private-signing and is excluded from all artifacts.'}

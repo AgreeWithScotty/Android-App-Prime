@@ -1,11 +1,11 @@
 {
   "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
-  "app_version": "0.1.6-private",
-  "version_code": 7,
+  "app_version": "0.1.7-private",
+  "version_code": 8,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.6.apk",
-    "bytes": 7013011,
-    "sha256": "f4a81d1d7bad7b317a366afea45bb0557a9b170daea70d3d418d3de8573ac6b6",
+    "name": "SmoothPrime-Android-Private-0.1.7.apk",
+    "bytes": 7018035,
+    "sha256": "d2811835562d0533d0a11c3b28d443b07249044c48e504e70b20af59b785026f",
     "signature_verified": true,
     "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
@@ -56,25 +56,37 @@
     "first_public_title": "Madden"
   },
   "release_smoke": {
-    "release": "0.1.6",
+    "release": "0.1.7",
     "signed_release_install": true,
-    "upgrade_from_0_1_5_without_uninstall": true,
+    "upgrade_from_0_1_6_without_uninstall": true,
     "release_launch": "success",
     "complete_report_view_opened": true,
     "previous_report_history_retained": true,
+    "original_save_attachment_export_verified": true,
+    "export_receipt": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 1097,
+      "declared_bytes_match": true,
+      "valid_json_lines": 3,
+      "release": "0.1.7-private",
+      "read_permission_granted": true,
+      "sha256": "0af8535cccc8d24e132ac5bc303317e6e6f586db45ae060efaddaccf9b47b9ee"
+    },
     "cold_launch_output": [
       "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
       "Status: ok",
       "LaunchState: COLD",
       "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 455",
-      "WaitTime: 457",
+      "TotalTime: 414",
+      "WaitTime: 420",
       "Complete"
     ],
     "emulator": "Android TV API 36 x86_64",
     "account_sign_in_verified": false,
     "onn_device_tested": false,
-    "real_public_stream_remote_controls_verified": true
+    "real_public_stream_remote_controls_and_resume_verified_in_debug_build": true
   },
   "sign_in_form_check": {
     "amazon_sign_in_page_opened": true,
@@ -96,7 +108,7 @@
     "native_first_frame_rendered": true,
     "native_playback_check_timed_out": false,
     "tv_remote_controls": {
-      "release": "0.1.6-private",
+      "release": "0.1.7-private",
       "source": "real public provider feature on isolated Android TV emulator",
       "credentials_used": false,
       "onn_remote_tested": false,
@@ -116,8 +128,8 @@
       "media_stop_releases_player_and_returns_catalog": true,
       "session_stop_releases_player_and_returns_catalog": true
     },
-    "release": "0.1.6-private",
-    "observed_utc": "2026-11-28T04:44:12.074221Z",
+    "release": "0.1.7-private",
+    "observed_utc": "2026-11-28T05:04:11.098153+00:00",
     "widevine_license_received": true,
     "native_drm_keys_loaded": true,
     "playback_endpoint_hosts": [
@@ -157,7 +169,7 @@
     "real_onn_transfer_verified": false
   },
   "tv_remote_controls": {
-    "release": "0.1.6-private",
+    "release": "0.1.7-private",
     "source": "real public provider feature on isolated Android TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -176,6 +188,59 @@
     "back_releases_player_and_returns_catalog": true,
     "media_stop_releases_player_and_returns_catalog": true,
     "session_stop_releases_player_and_returns_catalog": true
+  },
+  "resume_playback_check": {
+    "release": "0.1.7-private",
+    "source": "real public provider native playback on isolated Android TV emulator",
+    "credentials_used": false,
+    "onn_device_tested": false,
+    "private_disk_record_verified": true,
+    "force_stopped_between_phases": true,
+    "write_phase": {
+      "release": "0.1.7-private",
+      "phase": "write",
+      "credentials_used": false,
+      "onn_device_tested": false,
+      "source": "actual public provider video on isolated TV emulator",
+      "periodic_checkpoint_from_actual_playback": true,
+      "stop_position_ms": 45013,
+      "durably_saved_position_ms": 45013,
+      "stop_position_saved": true
+    },
+    "fresh_process_read_phase": {
+      "release": "0.1.7-private",
+      "phase": "read",
+      "credentials_used": false,
+      "onn_device_tested": false,
+      "source": "actual public provider video on isolated TV emulator",
+      "saved_position_before_reopen_ms": 45013,
+      "rendered_resume_position_ms": 45013,
+      "resumed_after_process_restart": true,
+      "other_title_does_not_inherit_position": true,
+      "natural_completion_clears_bookmark": true,
+      "completed_title_starts_at_beginning": true,
+      "fresh_position_ms": 0
+    }
+  },
+  "resume_report_export_check": {
+    "release": "0.1.7-private",
+    "scope": "original Settings Save action and actual SEND/content-provider permission, separate-UID attachment read and file save on isolated TV emulator",
+    "credentials_used": false,
+    "onn_transfer_tested": false,
+    "receipt": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 411799,
+      "declared_bytes_match": true,
+      "valid_json_lines": 681,
+      "release": "0.1.7-private",
+      "read_permission_granted": true,
+      "sha256": "f110a65305b833705a29064b5ce5e0f2ea3a4a4b58f4f271dde95162ddc7e32d"
+    },
+    "complete_report_includes_resume_events": true,
+    "logging_failure": false,
+    "main_activity_exporter_and_diagnostic_provider_unchanged": true
   },
   "previous_0_1_5_onn_stream_playback_reported_by_user": true,
   "previous_0_1_0_account_sign_in_verified_by_device_report": true,
