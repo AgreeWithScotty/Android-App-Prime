@@ -1,7 +1,7 @@
 # SMooth Prime — private Android TV test
 
 Sideload-only Android TV test app for the ONN 4K Pro. The user authorizes its
-source and signed test APK on `AgreeWithScotty/Andoid-App-Prime/main` and `testing`, including
+source and signed test APK on `AgreeWithScotty/Android-App-Prime/main` and `testing`, including
 when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
@@ -17,8 +17,8 @@ capabilities directly and uses native Media3/MediaSession controls. See
 Install this APK **over the existing app**. The package ID and signing key are
 unchanged, and the version code increases to 2. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Andoid-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.1.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Andoid-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.1-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.1.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.1-source.zip)
 
 ## Branches
 
@@ -28,7 +28,7 @@ unchanged, and the version code increases to 2. Keep the working sign-in data.
 
 This update targets main/testing only. Release and ScottyWins are excluded.
 
-The existing **Update repository** Actions workflow runs manually. Its stable download links are [public APK](https://github.com/AgreeWithScotty/Andoid-App-Prime/releases/latest/download/SmoothPrime.apk) and [testing APK](https://github.com/AgreeWithScotty/Andoid-App-Prime/releases/download/testing/SmoothPrime-testing.apk). This branch update does not run that workflow; these links reflect its most recent manual run.
+The existing **Update repository** Actions workflow runs manually. Its stable download links are [public APK](https://github.com/AgreeWithScotty/Android-App-Prime/releases/latest/download/SmoothPrime.apk) and [testing APK](https://github.com/AgreeWithScotty/Android-App-Prime/releases/download/testing/SmoothPrime-testing.apk). This branch update does not run that workflow; these links reflect its most recent manual run.
 
 ## Install and try it
 

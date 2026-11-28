@@ -4,7 +4,7 @@
   one catalog screen, and playback, preserving SMooth Prime appearance.
 - Target device: ONN 4K Pro. Do not ask for its installed software versions.
 - User explicitly authorizes source and test APK uploads to
-  AgreeWithScotty/Andoid-App-Prime main and testing, even while that repository is public.
+  AgreeWithScotty/Android-App-Prime main and testing, even while that repository is public.
 - Never update a release branch, promote to PrimeScene release, or update
   ScottyWins. Main uploads do not authorize release-channel promotion.
 - Never upload local signing keys, account data, or downloaded build tools.
