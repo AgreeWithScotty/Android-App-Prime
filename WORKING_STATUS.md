@@ -1,24 +1,30 @@
-# SMooth Prime Android TV 0.1.4-private
+# SMooth Prime Android TV 0.1.5-private
 
-A saved verified account opens with Loading your programs while its session is
-refreshed, rather than the default sign-in message. A provider-confirmed expired
-session clears the cached sign-in state. No credentials are fabricated.
+The actual 0.1.4 ONN run verifies sign-in and 72 catalog cards, then a selected
+catalog detail URL returns HTTP404. It stops before feature envelope and playback
+endpoint selection, so this run does not exercise the prior endpoint correction.
+The complete report has 222 JSON rows / 221 events with no logging failure; raw private
+report is excluded from distribution.
 
-The actual 0.1.3 ONN report arrived intact: 195 JSON rows, 194 events, retained run
-history and no logging failure. Sign-in and 72 catalog cards succeed. Playback is
-Denied before manifest/license; page requests have a session cookie, but the
-resource request targets amazon.com outside the signed-in primevideo.com domain.
-The current provider browser SDK uses the current website domain for its playback
-service endpoint by default. 0.1.4 applies that verified rule to the selected title
-page and preserves Android cookie-domain scoping. It also recognizes globalError
-as a provider refusal instead of reporting parser success.
+The live provider catalog contains hostname-leading title URLs without a scheme,
+with HTML-escaped ampersands. URI-relative resolution put the hostname into the
+path a second time. A real public same-title comparison reproduces that 404, then
+returns 200 JSON with a playback envelope for the correctly resolved provider link.
+0.1.5 recognizes approved provider hosts as HTTPS authorities and decodes HTML
+ampersands. Selected title IDs and query values are preserved; no stream URLs or
+alternate titles are invented.
 
-A real public-provider native playback run now uses atv-ps.primevideo.com and
-obtains a manifest, Widevine license, native keys and video frame on our L3 TV
-emulator. This does not establish signed-in ONN playback or HD/UHD authorization.
-See the current public-playback-contract and safe device-report-2 summary.
-The signed in-place 0.1.0 to 0.1.4 upgrade, launch and report viewer checks pass.
+The compiled app checked 114 real public catalog entries with 0 duplicated-host
+paths. Three actual catalog-selected pages returned 200 with identity retained.
+A separate real public feature obtained a manifest, Widevine license, native
+keys and video frame through atv-ps.primevideo.com on the TV emulator. These
+credential-free checks do not establish protected ONN account playback or HD/UHD.
+Safe facts are in catalog-title-navigation, catalog-link-reproduction and the
+current public-playback-contract evidence. Build/lint/signature/update facts
+are recorded alongside them.
 
-The 0.1.3 report viewer/save/share functions and content provider remain byte-exact.
-Private reports, signing keys, downloaded tools and test-only receiver are excluded.
-Only Android-App-Prime main/testing are authorized; no release or ScottyWins.
+MainActivity, all report/view/save/share code, Diagnostics, ReportProvider,
+player/DRM implementation, startup loading fix and graphics remain byte-exact
+with 0.1.4. Only catalog URL resolution, its counters, relevant native checks and
+build version metadata change. Only Android-App-Prime main/testing are authorized.
+Never update release, ScottyWins or dispatch the public release workflow.

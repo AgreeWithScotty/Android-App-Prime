@@ -1,5 +1,5 @@
 {
-  "release": "0.1.4",
+  "release": "0.1.5",
   "signed_release_install": true,
   "upgrade_from_0_1_0_without_uninstall": true,
   "release_launch": "success",
@@ -8,8 +8,8 @@
     "Status: ok",
     "LaunchState: COLD",
     "Activity: com.smoothprime.privateapp/.MainActivity",
-    "TotalTime: 520",
-    "WaitTime: 527",
+    "TotalTime: 814",
+    "WaitTime: 827",
     "Complete"
   ],
   "settings_menu_opened": true,

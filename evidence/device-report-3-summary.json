@@ -1,0 +1,12 @@
+{
+  "report_release": "0.1.4-private",
+  "valid_json_rows": 222,
+  "report_events": 221,
+  "logging_failure": false,
+  "new_failure": "selected title detail request HTTP404 before envelope or playback service request",
+  "new_endpoint_fix_exercised_on_this_attempt": false,
+  "authenticated_catalog": true,
+  "catalog_cards": 72,
+  "report_received_intact": true,
+  "raw_private_report_distributed": false
+}

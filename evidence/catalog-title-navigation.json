@@ -1,0 +1,50 @@
+{
+  "release": "0.1.5-private",
+  "real_catalog_cards_checked": 114,
+  "paths_repeating_host": 0,
+  "catalog_selected_page_checks": [
+    {
+      "http_status": 200,
+      "selected_title_identity_retained": true,
+      "provider_document": {
+        "json_nodes": 1287,
+        "scripts": 0,
+        "script_decode_failures": 0,
+        "traversal_limited": false,
+        "signed_in_navigation": false,
+        "password_form": false
+      }
+    },
+    {
+      "http_status": 200,
+      "selected_title_identity_retained": true,
+      "provider_document": {
+        "json_nodes": 1250,
+        "scripts": 0,
+        "script_decode_failures": 0,
+        "traversal_limited": false,
+        "signed_in_navigation": false,
+        "password_form": false
+      }
+    },
+    {
+      "http_status": 200,
+      "selected_title_identity_retained": true,
+      "provider_document": {
+        "json_nodes": 463,
+        "scripts": 0,
+        "script_decode_failures": 0,
+        "traversal_limited": false,
+        "signed_in_navigation": false,
+        "password_form": false
+      }
+    }
+  ],
+  "credentials_used": false,
+  "authenticated_playback_verified": false,
+  "catalog_link_resolution": {
+    "schemeless_website_links": 127,
+    "html_ampersand_links": 127,
+    "resolution": "provider_declared_https_host_and_html_ampersands"
+  }
+}

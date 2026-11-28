@@ -1,0 +1,24 @@
+{
+  "source": "Real public provider catalog-declared link; no credentials or invented title/stream",
+  "raw_provider_url_had_scheme": false,
+  "raw_provider_url_had_html_ampersand": true,
+  "cases": [
+    {
+      "case": "current_resolution",
+      "status": 404,
+      "response_bytes": 6649,
+      "content_type": "text/html;charset=UTF-8",
+      "path_repeats_host": true,
+      "response_has_playback_envelope": false
+    },
+    {
+      "case": "provider_host_resolution",
+      "status": 200,
+      "response_bytes": 184368,
+      "content_type": "application/json;charset=utf-8",
+      "path_repeats_host": false,
+      "response_has_playback_envelope": true
+    }
+  ],
+  "same_provider_declared_title_and_query_preserved": true
+}

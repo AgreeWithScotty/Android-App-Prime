@@ -7,12 +7,11 @@
   "measured_security_level": "L3",
   "native_first_frame_rendered": true,
   "native_playback_check_timed_out": false,
-  "provider_sdk_site_domain_rule_applied": true,
-  "playback_endpoint_hosts": [
-    "atv-ps.primevideo.com"
-  ],
+  "release": "0.1.5-private",
+  "observed_utc": "2026-11-28T04:19:56.634463Z",
   "widevine_license_received": true,
   "native_drm_keys_loaded": true,
-  "release": "0.1.4-private",
-  "observed_utc": "2026-11-28T03:36:53.394102Z"
+  "playback_endpoint_hosts": [
+    "atv-ps.primevideo.com"
+  ]
 }

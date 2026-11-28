@@ -110,7 +110,7 @@ final class PrimeApi {
         // First private milestone: a provider storefront, not a fabricated Prime-only catalog.
         if(titles.isEmpty())throw new IOException("Amazon returned no recognized catalog cards. Save the diagnostic report.");
         if(doc.truncated)throw new IOException("Amazon catalog exceeded parser limits.");
-        log.event("catalog_ready","catalog_parse","success",op,Diagnostics.object("cards",titles.size(),"session_verified",authenticated,"pagination_link_present",!doc.nextPage(reply.address()).isEmpty(),"scope","provider_storefront_first_page"));
+        log.event("catalog_ready","catalog_parse","success",op,Diagnostics.object("cards",titles.size(),"session_verified",authenticated,"pagination_link_present",!doc.nextPage(reply.address()).isEmpty(),"scope","provider_storefront_first_page","detail_link_resolution",doc.catalogLinkFacts()));
         return new Catalog(titles,doc.nextPage(reply.address()),authenticated);
     }
     String drmLevel(Diagnostics.Operation op)throws Exception{

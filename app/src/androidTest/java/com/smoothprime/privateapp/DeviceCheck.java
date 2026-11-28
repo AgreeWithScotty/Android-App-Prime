@@ -22,6 +22,25 @@ public final class DeviceCheck extends Instrumentation {
             PrimeApi.Account account=api.discover(op);
             PrimeApi.Catalog catalog=api.catalog("",op,false);
             if(playbackContract){
+                Diagnostics.Operation navigation=new Diagnostics.Operation("real_catalog_title_navigation_check");
+                int repeatedHosts=0;
+                for(ProviderDocuments.Title title:catalog.titles()){
+                    java.net.URI uri=java.net.URI.create(title.detail());
+                    if(uri.getPath().contains(uri.getHost()))repeatedHosts++;
+                }
+                if(repeatedHosts!=0)throw new IOException("Catalog title paths repeat the website host");
+                JSONArray checks=new JSONArray();
+                for(ProviderDocuments.Title title:catalog.titles().subList(0,Math.min(3,catalog.titles().size()))){
+                    PrimeApi.Reply page=api.request(title.detail(),null,PrimeApi.headers("Accept","application/json","X-Requested-With","XMLHttpRequest"),"catalog_selected_title_page",navigation,8*1024*1024);
+                    if(page.status()!=200||!title.id().equals(ProviderDocuments.id(page.address())))throw new IOException("Catalog-selected page changed its title identity");
+                    ProviderDocuments document=new ProviderDocuments(page.text());
+                    checks.put(Diagnostics.object("http_status",page.status(),"selected_title_identity_retained",true,"provider_document",document.facts()));
+                }
+                JSONObject navigationFacts=Diagnostics.object("release",BuildConfig.VERSION_NAME,"real_catalog_cards_checked",catalog.titles().size(),"paths_repeating_host",repeatedHosts,"catalog_selected_page_checks",checks,"credentials_used",false,"authenticated_playback_verified",false);
+                navigation.finish(log,"success",navigationFacts);
+                try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getFilesDir(),"catalog-title-navigation.json"))){out.write(navigationFacts.toString(2).getBytes(StandardCharsets.UTF_8));}
+            }
+            if(playbackContract){
                 // This public detail link and its FREE feature action were observed
                 // in the real provider response; no stream or HTTP result is mocked.
                 Diagnostics.Operation playback=new Diagnostics.Operation("public_playback_contract_check");

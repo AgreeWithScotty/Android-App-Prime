@@ -13,6 +13,7 @@ final class ProviderDocuments {
     final List<JSONObject> nodes=new ArrayList<>();
     final List<Located> locations=new ArrayList<>();
     int scripts,parseFailures; boolean truncated, signedIn, signInForm;
+    int catalogBareHostLinks,catalogHtmlAmpersandLinks;
     private static final Pattern SCRIPTS=Pattern.compile("<script\\b([^>]*)>(.*?)</script\\s*>",Pattern.CASE_INSENSITIVE|Pattern.DOTALL);
     private static final Pattern DETAIL=Pattern.compile("/(?:detail|dp)/([A-Za-z0-9][A-Za-z0-9_.:-]{0,127})(?:/|$)");
     ProviderDocuments(String body) throws JSONException {
@@ -84,12 +85,18 @@ final class ProviderDocuments {
         return Diagnostics.object("envelope_nodes",envelopes,"feature_nodes",features,"primary_action_nodes",primary,"exact_playback_ids",exact,"canonical_main_page_aliases",mainAliases);
     }
     List<Title> catalog(String base){
+        catalogBareHostLinks=0;catalogHtmlAmpersandLinks=0;
         LinkedHashMap<String,Title> found=new LinkedHashMap<>();
         for(JSONObject n:nodes){
             String detail="";
             for(String key:new String[]{"detailUrl","detailURL","detailPageUrl","href","url","link","titleLink"}){
                 String v=text(n.opt(key));if(n.opt(key) instanceof JSONObject o)v=first(o,"href","url");
-                String resolved=resolve(base,v);if(id(resolved)!=null&&PrimeApi.website(resolved)){detail=resolved;break;}
+                String resolved=resolve(base,v);if(id(resolved)!=null&&PrimeApi.website(resolved)){
+                    detail=resolved;String decoded=urlText(v);
+                    if(!decoded.equals(v))catalogHtmlAmpersandLinks++;
+                    if(resolved.equals("https://"+decoded))catalogBareHostLinks++;
+                    break;
+                }
             }
             if(detail.isEmpty())continue;
             String name=first(n,"title","displayTitle","heading","name","label");if(name.isEmpty())continue;
@@ -103,6 +110,7 @@ final class ProviderDocuments {
         }
         return new ArrayList<>(found.values());
     }
+    JSONObject catalogLinkFacts(){return Diagnostics.object("schemeless_website_links",catalogBareHostLinks,"html_ampersand_links",catalogHtmlAmpersandLinks,"resolution","provider_declared_https_host_and_html_ampersands");}
     String nextPage(String base){
         for(JSONObject n:nodes){
             if(Boolean.FALSE.equals(n.opt("hasMoreItems")))continue;
@@ -132,7 +140,17 @@ final class ProviderDocuments {
     }
     static String first(JSONObject node,String... keys){for(String k:keys){String v=text(node.opt(k));if(!v.isEmpty())return v;}return "";}
     static String id(String url){try{Matcher m=DETAIL.matcher(new URI(url).getPath());return m.find()?m.group(1):null;}catch(Exception e){return null;}}
-    static String resolve(String base,String link){if(link==null||link.isEmpty()||link.contains("\\"))return "";try{return new URI(base).resolve(link).toString();}catch(Exception e){return "";}}
+    private static String urlText(String link){return link.replace("&amp;","&").replace("&AMP;","&").replace("&#38;","&").replace("&#x26;","&").replace("&#X26;","&");}
+    static String resolve(String base,String link){
+        if(link==null||link.isEmpty()||link.contains("\\"))return "";
+        try{
+            String decoded=urlText(link);URI target=new URI(decoded);
+            // The catalog also emits www.primevideo.com/detail/... without a
+            // scheme. Its declared website is the authority, not a path segment.
+            if(target.getScheme()==null&&target.getRawAuthority()==null&&PrimeApi.website("https://"+decoded))return "https://"+decoded;
+            return new URI(base).resolve(target).toString();
+        }catch(Exception e){return "";}
+    }
     static String image(Object value,String[] preferred,int depth){
         if(depth>7)return "";
         if(value instanceof String s)return PrimeApi.imageUrl(s)?s:"";

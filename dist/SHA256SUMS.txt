@@ -8,3 +8,5 @@ cf5a9dda91f76d0f9246836434eaa95970aafbd2cc7c4ffab002ff7163ac407d  SmoothPrime-An
 e8de37fb389f2cbc75c896e3f4cb9abddb8d70e085a84831c3735d17954bfbd4  SmoothPrime-Android-Private-0.1.3.apk
 0c936da22b65e3416fc408c7ad38354437ab12720182b298db1c4daa6853bab6  SmoothPrime-Android-Private-0.1.4-source.zip
 20d77491c4e9be2299937cacb0f37c17cf11ef3945666a277ab8473f39bd5f5d  SmoothPrime-Android-Private-0.1.4.apk
+17aeff34693b89c0c26bf39f104f7b9b5f223098c671a50683308c6cb6a75f12  SmoothPrime-Android-Private-0.1.5-source.zip
+0d2776e18775e4f2994f0ce6932621b850db55b3ffbfa85aa1164ab52a877b0a  SmoothPrime-Android-Private-0.1.5.apk
