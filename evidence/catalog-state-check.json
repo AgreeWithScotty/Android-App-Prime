@@ -1,0 +1,18 @@
+{
+  "release": "0.1.14-private",
+  "source": "actual public Amazon pages and production TV remote navigation",
+  "credentials_used": false,
+  "onn_device_tested": false,
+  "authenticated_watchlist_write_verified": false,
+  "movies_restores_same_genre_title_and_back_path_after_watchlist": true,
+  "tv_restores_same_genre_show_and_back_path_after_watchlist": true,
+  "restored_tv_back_returns_to_its_genre": true,
+  "movies_and_tv_positions_are_independent": true,
+  "actual_multi_season_cards": 3,
+  "artwork_verified_against_each_season_page": true,
+  "distinct_provider_season_image_urls": 3,
+  "season_screen_and_history_also_survive_menu_switch": true,
+  "hold_ok_opens_watchlist_options_without_playing": true,
+  "guest_watchlist_actions_require_sign_in": true,
+  "watchlist_dialog_back_does_not_exit": true
+}

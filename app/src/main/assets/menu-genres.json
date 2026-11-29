@@ -1,6 +1,6 @@
 {
-  "source": "current public provider category links and first matching Prime title artwork",
-  "verified_date": "2026-11-27",
+  "source": "verified public provider genre title images; distinct provider asset identities and image-content SHA-256 across all Movies/TV genre cards",
+  "verified_date": "2026-11-29",
   "categories": "https://www.primevideo.com/categories?ref_=atv_hm_hom_c_9zZ8D2_cat",
   "prime_catalog": "https://www.primevideo.com/storefront/subscription/prime",
   "genres": [
@@ -36,21 +36,21 @@
       "title": "Drama",
       "address": "https://www.primevideo.com/genre/drama?jic=8%7CEgNhbGw%3D&ref_=atv_ge_all_c_YyAsEb_1_6",
       "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/808aaeda5fc089d889539b418583f94bf6cd177c80684c355b38103ad198a7c9._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
-      "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/605c61b609c601a8e9068f88df1850aeb045bd41dfceee1e450a43d64eb45635._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
+      "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/1dfb950dbe8514a238352c44a8b762530f3efcdd406c68ecb3781b9cc96672da._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
       "metadata_observed": true
     },
     {
       "title": "Fantasy",
       "address": "https://www.primevideo.com/genre/fantasy?jic=8%7CEgNhbGw%3D&ref_=atv_ge_all_c_YyAsEb_1_9",
       "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/30442b02c48ad97895f923ed4f74202076399227c994c3511c1f342039a4fb32._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
-      "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/605c61b609c601a8e9068f88df1850aeb045bd41dfceee1e450a43d64eb45635._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
+      "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/fd7ee80b7a0658fee8ef3eeb3ed420687817c8cb399045190d2ab3633ea1610e._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
       "metadata_observed": true
     },
     {
       "title": "Historical",
       "address": "https://www.primevideo.com/genre/historical?jic=8%7CEgNhbGw%3D&ref_=atv_ge_all_c_YyAsEb_1_11",
       "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/7f7a2d91a813c519494372426bb72b36203f312703aab7c7dad08e5e3524912c._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
-      "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/1dfb950dbe8514a238352c44a8b762530f3efcdd406c68ecb3781b9cc96672da._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
+      "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/beae00f0926677c4e4e47ffa7adaa087b39a536a0bd4a66b4ed8b88c23242dc6._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/g-l/hallmark/logos/channels-logo-white-stacked.png%7C0,0,1920,1080+0,0,1920,1080+1395,847,446,156_kv1e5e39d98b2fdde674bf653ef12c5f74_.jpg",
       "metadata_observed": true
     },
     {
@@ -63,8 +63,8 @@
     {
       "title": "Kids & family",
       "address": "https://www.primevideo.com/kids?jic=8%7CEgNhbGw%3D&ref_=atv_ge_all_c_YyAsEb_1_1",
-      "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/699203ef1af020d9c193fdbfeb14f46f7fc958201e27b4a10a608b6eac2643d2._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
-      "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/bf904e6617a97013868e5edd1f9692bda31fc1109ad4c9ebf54f2cb1f0198629._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.png",
+      "movies_image": "https://m.media-amazon.com/images/S/sonata-images-prod/US_3PSVOD_ThePoutPoutFishMovie/72b4a54c-9ce7-415b-837e-36f1a70374e5._UR3840,1440_.jpeg",
+      "tv_image": "https://m.media-amazon.com/images/S/sonata-images-prod/US_SVOD_Octonauts_Kids/68d15394-baa6-4dbc-9be6-a616273a3720._UR3840,1440_.jpeg",
       "metadata_observed": true
     },
     {
@@ -77,18 +77,18 @@
     {
       "title": "Romance",
       "address": "https://www.primevideo.com/genre/romance?jic=8%7CEgNhbGw%3D&ref_=atv_ge_all_c_YyAsEb_1_8",
-      "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/5ea53ae3ce29245e39578febaef1635bdb1e453daa00d3e34d2fcbd328a94cad._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
+      "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/caab42af1a1529f261a51a499ef8485ca9c876467c7f546dc3c89e9368233c79._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
       "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/ce1691f778ec1234ec7f311dbe2717815b4f88b2322ea030f4300285b3b02f04._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.png",
       "metadata_observed": true
     },
     {
       "title": "Science fiction",
       "address": "https://www.primevideo.com/genre/science-fiction?jic=8%7CEgNhbGw%3D&ref_=atv_ge_all_c_YyAsEb_1_10",
-      "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/6bc99389a2fc17e4f38c103f816e9cdb4055e84f2598274def1fd6e90cbc0741._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
+      "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/6ef7a10f0764b1b065de6f359cd9d5613e316ee10b1b8b98d729a75c7b7e5a18._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
       "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/b54aa091c7fc27770b68992cd919d1ec24aac26b11b6fd6a79e766850445fc05._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1578,847,263,156_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
       "metadata_observed": true
     }
   ],
   "movies_image": "https://m.media-amazon.com/images/S/pv-target-images/c9570e05a85dcde04ed13fd9857f009da4acbb77121bdc979ed00ade85438bec._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1710,924,131,78_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg",
-  "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/535c3e3af508fa9b96fbff6dbbbccb93bda02e89e343e3f090e218db5ea80511._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1710,924,131,78_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg"
+  "tv_image": "https://m.media-amazon.com/images/S/pv-target-images/42e32d0659a2b66b91897abfa901121106c203c5fcd6d86003af61d00d59ed44._UR1920,1080_CLs%7C1920,1080%7C/G/bundle/BottomRightCardGradient16x9.png,/G/01/digital/video/merch/subs/benefit-id/m-r/Prime/logos/channels-logo-white.png%7C0,0,1920,1080+0,0,1920,1080+1710,924,131,78_kvf21cb47db8d34aa971cd86f57a65cf8d_.jpg"
 }

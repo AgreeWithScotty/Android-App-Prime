@@ -1,11 +1,11 @@
 {
   "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
-  "app_version": "0.1.13-private",
-  "version_code": 14,
+  "app_version": "0.1.14-private",
+  "version_code": 15,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.13.apk",
-    "bytes": 7068824,
-    "sha256": "bdbc09510473f115fb847beb3142a94a265cf359888ef408799a07458b121b86",
+    "name": "SmoothPrime-Android-Private-0.1.14.apk",
+    "bytes": 7078396,
+    "sha256": "7a0748620b4cd0c2ac3678ccd2aa00bc84ec4e493b6559913cff6f6f44bf6eee",
     "signature_verified": true,
     "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
@@ -56,9 +56,9 @@
     "first_public_title": "A Charlie Brown Thanksgiving"
   },
   "release_smoke": {
-    "release": "0.1.13",
+    "release": "0.1.14",
     "signed_release_install": true,
-    "upgrade_from_0_1_12_without_uninstall": true,
+    "upgrade_from_0_1_13_without_uninstall": true,
     "release_launch": "success",
     "complete_report_view_opened": true,
     "previous_report_history_retained": true,
@@ -67,20 +67,20 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 51625,
+      "bytes": 46725,
       "declared_bytes_match": true,
-      "valid_json_lines": 111,
-      "release": "0.1.13-private",
+      "valid_json_lines": 105,
+      "release": "0.1.14-private",
       "read_permission_granted": true,
-      "sha256": "0424f591c86c31c38b727f523f67a8eb5a52842846dc79f5332b99f7ad8ca620"
+      "sha256": "64b711b34ef94adf44c86f445eeee10a3e729523ca0d53bbe5354f261d0a368a"
     },
     "cold_launch_output": [
       "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
       "Status: ok",
       "LaunchState: COLD",
       "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 423",
-      "WaitTime: 444",
+      "TotalTime: 528",
+      "WaitTime: 532",
       "Complete"
     ],
     "emulator": "Android TV API 36 x86_64",
@@ -108,7 +108,7 @@
     "native_first_frame_rendered": true,
     "native_playback_check_timed_out": false,
     "tv_remote_controls": {
-      "release": "0.1.13-private",
+      "release": "0.1.14-private",
       "source": "real public provider feature on isolated Android TV emulator",
       "credentials_used": false,
       "onn_remote_tested": false,
@@ -140,8 +140,8 @@
       "media_stop_releases_player_and_returns_catalog": true,
       "session_stop_releases_player_and_returns_catalog": true
     },
-    "release": "0.1.13-private",
-    "observed_utc": "2026-11-29T06:55:27.760270+00:00",
+    "release": "0.1.14-private",
+    "observed_utc": "2026-11-29T15:50:35.229314+00:00",
     "widevine_license_received": true,
     "native_drm_keys_loaded": true,
     "playback_endpoint_hosts": [
@@ -181,7 +181,7 @@
     "real_onn_transfer_verified": false
   },
   "tv_remote_controls": {
-    "release": "0.1.13-private",
+    "release": "0.1.14-private",
     "source": "real public provider feature on isolated Android TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -214,14 +214,14 @@
     "session_stop_releases_player_and_returns_catalog": true
   },
   "resume_playback_check": {
-    "release": "0.1.13-private",
+    "release": "0.1.14-private",
     "source": "real public provider native playback on isolated Android TV emulator",
     "credentials_used": false,
     "onn_device_tested": false,
     "private_disk_record_verified": true,
     "force_stopped_between_phases": true,
     "write_phase": {
-      "release": "0.1.13-private",
+      "release": "0.1.14-private",
       "phase": "write",
       "credentials_used": false,
       "onn_device_tested": false,
@@ -232,7 +232,7 @@
       "stop_position_saved": true
     },
     "fresh_process_read_phase": {
-      "release": "0.1.13-private",
+      "release": "0.1.14-private",
       "phase": "read",
       "credentials_used": false,
       "onn_device_tested": false,
@@ -247,7 +247,7 @@
     }
   },
   "resume_report_export_check": {
-    "release": "0.1.13-private",
+    "release": "0.1.14-private",
     "scope": "original Settings Save action and actual SEND/content-provider permission, separate-UID attachment read and file save on isolated TV emulator",
     "credentials_used": false,
     "onn_transfer_tested": false,
@@ -255,12 +255,12 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 1022156,
+      "bytes": 1200034,
       "declared_bytes_match": true,
-      "valid_json_lines": 1815,
-      "release": "0.1.13-private",
+      "valid_json_lines": 2176,
+      "release": "0.1.14-private",
       "read_permission_granted": true,
-      "sha256": "bd6f9de2a3c556217d5d9956a20e88d9f8084c5a858bca113fb08d6ddb85bcd7"
+      "sha256": "b777f9ae3708e55f0aaf3c7208a1bc3aad910524e4e4c5203dcbbb2a7d155fb3"
     },
     "complete_report_includes_resume_events": true,
     "complete_report_includes_remote_button_events": true,
@@ -268,11 +268,13 @@
     "complete_report_includes_preload_events": true,
     "complete_report_includes_back_exit_events": true,
     "complete_report_includes_preview_events": true,
+    "complete_report_includes_navigation_and_season_and_title_options_events": true,
+    "authenticated_watchlist_write_events_included": false,
     "logging_failure": false,
     "main_activity_exporter_and_diagnostic_provider_unchanged": true
   },
   "main_menu_check": {
-    "release": "0.1.13-private",
+    "release": "0.1.14-private",
     "source": "actual public provider pages and production Activity on isolated TV emulator",
     "credentials_used": false,
     "onn_device_tested": false,
@@ -288,13 +290,13 @@
     "pagination_keeps_selected_card": true,
     "back_restores_selected_genre": true,
     "tv_genres_start_at_first_choice": true,
-    "prime_tv_cards": 67,
-    "provider_seasons": 1,
-    "ordered_provider_episodes": 2,
+    "prime_tv_cards": 66,
+    "provider_seasons": 6,
+    "ordered_provider_episodes": 8,
     "tv_back_restores_each_hierarchy_level": true,
     "in_progress_has_own_account_state": true,
     "provider_subscription_services": 102,
-    "selected_service_catalog_cards": 92,
+    "selected_service_catalog_cards": 93,
     "watchlist_has_own_account_state": true,
     "real_search_results": 9,
     "native_search_dialog_submits_provider_form": true,
@@ -302,7 +304,7 @@
     "original_settings_diagnostic_actions_available": true
   },
   "startup_preload_check": {
-    "release": "0.1.13-private",
+    "release": "0.1.14-private",
     "source": "actual production startup and real public-provider requests on isolated TV emulator",
     "credentials_used": false,
     "onn_post_fix_run_verified": false,
@@ -313,17 +315,17 @@
     "in_app_splash_removed": true,
     "empty_search_screen_visually_checked": true,
     "menu_startup_durations_ms": {
-      "0": 527,
-      "1": 544,
+      "0": 567,
+      "1": 578,
       "2": 0,
-      "3": 3307,
+      "3": 2928,
       "4": 2,
-      "5": 1646,
-      "6": 0
+      "5": 1395,
+      "6": 1
     }
   },
   "back_exit_check": {
-    "release": "0.1.13-private",
+    "release": "0.1.14-private",
     "source": "production Activity and actual Android key events on isolated TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -365,14 +367,14 @@
     "private_test_signin_and_profile_context_cleared_on_disk": true
   },
   "hero_preview_check": {
-    "release": "0.1.13-private",
+    "release": "0.1.14-private",
     "source": "real provider-declared autoplay hero clip and native Android TV rendering",
     "credentials_used": false,
     "onn_device_tested": false,
     "provider_preview_binding": "selected_page_trailer_action",
     "artwork_visible_during_dwell": true,
     "dedicated_hero_envelope_distinct_from_feature": true,
-    "native_audio_output_buffers": 164,
+    "native_audio_output_buffers": 169,
     "catalog_thumbnail_pixels_unchanged_during_video": true,
     "actual_prs_and_native_decoded_preview": true,
     "artwork_handoff_after_first_frame": true,
@@ -384,6 +386,262 @@
     "natural_clip_end_restores_artwork": true,
     "background_releases_preview": true,
     "resume_preferences_unchanged": true
+  },
+  "catalog_state_check": {
+    "release": "0.1.14-private",
+    "source": "actual public Amazon pages and production TV remote navigation",
+    "credentials_used": false,
+    "onn_device_tested": false,
+    "authenticated_watchlist_write_verified": false,
+    "movies_restores_same_genre_title_and_back_path_after_watchlist": true,
+    "tv_restores_same_genre_show_and_back_path_after_watchlist": true,
+    "restored_tv_back_returns_to_its_genre": true,
+    "movies_and_tv_positions_are_independent": true,
+    "actual_multi_season_cards": 3,
+    "artwork_verified_against_each_season_page": true,
+    "distinct_provider_season_image_urls": 3,
+    "season_screen_and_history_also_survive_menu_switch": true,
+    "hold_ok_opens_watchlist_options_without_playing": true,
+    "guest_watchlist_actions_require_sign_in": true,
+    "watchlist_dialog_back_does_not_exit": true
+  },
+  "genre_artwork_check": {
+    "release": "0.1.14-private",
+    "verified_client_date": "2026-11-29",
+    "authenticated_request": false,
+    "genre_cards": 26,
+    "distinct_provider_asset_identities": 26,
+    "distinct_actual_image_hashes": 26,
+    "minimum_visual_hash_distance": 82,
+    "visual_hash_bits": 256,
+    "all_image_gets_http_200": true,
+    "selected": [
+      {
+        "genre": "Kids & family",
+        "menu": "Movies",
+        "provider_route": "/kids",
+        "provider_asset_sha256": "fc697a7c42cd52a43dcbe26771a4f2466e8f289ddf08189d80be8349dcff2e62",
+        "candidate_count": 42,
+        "image_bytes": 1459133
+      },
+      {
+        "genre": "Anime",
+        "menu": "Movies",
+        "provider_route": "/genre/fantasy",
+        "provider_asset_sha256": "5a05aeadc663fad80b2a0d22c53d9434fbc32a93c9fff9c4f5481f1e28bcf514",
+        "candidate_count": 59,
+        "image_bytes": 255551
+      },
+      {
+        "genre": "Action & adventure",
+        "menu": "TV",
+        "provider_route": "/genre/fantasy",
+        "provider_asset_sha256": "c25e1314801b90a5038b05b3f15798170154a2283499740a32046fb4de2ae1e1",
+        "candidate_count": 60,
+        "image_bytes": 256465
+      },
+      {
+        "genre": "Anime",
+        "menu": "TV",
+        "provider_route": "/genre/science-fiction",
+        "provider_asset_sha256": "dc890fc35712b7e59ad8d92554e3c8b24fe994ff8c8d26ffa4a9e9c0ba61faba",
+        "candidate_count": 60,
+        "image_bytes": 211319
+      },
+      {
+        "genre": "Comedy",
+        "menu": "TV",
+        "provider_route": "/genre/comedy",
+        "provider_asset_sha256": "d0a380f7d8d5718103524a939ce83fd8ba537be122be711f8bb2b27f5b5cc31a",
+        "candidate_count": 60,
+        "image_bytes": 252173
+      },
+      {
+        "genre": "Documentary",
+        "menu": "TV",
+        "provider_route": "/genre/documentary",
+        "provider_asset_sha256": "50189ad8f5006f8687a296246139b7f3b9572a2ea9991d992e5220582f6bb208",
+        "candidate_count": 60,
+        "image_bytes": 204399
+      },
+      {
+        "genre": "Drama",
+        "menu": "TV",
+        "provider_route": "/genre/historical",
+        "provider_asset_sha256": "24656ceb98b8ddf101f02556b619da842048b8a9532b5d76d1cd787fb0cc8f5c",
+        "candidate_count": 60,
+        "image_bytes": 295466
+      },
+      {
+        "genre": "Fantasy",
+        "menu": "TV",
+        "provider_route": "/genre/fantasy",
+        "provider_asset_sha256": "3644c1176c0fc1b706a45e93aa4408992a584662e1db53654b1f23631a88fa60",
+        "candidate_count": 60,
+        "image_bytes": 257017
+      },
+      {
+        "genre": "Historical",
+        "menu": "TV",
+        "provider_route": "/genre/romance",
+        "provider_asset_sha256": "d5b0af5ca0e0515e832c58fe5aa0bdc16ce0c16e4bfdf71f9b802c6f4b490ece",
+        "candidate_count": 60,
+        "image_bytes": 211230
+      },
+      {
+        "genre": "Horror",
+        "menu": "TV",
+        "provider_route": "/genre/suspense",
+        "provider_asset_sha256": "cbb5936872b3738efc5fcfed1ef388d9b67e22b390701f62228507bc04a8e85c",
+        "candidate_count": 60,
+        "image_bytes": 310416
+      },
+      {
+        "genre": "Mystery & thriller",
+        "menu": "TV",
+        "provider_route": "/genre/suspense",
+        "provider_asset_sha256": "b7f7fedca929cad9ce24ad2c3f3ff50c1300628685743dafafe9e05739d0ec09",
+        "candidate_count": 60,
+        "image_bytes": 166167
+      },
+      {
+        "genre": "Romance",
+        "menu": "TV",
+        "provider_route": "/genre/romance",
+        "provider_asset_sha256": "20bf35374c49d9cab00ffaee88e041de7ecb1e3d15342fc29dd22babcac94b94",
+        "candidate_count": 60,
+        "image_bytes": 291675
+      },
+      {
+        "genre": "Science fiction",
+        "menu": "TV",
+        "provider_route": "/genre/science-fiction",
+        "provider_asset_sha256": "05bb6d9c72c453535aed73e8b8b27bc308a28fd83d4c07f53d8147dd943d7eb0",
+        "candidate_count": 60,
+        "image_bytes": 150364
+      },
+      {
+        "genre": "Kids & family",
+        "menu": "TV",
+        "provider_route": "/kids",
+        "provider_asset_sha256": "b1d4096618fd7fa445b51711e75455e15a1400a8a405413b2f8e2a140dad1cb6",
+        "candidate_count": 63,
+        "image_bytes": 2479134
+      },
+      {
+        "genre": "Action & adventure",
+        "menu": "Movies",
+        "provider_route": "/genre/action",
+        "provider_asset_sha256": "8a43bb21c033581a910e1848f36425921165f10735342308d65d63f17462347a",
+        "candidate_count": 75,
+        "image_bytes": 172603
+      },
+      {
+        "genre": "Comedy",
+        "menu": "Movies",
+        "provider_route": "/genre/romance",
+        "provider_asset_sha256": "ff7dabc79a7c5af82cb8705c9b23962530ebfab2da251ed635d764deed5b45e1",
+        "candidate_count": 75,
+        "image_bytes": 210293
+      },
+      {
+        "genre": "Documentary",
+        "menu": "Movies",
+        "provider_route": "/genre/documentary",
+        "provider_asset_sha256": "a278c04ac620f0540d55865d96edfd0896c221f8f41c32b18ff5469b37e6fe9e",
+        "candidate_count": 75,
+        "image_bytes": 181175
+      },
+      {
+        "genre": "Drama",
+        "menu": "Movies",
+        "provider_route": "/genre/romance",
+        "provider_asset_sha256": "982cb2281cebc10ee2ff42c714f40dfe19de554a230ef1b7027326bc7303bd10",
+        "candidate_count": 75,
+        "image_bytes": 206370
+      },
+      {
+        "genre": "Fantasy",
+        "menu": "Movies",
+        "provider_route": "/genre/fantasy",
+        "provider_asset_sha256": "e6133e0f011ea74237ceec7eccbea10f18d93bd3e8ccc41000906e8561ef27f3",
+        "candidate_count": 75,
+        "image_bytes": 286766
+      },
+      {
+        "genre": "Historical",
+        "menu": "Movies",
+        "provider_route": "/genre/historical",
+        "provider_asset_sha256": "02ec5bb03eb5cecf8e639b0a30e2350e73baa1a73402c7042dbfd22eceb58b46",
+        "candidate_count": 75,
+        "image_bytes": 240801
+      },
+      {
+        "genre": "Horror",
+        "menu": "Movies",
+        "provider_route": "/genre/suspense",
+        "provider_asset_sha256": "cd1d6159762376f65c91482b9fa1eefbe47b95443e14a22db789561d58c6c30f",
+        "candidate_count": 75,
+        "image_bytes": 263364
+      },
+      {
+        "genre": "Mystery & thriller",
+        "menu": "Movies",
+        "provider_route": "/genre/suspense",
+        "provider_asset_sha256": "d336593440a05c5f0fdfde7454e0f10853fff37e9b14e65317c118d476ad4877",
+        "candidate_count": 75,
+        "image_bytes": 325054
+      },
+      {
+        "genre": "Romance",
+        "menu": "Movies",
+        "provider_route": "/genre/romance",
+        "provider_asset_sha256": "2e1e0fc5237deaecabe8e1aa3c5359072f1e49183d01a7247f9deea0822684ea",
+        "candidate_count": 75,
+        "image_bytes": 193568
+      },
+      {
+        "genre": "Science fiction",
+        "menu": "Movies",
+        "provider_route": "/genre/science-fiction",
+        "provider_asset_sha256": "d164acf4f48c68e577a1ff204d30591b2d039e0368667b3b30ec3a5b405ee611",
+        "candidate_count": 75,
+        "image_bytes": 120230
+      },
+      {
+        "genre": "All movies/TV",
+        "menu": "TV",
+        "provider_route": "/storefront/subscription/prime",
+        "provider_asset_sha256": "842df279021626cf133e5b2b6480392fc065527a9818b6ed653ca8f63b026f49",
+        "candidate_count": 553,
+        "image_bytes": 170393
+      },
+      {
+        "genre": "All movies/TV",
+        "menu": "Movies",
+        "provider_route": "/storefront/subscription/prime",
+        "provider_asset_sha256": "69f6ccdb5c6c426db63432b7d0fcd316e8473306ec94dbbad3a3f5964caff583",
+        "candidate_count": 605,
+        "image_bytes": 159330
+      }
+    ]
+  },
+  "watchlist_action_check": {
+    "release": "0.1.14-private",
+    "source": "real unsigned selected-detail metadata plus maintainer Watchlist source; production native guest remote/dialog check",
+    "maintainer_source": "https://raw.githubusercontent.com/Sandmann79/xbmc/master/plugin.video.amazon-test/resources/lib/web_api.py",
+    "verified_client_date": "2026-11-29",
+    "production_entry": "hold OK on movie/show/season/episode; short OK retains normal Play/Browse",
+    "provider_action": "selected body.atf.state.watchlist[pageTitleId].endpoint; AJAX Add/Remove only; exact same-origin /api/watchlistToggle or /gp/video/api/watchlistToggle",
+    "write": "one form POST of fresh declared query; title identity and profile namespace checked; no POST retries",
+    "confirmation": "fresh selected-title reads must declare requested Add/Remove state before success toast and Watchlist refresh",
+    "private_identifiers_or_credentials_packaged": false,
+    "actual_unsigned_metadata_seen": true,
+    "unsigned_descriptor_requires_sign_in": true,
+    "native_long_ok_options_verified": true,
+    "authenticated_add_remove_verified": false,
+    "saved_credentials_used": false,
+    "onn_device_tested": false
   },
   "onn_watchlist_failure_summary": {
     "release_observed": "0.1.9-private",

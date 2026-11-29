@@ -1,0 +1,30 @@
+{
+  "release": "0.1.14-private",
+  "baseline_commit": "fb8fae9e00fdd25f1519aa41218784050e5d2ece",
+  "unchanged_production_files": [
+    "PrimePlayer.java",
+    "PrimeApi.java",
+    "WebPlayback.java",
+    "ProviderDocuments.java",
+    "AndroidPlaybackCapabilities.java",
+    "Diagnostics.java",
+    "ReportProvider.java",
+    "Artwork.java",
+    "TitleArt.java",
+    "ProfileService.java",
+    "ResumeStore.java",
+    "HeroPreview.java",
+    "PreviewPlayer.java"
+  ],
+  "original_report_view_save_share_block_exact": true,
+  "full_movie_and_preview_players_controls_session_license_capabilities_exact": true,
+  "profile_resume_storage_and_selection_exact": true,
+  "existing_episodes_and_pagination_parser_exact": true,
+  "existing_personal_collection_fetch_exact": true,
+  "original_asset_files_unchanged": 91,
+  "intentional_asset_metadata_changes": [
+    "app/src/main/assets/menu-genres.json"
+  ],
+  "all_original_graphics_and_fonts_exact": true,
+  "method": "source and original asset bytes against delivered 0.1.13; actual native checks reported separately"
+}

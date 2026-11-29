@@ -1,0 +1,221 @@
+{
+  "release": "0.1.14-private",
+  "verified_client_date": "2026-11-29",
+  "authenticated_request": false,
+  "genre_cards": 26,
+  "distinct_provider_asset_identities": 26,
+  "distinct_actual_image_hashes": 26,
+  "minimum_visual_hash_distance": 82,
+  "visual_hash_bits": 256,
+  "all_image_gets_http_200": true,
+  "selected": [
+    {
+      "genre": "Kids & family",
+      "menu": "Movies",
+      "provider_route": "/kids",
+      "provider_asset_sha256": "fc697a7c42cd52a43dcbe26771a4f2466e8f289ddf08189d80be8349dcff2e62",
+      "candidate_count": 42,
+      "image_bytes": 1459133
+    },
+    {
+      "genre": "Anime",
+      "menu": "Movies",
+      "provider_route": "/genre/fantasy",
+      "provider_asset_sha256": "5a05aeadc663fad80b2a0d22c53d9434fbc32a93c9fff9c4f5481f1e28bcf514",
+      "candidate_count": 59,
+      "image_bytes": 255551
+    },
+    {
+      "genre": "Action & adventure",
+      "menu": "TV",
+      "provider_route": "/genre/fantasy",
+      "provider_asset_sha256": "c25e1314801b90a5038b05b3f15798170154a2283499740a32046fb4de2ae1e1",
+      "candidate_count": 60,
+      "image_bytes": 256465
+    },
+    {
+      "genre": "Anime",
+      "menu": "TV",
+      "provider_route": "/genre/science-fiction",
+      "provider_asset_sha256": "dc890fc35712b7e59ad8d92554e3c8b24fe994ff8c8d26ffa4a9e9c0ba61faba",
+      "candidate_count": 60,
+      "image_bytes": 211319
+    },
+    {
+      "genre": "Comedy",
+      "menu": "TV",
+      "provider_route": "/genre/comedy",
+      "provider_asset_sha256": "d0a380f7d8d5718103524a939ce83fd8ba537be122be711f8bb2b27f5b5cc31a",
+      "candidate_count": 60,
+      "image_bytes": 252173
+    },
+    {
+      "genre": "Documentary",
+      "menu": "TV",
+      "provider_route": "/genre/documentary",
+      "provider_asset_sha256": "50189ad8f5006f8687a296246139b7f3b9572a2ea9991d992e5220582f6bb208",
+      "candidate_count": 60,
+      "image_bytes": 204399
+    },
+    {
+      "genre": "Drama",
+      "menu": "TV",
+      "provider_route": "/genre/historical",
+      "provider_asset_sha256": "24656ceb98b8ddf101f02556b619da842048b8a9532b5d76d1cd787fb0cc8f5c",
+      "candidate_count": 60,
+      "image_bytes": 295466
+    },
+    {
+      "genre": "Fantasy",
+      "menu": "TV",
+      "provider_route": "/genre/fantasy",
+      "provider_asset_sha256": "3644c1176c0fc1b706a45e93aa4408992a584662e1db53654b1f23631a88fa60",
+      "candidate_count": 60,
+      "image_bytes": 257017
+    },
+    {
+      "genre": "Historical",
+      "menu": "TV",
+      "provider_route": "/genre/romance",
+      "provider_asset_sha256": "d5b0af5ca0e0515e832c58fe5aa0bdc16ce0c16e4bfdf71f9b802c6f4b490ece",
+      "candidate_count": 60,
+      "image_bytes": 211230
+    },
+    {
+      "genre": "Horror",
+      "menu": "TV",
+      "provider_route": "/genre/suspense",
+      "provider_asset_sha256": "cbb5936872b3738efc5fcfed1ef388d9b67e22b390701f62228507bc04a8e85c",
+      "candidate_count": 60,
+      "image_bytes": 310416
+    },
+    {
+      "genre": "Mystery & thriller",
+      "menu": "TV",
+      "provider_route": "/genre/suspense",
+      "provider_asset_sha256": "b7f7fedca929cad9ce24ad2c3f3ff50c1300628685743dafafe9e05739d0ec09",
+      "candidate_count": 60,
+      "image_bytes": 166167
+    },
+    {
+      "genre": "Romance",
+      "menu": "TV",
+      "provider_route": "/genre/romance",
+      "provider_asset_sha256": "20bf35374c49d9cab00ffaee88e041de7ecb1e3d15342fc29dd22babcac94b94",
+      "candidate_count": 60,
+      "image_bytes": 291675
+    },
+    {
+      "genre": "Science fiction",
+      "menu": "TV",
+      "provider_route": "/genre/science-fiction",
+      "provider_asset_sha256": "05bb6d9c72c453535aed73e8b8b27bc308a28fd83d4c07f53d8147dd943d7eb0",
+      "candidate_count": 60,
+      "image_bytes": 150364
+    },
+    {
+      "genre": "Kids & family",
+      "menu": "TV",
+      "provider_route": "/kids",
+      "provider_asset_sha256": "b1d4096618fd7fa445b51711e75455e15a1400a8a405413b2f8e2a140dad1cb6",
+      "candidate_count": 63,
+      "image_bytes": 2479134
+    },
+    {
+      "genre": "Action & adventure",
+      "menu": "Movies",
+      "provider_route": "/genre/action",
+      "provider_asset_sha256": "8a43bb21c033581a910e1848f36425921165f10735342308d65d63f17462347a",
+      "candidate_count": 75,
+      "image_bytes": 172603
+    },
+    {
+      "genre": "Comedy",
+      "menu": "Movies",
+      "provider_route": "/genre/romance",
+      "provider_asset_sha256": "ff7dabc79a7c5af82cb8705c9b23962530ebfab2da251ed635d764deed5b45e1",
+      "candidate_count": 75,
+      "image_bytes": 210293
+    },
+    {
+      "genre": "Documentary",
+      "menu": "Movies",
+      "provider_route": "/genre/documentary",
+      "provider_asset_sha256": "a278c04ac620f0540d55865d96edfd0896c221f8f41c32b18ff5469b37e6fe9e",
+      "candidate_count": 75,
+      "image_bytes": 181175
+    },
+    {
+      "genre": "Drama",
+      "menu": "Movies",
+      "provider_route": "/genre/romance",
+      "provider_asset_sha256": "982cb2281cebc10ee2ff42c714f40dfe19de554a230ef1b7027326bc7303bd10",
+      "candidate_count": 75,
+      "image_bytes": 206370
+    },
+    {
+      "genre": "Fantasy",
+      "menu": "Movies",
+      "provider_route": "/genre/fantasy",
+      "provider_asset_sha256": "e6133e0f011ea74237ceec7eccbea10f18d93bd3e8ccc41000906e8561ef27f3",
+      "candidate_count": 75,
+      "image_bytes": 286766
+    },
+    {
+      "genre": "Historical",
+      "menu": "Movies",
+      "provider_route": "/genre/historical",
+      "provider_asset_sha256": "02ec5bb03eb5cecf8e639b0a30e2350e73baa1a73402c7042dbfd22eceb58b46",
+      "candidate_count": 75,
+      "image_bytes": 240801
+    },
+    {
+      "genre": "Horror",
+      "menu": "Movies",
+      "provider_route": "/genre/suspense",
+      "provider_asset_sha256": "cd1d6159762376f65c91482b9fa1eefbe47b95443e14a22db789561d58c6c30f",
+      "candidate_count": 75,
+      "image_bytes": 263364
+    },
+    {
+      "genre": "Mystery & thriller",
+      "menu": "Movies",
+      "provider_route": "/genre/suspense",
+      "provider_asset_sha256": "d336593440a05c5f0fdfde7454e0f10853fff37e9b14e65317c118d476ad4877",
+      "candidate_count": 75,
+      "image_bytes": 325054
+    },
+    {
+      "genre": "Romance",
+      "menu": "Movies",
+      "provider_route": "/genre/romance",
+      "provider_asset_sha256": "2e1e0fc5237deaecabe8e1aa3c5359072f1e49183d01a7247f9deea0822684ea",
+      "candidate_count": 75,
+      "image_bytes": 193568
+    },
+    {
+      "genre": "Science fiction",
+      "menu": "Movies",
+      "provider_route": "/genre/science-fiction",
+      "provider_asset_sha256": "d164acf4f48c68e577a1ff204d30591b2d039e0368667b3b30ec3a5b405ee611",
+      "candidate_count": 75,
+      "image_bytes": 120230
+    },
+    {
+      "genre": "All movies/TV",
+      "menu": "TV",
+      "provider_route": "/storefront/subscription/prime",
+      "provider_asset_sha256": "842df279021626cf133e5b2b6480392fc065527a9818b6ed653ca8f63b026f49",
+      "candidate_count": 553,
+      "image_bytes": 170393
+    },
+    {
+      "genre": "All movies/TV",
+      "menu": "Movies",
+      "provider_route": "/storefront/subscription/prime",
+      "provider_asset_sha256": "69f6ccdb5c6c426db63432b7d0fcd316e8473306ec94dbbad3a3f5964caff583",
+      "candidate_count": 605,
+      "image_bytes": 159330
+    }
+  ]
+}

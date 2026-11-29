@@ -100,10 +100,10 @@ final class MenuDocuments {
             if(!node.has("seasonId")||!node.has("seasonLink"))continue;
             String address=link(node,base),id=ProviderDocuments.id(address);if(id==null)continue;
             String name=ProviderDocuments.first(node,"displayName","title");if(name.isEmpty())name="Season "+ProviderDocuments.first(node,"seasonNumber","sequenceNumber");
-            result.putIfAbsent(id,new ProviderDocuments.Title(id,name,address,owner.image(),owner.hero(),owner.plot(),"season",owner.year()));
+            result.putIfAbsent(id,new ProviderDocuments.Title(id,name,address,image(node,false),image(node,true),"","season",""));
         }
         if(result.isEmpty()&&!episodes(doc,base).isEmpty())for(JSONObject node:doc.nodes){String selectedId=node.optString("pageTitleId");if(selectedId.isEmpty()||!node.has("detail"))continue;JSONObject self=node.optJSONObject("self"),selected=self==null?null:self.optJSONObject(selectedId);if(selected!=null&&kind(ProviderDocuments.first(selected,"titleType","entityType")).equals("season")){
-            String number=ProviderDocuments.first(selected,"seasonNumber","sequenceNumber");result.put(owner.id(),new ProviderDocuments.Title(owner.id(),number.isEmpty()?"Season":"Season "+number,owner.detail(),owner.image(),owner.hero(),owner.plot(),"season",owner.year()));break;
+            String number=ProviderDocuments.first(selected,"seasonNumber","sequenceNumber");result.put(owner.id(),new ProviderDocuments.Title(owner.id(),number.isEmpty()?"Season":"Season "+number,owner.detail(),"","","","season",""));break;
         }}return new ArrayList<>(result.values());
     }
     static List<ProviderDocuments.Title> episodes(ProviderDocuments doc,String base){

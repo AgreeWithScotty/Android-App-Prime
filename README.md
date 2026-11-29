@@ -6,7 +6,30 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.13-private
+## Current update: 0.1.14-private
+
+Movies and TV keep independent browsing positions while the app is open. Switch
+to Watchlist or another menu, then return: the same genre, selected program,
+loaded cards and Back path are restored. Season/episode screens also retain their
+place. Signing out, starting sign-in or switching profiles clears these memories;
+they do not persist across closing the app.
+
+**Hold OK on a program for Watchlist options.** A short OK still plays or browses.
+The dialog offers Add to Watchlist or Remove from Watchlist using Amazon's own
+selected-title action. The app checks the active profile, reads fresh action
+metadata, posts its declared form once and confirms the resulting provider state
+before reporting success. Watchlist refreshes without resetting Movies/TV.
+The remote Menu key retains the original account and diagnostic actions.
+
+Season cards now resolve their own season's images and hero artwork, rather
+than reusing the show card. Missing artwork does not substitute a parent image.
+All 26 Movies/TV genre cards use distinct verified provider images, checked by
+asset identity, downloaded content hash and a visual comparison.
+
+The native position/season/artwork/Watchlist-options tests passed on the TV
+emulator. Signed-in Watchlist Add/Remove has not yet been exercised in this build;
+no saved credentials were used for these checks. See the evidence below.
+
 
 Browsing a movie or TV title now starts its Amazon-declared preview **with sound**
 after a brief pause on the card. The original hero artwork stays visible until
@@ -72,7 +95,7 @@ Each main menu keeps its own screen and provider-backed actions:
 | TV | Separate genre selection, Prime TV cards, seasons, then ordered episodes. Back restores each level. |
 | In Progress | Preloaded Amazon Continue Watching collection, refreshed on return. Requires sign-in. |
 | Extras | Amazon's Browse all subscriptions directory and each selected service's catalog. |
-| Watchlist | Preloaded, read-only Amazon Watchlist collection with background refresh. Requires sign-in. |
+| Watchlist | Amazon Watchlist with background refresh. Hold OK on a program to add/remove; requires sign-in. |
 | Search | Native TV text entry, Amazon's actual search form, and its Top results collection. |
 | Settings | Existing account, reload, diagnostic view/save/share, and sign-out actions. |
 
@@ -137,10 +160,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 14. Keep the working sign-in data.
+unchanged, and the version code increases to 15. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.13.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.13-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.14.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.14-source.zip)
 
 ## Branches
 
@@ -154,7 +177,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.13.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.14.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
@@ -173,7 +196,7 @@ can return titles that need another subscription, rental or purchase. Lists use
 the pages and continuations Amazon actually supplies; exhaustive storefront
 coverage is not certified. Personal collections are scoped to their own provider
 records, never recommendations or local resume history. Account progress
-synchronization, Watchlist editing, purchases and collection bundles are outside
+synchronization, purchases and collection bundles are outside
 this update. This app has its own Android sign-in and does not import Kodi data.
 
 ## Appearance and playback
@@ -292,7 +315,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.13.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.14.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

@@ -58,8 +58,11 @@ final class MenuPreloader {
     }
     void refreshPersonal(int menu){if(menu==2||menu==4)refresh(menu);}
     void invalidatePersonal(int menu){
+        invalidatePersonal(menu,"playback_changed_progress");
+    }
+    void invalidatePersonal(int menu,String reason){
         Load old;synchronized(this){Slot slot=slots.get(menu);if(slot==null)return;old=slot.load;slot.load=null;}
-        if(old!=null&&!old.future.isDone()){old.operation.cancel();old.operation.finish(log,"cancelled",Diagnostics.object("menu",menu,"reason","playback_changed_progress"));old.future.completeExceptionally(new InterruptedIOException("Progress invalidated"));}
+        if(old!=null&&!old.future.isDone()){old.operation.cancel();old.operation.finish(log,"cancelled",Diagnostics.object("menu",menu,"reason",reason));old.future.completeExceptionally(new InterruptedIOException("Personal collection invalidated"));}
     }
     void refreshAll(){for(int i=0;i<7;i++)refresh(i);}
     private Load newLoad(int menu){

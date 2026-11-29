@@ -14,12 +14,13 @@ final class MenuBrowser {
     record Request(String address,JSONObject form,String source,boolean collection) {static Request get(String address){return new Request(address,null,address,false);}}
     record Page(List<ProviderDocuments.Title> titles,Request next,Request source,int menu,String kind,String heading,String notice,boolean primeOnly) {}
     private final PrimeApi api;
+    private final SeasonArtwork seasonArtwork;
     private final JSONObject seeds;
     private record PreparedSearch(MenuDocuments.SearchForm form,String source,long preparedAt) {}
     private volatile PreparedSearch preparedSearch;
     private long searchGeneration;
     MenuBrowser(Context context,PrimeApi api){
-        this.api=api;
+        this.api=api;this.seasonArtwork=new SeasonArtwork(api);
         try{seeds=asset(context,"menu-genres.json");}
         catch(Exception error){throw new IllegalStateException("Bundled menu metadata unavailable",error);}
     }
@@ -95,6 +96,7 @@ final class MenuBrowser {
         api.log.event("tv_hierarchy_inventory","tv_hierarchy_parse","observed",op,MenuDocuments.tvInventory(doc,owner.id()));
         List<ProviderDocuments.Title> rows=episodes?MenuDocuments.episodes(doc,reply.address()):MenuDocuments.seasons(doc,reply.address(),owner);
         if(rows.isEmpty())throw new Unavailable(episodes?"Amazon did not return episodes for this season. Save the diagnostic report.":"Amazon did not return seasons for this show. Save the diagnostic report.");
+        if(!episodes)rows=seasonArtwork.resolve(rows,doc,op);
         Page page=new Page(rows,episodes?episodeNext(doc,reply.address()):null,request,menu,episodes?"episodes":"seasons",owner.name(),"",false);ready(page,op,doc);return page;
     }
     Page extras(Diagnostics.Operation op)throws Exception{
@@ -155,7 +157,8 @@ final class MenuBrowser {
         synchronized(this){if(generation!=searchGeneration)throw new InterruptedIOException("Search preparation superseded");preparedSearch=new PreparedSearch(form,home.address(),android.os.SystemClock.elapsedRealtime());}
         return landing(5,"SEARCH","Search the Prime Video catalog. Press OK to enter a title, actor, or keyword.");
     }
-    synchronized void clearPrepared(){searchGeneration++;preparedSearch=null;}
+    synchronized void clearPrepared(){searchGeneration++;preparedSearch=null;seasonArtwork.clear();}
+    void close(){seasonArtwork.close();}
     Page more(Page page,Diagnostics.Operation op)throws Exception{
         if(page.next()==null)throw new IOException("No declared next page");return titles(page.next(),page.menu(),page.primeOnly(),page.kind(),page.heading(),op);
     }

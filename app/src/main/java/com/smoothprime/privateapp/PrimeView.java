@@ -10,7 +10,7 @@ import org.json.JSONObject;
 
 /** A native 1920x1080 scene using the current Kodi screen's exact measurements/assets. */
 final class PrimeView extends View {
-    interface Actions {void nav(int index);void play(ProviderDocuments.Title title);void more();void account();void focus(ProviderDocuments.Title title);default void menuFocus(int index){} default void profiles(){account();}}
+    interface Actions {void nav(int index);void play(ProviderDocuments.Title title);void more();void account();void focus(ProviderDocuments.Title title);default void menuFocus(int index){} default void profiles(){account();} default void titleOptions(ProviderDocuments.Title title){account();}}
     private final Actions actions;
     private final Artwork artwork;
     private final TitleArt titleArt;
@@ -22,6 +22,9 @@ final class PrimeView extends View {
     int selected,nav=0;boolean top=true,signedIn,busy,hasNext,preloading;
     boolean profileFocus;
     private boolean previewVisible;
+    private int selectKey=KeyEvent.KEYCODE_UNKNOWN;
+    private boolean selectHeld;
+    private Runnable selectLongPress;
     void previewVisible(boolean visible){previewVisible=visible;invalidate();}
     String profileName="";
     String message="Sign in to your Amazon account to begin.",section="",layout="titles";
@@ -58,6 +61,7 @@ final class PrimeView extends View {
             int first=selected; // Kodi fixedlist(200): focused item stays at its original left pivot.
             for(int i=first;i<Math.min(titles.size(),first+5);i++)drawCard(canvas,titles.get(i),64+(i-first)*420,688,i==selected);
             text(canvas,(selected+1)+" / "+titles.size()+(hasNext?"   ·   MORE AVAILABLE":""),1504,620,340,32,"regular",0xFFB7BEC6,1,16);
+            if(!top)text(canvas,"Hold OK · Watchlist",1504,580,340,28,"regular",0xFFB7BEC6,1,15);
         }
         text(canvas,"S M O O T H   P R I M E",72,34,380,28,"medium",0xFFE6E8EB,1,18);
         for(int i=0;i<NAV.length;i++){
@@ -121,6 +125,7 @@ final class PrimeView extends View {
         c.save();c.clipRect(x,y,x+w,y+h);paint.setColor(Color.WHITE);paint.setAlpha(alpha);c.drawBitmap(b,null,new RectF(x+(w-dw)/2,y+(h-dh)/2,x+(w+dw)/2,y+(h+dh)/2),paint);paint.setAlpha(255);c.restore();
     }
     @Override public boolean onKeyDown(int key,KeyEvent event){
+        if(key!=KeyEvent.KEYCODE_DPAD_CENTER&&key!=KeyEvent.KEYCODE_ENTER)cancelSelect();
         if(key==KeyEvent.KEYCODE_MENU){actions.account();return true;}
         if(top&&profileFocus&&(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER||key==KeyEvent.KEYCODE_DPAD_DOWN)){if(event.getRepeatCount()==0)actions.profiles();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_UP){if(layout.equals("services")&&!top&&selected>=3){selected-=3;focus();}else {top=true;actions.focus(null);}invalidate();return true;}
@@ -129,9 +134,20 @@ final class PrimeView extends View {
             if(top){if(profileFocus){if(delta<0){profileFocus=false;nav=NAV.length-1;}}else if(nav==NAV.length-1&&delta>0){profileFocus=true;setContentDescription("Amazon profiles. Press OK to choose a profile.");announceForAccessibility("Amazon profiles");}else{int previous=nav;nav=Math.max(0,Math.min(NAV.length-1,nav+delta));if(previous!=nav)actions.menuFocus(nav);}}
             else {int next=selected+delta;if(next>=titles.size()){if(hasNext&&!busy)actions.more();}else{selected=Math.max(0,next);focus();}}
             invalidate();return true;}
-        if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){if(event.getRepeatCount()>0)return true;performClick();if(top)actions.nav(nav);else if(!titles.isEmpty()&&!busy)actions.play(titles.get(selected));return true;}
+        if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){
+            if(event.getRepeatCount()>0)return true;cancelSelect();selectKey=key;selectHeld=false;
+            if(!top&&!titles.isEmpty()&&!busy&&!Arrays.asList("genre","service").contains(titles.get(selected).type())){
+                ProviderDocuments.Title target=titles.get(selected);selectLongPress=()->{if(selectKey==key&&!top&&!busy&&!titles.isEmpty()&&titles.get(selected).id().equals(target.id())){selectHeld=true;actions.titleOptions(target);}};postDelayed(selectLongPress,ViewConfiguration.getLongPressTimeout());
+            }return true;
+        }
         return super.onKeyDown(key,event);
     }
+    @Override public boolean onKeyUp(int key,KeyEvent event){
+        if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){boolean activate=selectKey==key&&!selectHeld&&!event.isCanceled();cancelSelect();if(activate){performClick();if(top)actions.nav(nav);else if(!titles.isEmpty()&&!busy)actions.play(titles.get(selected));}return true;}return super.onKeyUp(key,event);
+    }
+    private void cancelSelect(){if(selectLongPress!=null)removeCallbacks(selectLongPress);selectLongPress=null;selectKey=KeyEvent.KEYCODE_UNKNOWN;selectHeld=false;}
+    @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(!focused)cancelSelect();}
+    @Override protected void onDetachedFromWindow(){cancelSelect();super.onDetachedFromWindow();}
     private void focus(){if(!titles.isEmpty()){String type=titles.get(selected).type();boolean browse=Arrays.asList("genre","service","tvshow","season").contains(type);setContentDescription(titles.get(selected).name()+(browse?". Select to browse.":". Select to play."));announceForAccessibility(titles.get(selected).name());actions.focus(titles.get(selected));}}
     @Override public boolean performClick(){super.performClick();return true;}
     @Override public boolean onTouchEvent(android.view.MotionEvent e){

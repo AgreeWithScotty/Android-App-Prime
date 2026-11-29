@@ -28,6 +28,8 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private boolean profileBusy,profileNeedsRestore;
     private MenuBrowser.Page page;
     private record BrowseSnapshot(MenuBrowser.Page page,int selected,boolean top) {}
+    private record MenuPosition(BrowseSnapshot current,List<BrowseSnapshot> parents) {}
+    private final Map<Integer,MenuPosition> menuPositions=new HashMap<>();
     private final Deque<BrowseSnapshot> browseBack=new ArrayDeque<>();
     private BrowseSnapshot pendingReturn,lastBrowse;
     private int wantedMenu,pendingMenu=-1;
@@ -40,6 +42,8 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private LinearLayout loginLayout;
     private PrimePlayer playback;
     private HeroPreview previews;
+    private WatchlistService watchlists;
+    private AlertDialog titleDialog;
     private String next="",catalogEntry="https://www.primevideo.com/storefront";
     private String exportedReport="";
     private int epoch;
@@ -64,6 +68,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         String agent=WebSettings.getDefaultUserAgent(this);
         api=new PrimeApi(this,log,agent);browser=new MenuBrowser(this,api);artwork=new Artwork(api);scene=new PrimeView(this,artwork,this);root.addView(scene,match());scene.requestFocus();
         previews=new HeroPreview(api,scene,root);
+        watchlists=new WatchlistService(api);
         preloader=new MenuPreloader(browser,log,this::preloadChanged);scene.section="MOVIES";scene.message="";scene.preloading=true;scene.profileName=api.profiles.label();
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
         Thread.UncaughtExceptionHandler previous=Thread.getDefaultUncaughtExceptionHandler();
@@ -83,7 +88,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         log.event("operation_error",op.kind,op.cancelled.get()?"cancelled":"failure",op,Diagnostics.exception(error));
         op.finish(log,op.cancelled.get()?"cancelled":"failure",Diagnostics.object("exception",Diagnostics.exception(error)));
         main.post(()->{if(!current(op,generation))return;active=null;scene.busy=false;
-            if(error instanceof PrimeApi.SignInRequired){scene.signedIn=false;api.markVerified(false);api.profiles.invalidate(true);scene.profileName="";preloader.reset(false);}
+            if(error instanceof PrimeApi.SignInRequired){menuPositions.clear();scene.signedIn=false;api.markVerified(false);api.profiles.invalidate(true);scene.profileName="";preloader.reset(false);}
             scene.message=message(error);scene.invalidate();showError(error);});
     }
     private String message(Throwable error){
@@ -128,6 +133,19 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     @Override public void menuFocus(int index){showMenu(index,false);}
     @Override public void more(){if(page!=null&&page.next()!=null&&!scene.busy){MenuBrowser.Page previous=page;readMenu("next_page",op->browser.more(previous,op),false,true,true,true);}}
     private BrowseSnapshot snapshot(){return page==null?null:new BrowseSnapshot(page,scene.selected,scene.top);}
+    private void rememberMenu(){
+        BrowseSnapshot current=active!=null&&pendingReturn!=null?pendingReturn:snapshot();
+        if(current==null||current.page().kind().equals("landing"))return;
+        if((current.page().menu()==2||current.page().menu()==4)&&!scene.signedIn)return;
+        menuPositions.put(current.page().menu(),new MenuPosition(current,List.copyOf(browseBack)));
+        log.event("menu_position_saved","menu_navigation","success",null,Diagnostics.object("menu",current.page().menu(),"kind",current.page().kind(),"selected_index",current.selected(),"back_depth",browseBack.size()));
+    }
+    private boolean recallMenu(int menu,boolean activate){
+        MenuPosition position=menuPositions.get(menu);if(position==null)return false;
+        cancel("menu_restored");pendingMenu=-1;pendingReturn=null;browseBack.clear();browseBack.addAll(position.parents());
+        present(position.current().page(),position.current().selected(),!activate);scene.preloading=preloader.pending()>0;preloader.refreshPersonal(menu);
+        log.event("menu_position_restored","menu_navigation","success",null,Diagnostics.object("menu",menu,"kind",page.kind(),"selected_index",scene.selected,"back_depth",browseBack.size(),"cards",scene.titles.size()));return true;
+    }
     private void present(MenuBrowser.Page value,int selected,boolean top){
         previews.stop("page_changed");
         page=value;scene.catalog(value.titles(),value.next()!=null);scene.layout=value.kind();scene.section=value.heading();scene.message=value.notice();scene.nav=value.menu();scene.profileFocus=false;scene.selected=Math.max(0,Math.min(selected,Math.max(0,value.titles().size()-1)));scene.top=top||value.titles().isEmpty();scene.invalidate();scene.requestFocus();
@@ -152,12 +170,15 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private void showMenu(int index,boolean activate){
         previews.stop("menu_navigation");
         if(profileBusy||index<0||index>=MENU_NAMES.length)return;clearExitPrompt("cancelled","menu_navigation");scene.profileFocus=false;wantedMenu=index;
+        if(page!=null&&page.menu()!=index)rememberMenu();
         if(index==5||index==6){
             if(page!=null&&!page.kind().equals("landing"))lastBrowse=snapshot();cancel("menu_changed");pendingMenu=-1;pendingReturn=null;browseBack.clear();
             present(MenuBrowser.landing(index,MENU_NAMES[index],index==5?"Search the Prime Video catalog. Press OK to enter a title, actor, or keyword.":"Press OK for account and diagnostic options."),0,true);
             if(activate){if(index==5)searchPrompt();else account();}return;
         }
         if((index==2||index==4)&&!scene.signedIn){cancel("sign_in_required");pendingMenu=-1;browseBack.clear();present(MenuBrowser.landing(index,MENU_NAMES[index],"Sign in to your Amazon account to see "+(index==2?"In Progress.":"your Watchlist.")),0,true);if(activate)signIn();return;}
+        if(index<5&&(page==null||page.menu()!=index)&&recallMenu(index,activate))return;
+        if(index<5&&page!=null&&page.menu()==index&&!page.kind().equals("landing")&&!scene.busy){if(activate){scene.top=false;scene.invalidate();refreshPreview();}return;}
         if(active!=null&&pendingMenu==index){focusAfterBrowse|=activate;return;}
         if(page!=null&&page.menu()==index&&rootPage(page)&&!page.kind().equals("landing")&&!scene.busy){if(activate){scene.top=false;scene.invalidate();refreshPreview();}return;}
         MenuBrowser.Page cached=preloader.peek(index);
@@ -205,6 +226,28 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         input.setOnEditorActionListener((v,action,event)->{if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){submit.run();return true;}return false;});dialog.show();
     }
     @Override public void focus(ProviderDocuments.Title title){refreshPreview();}
+    @Override public void titleOptions(ProviderDocuments.Title title){
+        previews.stop("title_options");clearExitPrompt("cancelled","title_options");
+        log.event("title_options_opened","watchlist_options","started",null,Diagnostics.object("menu",scene.nav,"selected_index",scene.selected));
+        if(!scene.signedIn){new AlertDialog.Builder(this).setTitle("Watchlist").setMessage("Sign in to add programs to your Amazon Watchlist.").setPositiveButton("Sign in",(d,w)->signIn()).setNegativeButton("Cancel",null).show();return;}
+        closeTitleOptions();Diagnostics.Operation op=begin("watchlist_status");int generation=epoch;
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title.name()).setMessage("Checking Watchlist…").setPositiveButton("Add to Watchlist",null).setNegativeButton("Cancel",null).create();titleDialog=dialog;
+        dialog.setOnDismissListener(d->{if(titleDialog==dialog){titleDialog=null;if(active!=null&&active.kind.startsWith("watchlist_"))cancel("watchlist_dialog_closed");}});dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+        worker.submit(()->{try{WatchlistService.Status status=watchlists.read(title,op);op.check();main.post(()->{
+            if(!current(op,generation)||titleDialog!=dialog)return;active=null;scene.busy=false;scene.invalidate();op.finish(log,"success",Diagnostics.object("in_watchlist",status.inWatchlist()));
+            dialog.setMessage(status.inWatchlist()?"This program is in your Amazon Watchlist.":"Add this program to your Amazon Watchlist.");Button action=dialog.getButton(AlertDialog.BUTTON_POSITIVE);action.setText(status.inWatchlist()?"Remove from Watchlist":"Add to Watchlist");action.setEnabled(true);action.setOnClickListener(v->changeWatchlist(title,status,dialog));
+        });}catch(Exception error){watchlistFailure(dialog,op,error,generation);}});
+    }
+    private void changeWatchlist(ProviderDocuments.Title title,WatchlistService.Status status,AlertDialog dialog){
+        if(titleDialog!=dialog)return;boolean add=!status.inWatchlist();Diagnostics.Operation op=begin("watchlist_update");int generation=epoch;
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);dialog.setMessage(add?"Adding to Watchlist…":"Removing from Watchlist…");
+        worker.submit(()->{try{WatchlistService.Status result=watchlists.set(title,status,add,op);op.check();main.post(()->{
+            if(!current(op,generation)||titleDialog!=dialog)return;active=null;scene.busy=false;scene.invalidate();op.finish(log,"success",Diagnostics.object("action",add?"Add":"Remove","provider_state_confirmed",result.inWatchlist()==add));
+            menuPositions.remove(4);preloader.invalidatePersonal(4,"watchlist_changed");preloader.refreshPersonal(4);scene.preloading=preloader.pending()>0;dialog.dismiss();Toast.makeText(this,add?"Added to Watchlist":"Removed from Watchlist",Toast.LENGTH_SHORT).show();
+        });}catch(Exception error){watchlistFailure(dialog,op,error,generation);}});
+    }
+    private void watchlistFailure(AlertDialog dialog,Diagnostics.Operation op,Exception error,int generation){main.post(()->{if(current(op,generation)&&titleDialog==dialog){titleDialog=null;dialog.setOnDismissListener(null);dialog.dismiss();}fail(op,error,generation);});}
+    private void closeTitleOptions(){if(titleDialog!=null){AlertDialog dialog=titleDialog;titleDialog=null;dialog.dismiss();if(active!=null&&active.kind.startsWith("watchlist_"))cancel("watchlist_options_closed");}}
     private void refreshPreview(){
         if(previews==null)return;
         if(destroyed||backgrounded||profileBusy||portal!=null||playback!=null||scene.busy||scene.top||!hasWindowFocus()||scene.titles.isEmpty()||scene.layout.equals("genres")||scene.layout.equals("services")){previews.stop("browse_inactive");return;}
@@ -212,6 +255,8 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     }
     @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(previews!=null){if(focused)refreshPreview();else previews.stop("window_unfocused");}}
     private void clearProfileViews(){
+        closeTitleOptions();
+        menuPositions.clear();
         epoch++;clearExitPrompt("cancelled","profile_change");stopPlayer("cancelled");cancel("profile_change");preloader.clear();artwork.clear();
         page=null;lastBrowse=null;pendingReturn=null;pendingMenu=-1;browseBack.clear();scene.catalog(List.of(),false);scene.section="PROFILES";scene.message="";scene.preloading=false;scene.profileFocus=false;scene.profileName="";scene.top=true;next="";
         api.profiles.invalidate(true);
@@ -254,6 +299,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private void signIn(){
         epoch++;profileBusy=false;api.profiles.invalidate(true);scene.profileName="";
         preloader.clear();scene.preloading=false;
+        menuPositions.clear();browseBack.clear();page=null;lastBrowse=null;pendingReturn=null;scene.catalog(List.of(),false);
         stopPlayer("cancelled");cancel("sign_in_started");
         if(portal!=null)return;
         loginLinkFollowed=false;login=new Diagnostics.Operation("sign_in");log.event("operation_started","sign_in","started",login,Diagnostics.object("credential_entry","Amazon WebView only","passwords_read_by_app",false));
@@ -310,6 +356,8 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         scene.requestFocus();
     }
     private void signOut(){
+        closeTitleOptions();
+        menuPositions.clear();
         profileBusy=false;api.profiles.invalidate(true);scene.profileName="";
         epoch++;stopPlayer("cancelled");cancel("sign_out");closePortal(true);artwork.clear();api.account=null;api.markVerified(false);scene.signedIn=false;next="";scene.titles.clear();scene.selected=0;
         preloader.clear();scene.preloading=false;WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(value->{CookieManager.getInstance().flush();preloader.reset(false);scene.message="Signed out. Open SETTINGS to sign in.";scene.invalidate();});
@@ -408,6 +456,6 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     @SuppressLint("GestureBackNavigation")
     @Override public void onBackPressed(){back();}
     @Override protected void onResume(){super.onResume();if(profileNeedsRestore){profileNeedsRestore=false;backgrounded=false;preloader.reset(scene.signedIn);showMenu(wantedMenu,false);}else if(backgrounded&&portal==null&&preloader!=null){backgrounded=false;preloader.refreshAll();scene.preloading=preloader.pending()>0;}else if(page!=null&&(page.kind().equals("progress")||page.kind().equals("watchlist"))&&scene.signedIn&&playback==null&&!scene.busy)reloadMenu();}
-    @Override protected void onStop(){super.onStop();previews.stop("app_backgrounded");clearExitPrompt("cancelled","app_backgrounded");backgrounded=true;if(profileBusy){profileBusy=false;profileNeedsRestore=true;epoch++;api.profiles.invalidate(true);preloader.clear();}if(playback!=null)stopPlayer("cancelled");else if(active!=null&&portal==null)cancel("app_backgrounded");}
-    @Override protected void onDestroy(){destroyed=true;epoch++;clearExitPrompt("cancelled","activity_destroyed");previews.close();stopPlayer("cancelled");cancel("activity_destroyed");closePortal(true);preloader.close();artwork.close();worker.shutdownNow();super.onDestroy();}
+    @Override protected void onStop(){super.onStop();closeTitleOptions();previews.stop("app_backgrounded");clearExitPrompt("cancelled","app_backgrounded");backgrounded=true;if(profileBusy){profileBusy=false;profileNeedsRestore=true;epoch++;api.profiles.invalidate(true);preloader.clear();}if(playback!=null)stopPlayer("cancelled");else if(active!=null&&portal==null)cancel("app_backgrounded");}
+    @Override protected void onDestroy(){destroyed=true;epoch++;clearExitPrompt("cancelled","activity_destroyed");closeTitleOptions();previews.close();stopPlayer("cancelled");cancel("activity_destroyed");closePortal(true);preloader.close();browser.close();artwork.close();worker.shutdownNow();super.onDestroy();}
 }

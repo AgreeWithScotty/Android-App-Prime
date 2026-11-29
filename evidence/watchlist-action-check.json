@@ -1,0 +1,17 @@
+{
+  "release": "0.1.14-private",
+  "source": "real unsigned selected-detail metadata plus maintainer Watchlist source; production native guest remote/dialog check",
+  "maintainer_source": "https://raw.githubusercontent.com/Sandmann79/xbmc/master/plugin.video.amazon-test/resources/lib/web_api.py",
+  "verified_client_date": "2026-11-29",
+  "production_entry": "hold OK on movie/show/season/episode; short OK retains normal Play/Browse",
+  "provider_action": "selected body.atf.state.watchlist[pageTitleId].endpoint; AJAX Add/Remove only; exact same-origin /api/watchlistToggle or /gp/video/api/watchlistToggle",
+  "write": "one form POST of fresh declared query; title identity and profile namespace checked; no POST retries",
+  "confirmation": "fresh selected-title reads must declare requested Add/Remove state before success toast and Watchlist refresh",
+  "private_identifiers_or_credentials_packaged": false,
+  "actual_unsigned_metadata_seen": true,
+  "unsigned_descriptor_requires_sign_in": true,
+  "native_long_ok_options_verified": true,
+  "authenticated_add_remove_verified": false,
+  "saved_credentials_used": false,
+  "onn_device_tested": false
+}

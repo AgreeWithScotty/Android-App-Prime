@@ -1,54 +1,53 @@
-# SMooth Prime Android TV 0.1.13-private
+# SMooth Prime Android TV 0.1.14-private
 
-Browsing previews now play WITH SOUND after a 1.2-second dwell on a movie/TV
-card. The exact original hero artwork remains until the first decoded video
-frame, then the native preview plays behind the original titles/navigation/cards.
-The native surface is bounded to the hero; decoder cropping does not enlarge the
-surface through the catalog row. Android manages audio focus; sound starts at
-the first video frame. Leaving the card, menu/profile/account change, dialogs,
-full movie playback, backgrounding and destruction cancel/release the preview.
-Natural clip completion restores artwork. An unavailable/refused preview keeps
-artwork without an error dialog. Explicit provider autoplay-disable is respected.
+Movies and TV now keep independent in-memory page, selected title/index and full
+Back stacks across main menus. Returning from Watchlist restores the same genre
+and program. Season/episode screens also retain their place. Pending navigation
+returns to the previous valid snapshot, not an emptied loading page. Profile,
+sign-out, sign-in and auth-expiry boundaries clear the memories. No cross-profile
+cache is retained, and browser positions are not persisted across app restarts.
 
-Only the selected detail page's own declared autoplay hero or explicit Trailer
-action supplies the preview envelope/identity. Full Feature actions remain
-excluded from previews; feature selection still excludes all trailers. Returned
-manifest URLs and native Widevine sessions are used unchanged. No media URL is
-invented, no full movie is silently substituted, and preview sessions do not
-create media sessions or write resume/history. No dependency was added.
+Hold OK on a program for Add/Remove Watchlist options. Short OK still opens the
+program on key-up; native full-player OK/15-second controls remain unchanged.
+Menu retains the original account/diagnostic actions. The Watchlist service uses
+only the selected page's own declared action, requires verified account/profile,
+checks its canonical title identity and same-origin watchlistToggle route, posts
+the exact fresh query once, and confirms with fresh selected-title state before
+showing success. No mutation POST is retried. Profile changes/cancel/background
+invalidate outstanding actions. Only Watchlist's cache is invalidated afterward.
+Actual guest long-OK/dialog behavior and real unsigned action metadata were
+verified. Signed-in Add/Remove remains unverified; no saved credentials were used.
+Do not present public or guest UI checks as provider account/write success.
 
-Actual public-provider native TV emulator checks passed: declared trailer PRS,
-video decoding/advancement, real audio output buffers at volume 1, artwork-to-
-first-frame handoff, unchanged catalog-thumbnail pixels, menu/dwell/dialog/
-background cancellation, natural end and unchanged existing resume preferences.
-The autoplay hero metadata variant was observed from Amazon's actual public
-desktop response; native rendering was verified for the explicit Trailer action
-returned to Android. Signed-in previews and physical ONN behavior are unverified.
-No fake HTTP, login or provider playback success is asserted.
+Season images are bound to each season's own selected header/detail metadata,
+with bounded parallel reads and cancellable context-scoped cache. Parent and
+first unrelated images are not substituted. Real native checks compared three
+season cards to independent reads of their respective provider pages; each had
+its own different image. Genre metadata now contains 26 distinct provider assets
+with distinct downloaded image SHA256s and a reviewed visual grid. Existing
+graphic/font files remain exact; menu-genres.json is the intended metadata change.
 
-All seven startup roots, actual public movie/TV/service catalogs, next pages,
-season/episode Back hierarchy, Search and Settings passed. One public genre read
-initially omitted its collection; the same unchanged check passed on retry.
-Real feature manifest/license/DRM frame, OK/held OK, 15-second skips, paused state,
-Back/media/session Stop and resume after force-stop passed. Original Back exit
-prompt/distinct-press/held/timeout behavior and original complete diagnostic
-view/save/share exporter passed native checks. Full report attachment was read
-and saved through the original content URI by a separate UID; logging_failure
-was false. The report contains preview, menu/preload, movie controls, resume and
-exit events. No diagnostic storage/format/save/share implementation changed.
+Real native public-provider remote checks passed Movies/TV -> Watchlist -> return
+same genre/program/full Back stack, independent sections, Back to genre and
+season-screen restoration. All seven startup menus, movies/TV/service catalogs,
+pagination, TV hierarchy, Search and Settings passed. Audible previews, artwork
+handoff/card pixels, cancellation, natural clip end and unchanged resume storage
+passed. Actual full feature manifest/license/keys/frame, OK/held OK, exact15-second
+skips and Back/media/session Stop passed. Resume survived force-stop, with title
+isolation/natural completion/fresh0ms. Original two-Back exit behavior passed.
+Original diagnostic exporter/provider/report block is byte exact and actual
+separate-UID Save received the complete report including new nav/season/options
+and existing preview/movie/resume/exit events, logging_failure false.
 
-The full movie player, measured capabilities, original feature parser/body/
-resource/session/license rules, HTTP/redirect policy, menus, profile picker,
-profile resume storage, fonts and artwork are preserved against 0.1.12.
-Previous profile evidence remains labeled 0.1.12: one real profile, actual declared
-same-profile POST/confirmation and Android storage isolation. Two real-profile
-switching and PIN roundtrip remain unverified. New password login, physical ONN
-and cross-device progress sync are not claimed.
+Movie/preview players, DRM/session/manifest/license/capability/HTTP rules, profiles,
+resume storage, episode/pagination and personal-collection parsing are preserved
+against 0.1.13. Previous 0.1.12 profile evidence remains historical: one real
+profile; two-profile/PIN roundtrip and new password login remain unverified.
+No physical ONN or new account playback/write success is claimed.
 
-Signed non-debuggable APK retains the original signing identity and package ID;
-install over the existing app. Code 14. Main/testing only; no release branch,
-release distribution, workflow dispatch or ScottyWins update. No credentials,
-raw provider responses, private reports or signing keys are packaged.
+Signed non-debuggable test APK/code15 uses the original package/signing identity.
+Install over the current app. Main/testing only; no release branch, distribution
+workflow dispatch, ScottyWins, signing keys, credentials or raw private reports.
 
-Signed 0.1.12 -> 0.1.13 install-r upgrade, retained diagnostic history and the
-original viewer/Save attachment passed. Lint passed with zero errors.
+Signed 0.1.13 -> 0.1.14 install-r upgrade retained report history and original
+complete viewer/Save; lint passed with zero errors.
