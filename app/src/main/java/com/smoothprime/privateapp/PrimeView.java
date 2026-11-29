@@ -10,7 +10,7 @@ import org.json.JSONObject;
 
 /** A native 1920x1080 scene using the current Kodi screen's exact measurements/assets. */
 final class PrimeView extends View {
-    interface Actions {void nav(int index);void play(ProviderDocuments.Title title);void more();void account();void focus(ProviderDocuments.Title title);default void menuFocus(int index){}}
+    interface Actions {void nav(int index);void play(ProviderDocuments.Title title);void more();void account();void focus(ProviderDocuments.Title title);default void menuFocus(int index){} default void profiles(){account();}}
     private final Actions actions;
     private final Artwork artwork;
     private final TitleArt titleArt;
@@ -20,6 +20,8 @@ final class PrimeView extends View {
     private final JSONObject genreType;
     List<ProviderDocuments.Title> titles=new ArrayList<>();
     int selected,nav=0;boolean top=true,signedIn,busy,hasNext,preloading;
+    boolean profileFocus;
+    String profileName="";
     String message="Sign in to your Amazon account to begin.",section="",layout="titles";
     private float scale=1,offsetX,offsetY;
     private static final String[] NAV={"MOVIES","TV","IN PROGRESS","EXTRAS","WATCHLIST","SEARCH","SETTINGS"};
@@ -54,10 +56,11 @@ final class PrimeView extends View {
         }
         text(canvas,"S M O O T H   P R I M E",72,34,380,28,"medium",0xFFE6E8EB,1,18);
         for(int i=0;i<NAV.length;i++){
-            if(top&&nav==i){String glow=switch(i){case 0->"nav-glow-movies.png";case 1->"nav-glow-tv.png";case 2->"nav-glow-in-progress.png";case 3->"nav-glow-sports.png";case 4->"nav-glow-watchlist.png";case 5->"nav-glow-search.png";default->"nav-glow-settings.png";};asset(canvas,glow,NAV_X[i]+NAV_W[i]/2-227.5f,-82,455,260,255,false);}
-            centered(canvas,NAV[i],NAV_X[i],26,NAV_W[i],44,16,top&&nav==i?Color.WHITE:0xFFB7BEC6);
+            if(top&&!profileFocus&&nav==i){String glow=switch(i){case 0->"nav-glow-movies.png";case 1->"nav-glow-tv.png";case 2->"nav-glow-in-progress.png";case 3->"nav-glow-sports.png";case 4->"nav-glow-watchlist.png";case 5->"nav-glow-search.png";default->"nav-glow-settings.png";};asset(canvas,glow,NAV_X[i]+NAV_W[i]/2-227.5f,-82,455,260,255,false);}
+            centered(canvas,NAV[i],NAV_X[i],26,NAV_W[i],44,16,top&&!profileFocus&&nav==i?Color.WHITE:0xFFB7BEC6);
         }
-        text(canvas,signedIn?"ACCOUNT":"SIGN IN",1640,34,210,32,"medium",0xFFE6E8EB,1,16);
+        if(top&&profileFocus)asset(canvas,"nav-glow-settings.png",1517.5f,-82,455,260,255,false);
+        text(canvas,signedIn?(profileName.isEmpty()?"ACCOUNT":profileName+"  ▾"):"SIGN IN",1640,34,210,32,"medium",0xFFE6E8EB,1,16);
         if(!message.isEmpty()){
             rect(canvas,64,446,1260,154,0xDF000000);
             text(canvas,message,80,460,1220,130,"regular",Color.WHITE,4,24);
@@ -114,10 +117,11 @@ final class PrimeView extends View {
     }
     @Override public boolean onKeyDown(int key,KeyEvent event){
         if(key==KeyEvent.KEYCODE_MENU){actions.account();return true;}
+        if(top&&profileFocus&&(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER||key==KeyEvent.KEYCODE_DPAD_DOWN)){if(event.getRepeatCount()==0)actions.profiles();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_UP){if(layout.equals("services")&&!top&&selected>=3){selected-=3;focus();}else top=true;invalidate();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_DOWN){if(!titles.isEmpty()){if(layout.equals("services")&&!top){if(selected+3>=titles.size()&&hasNext&&!busy)actions.more();else selected=Math.min(titles.size()-1,selected+3);}top=false;focus();}invalidate();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){int delta=key==KeyEvent.KEYCODE_DPAD_LEFT?-1:1;
-            if(top){int previous=nav;nav=Math.max(0,Math.min(NAV.length-1,nav+delta));if(previous!=nav)actions.menuFocus(nav);}
+            if(top){if(profileFocus){if(delta<0){profileFocus=false;nav=NAV.length-1;}}else if(nav==NAV.length-1&&delta>0){profileFocus=true;setContentDescription("Amazon profiles. Press OK to choose a profile.");announceForAccessibility("Amazon profiles");}else{int previous=nav;nav=Math.max(0,Math.min(NAV.length-1,nav+delta));if(previous!=nav)actions.menuFocus(nav);}}
             else {int next=selected+delta;if(next>=titles.size()){if(hasNext&&!busy)actions.more();}else{selected=Math.max(0,next);focus();}}
             invalidate();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){if(event.getRepeatCount()>0)return true;performClick();if(top)actions.nav(nav);else if(!titles.isEmpty()&&!busy)actions.play(titles.get(selected));return true;}
@@ -127,7 +131,7 @@ final class PrimeView extends View {
     @Override public boolean performClick(){super.performClick();return true;}
     @Override public boolean onTouchEvent(android.view.MotionEvent e){
         if(e.getAction()!=MotionEvent.ACTION_UP)return true;float x=(e.getX()-offsetX)/scale,y=(e.getY()-offsetY)/scale;
-        if(y<90){if(x>1580)actions.account();else for(int i=0;i<NAV.length;i++)if(x>=NAV_X[i]&&x<=NAV_X[i]+NAV_W[i]){top=true;nav=i;actions.nav(i);break;}}
+        if(y<90){if(x>1580){top=true;profileFocus=true;actions.profiles();}else for(int i=0;i<NAV.length;i++)if(x>=NAV_X[i]&&x<=NAV_X[i]+NAV_W[i]){top=true;profileFocus=false;nav=i;actions.nav(i);break;}}
         else if(layout.equals("genres")&&y>=120&&!titles.isEmpty()){float left=selected==0?0:160,width=selected==0||selected==titles.size()-1?1760:1600;if(x>=left&&x<left+width){top=false;actions.play(titles.get(selected));}else{selected=Math.max(0,Math.min(titles.size()-1,selected+(x<left?-1:1)));top=false;focus();}}
         else if(layout.equals("services")&&y>=180&&!titles.isEmpty()){int index=selected/3*3+(int)((y-180)/374)*3+(int)((x-80)/560);if(index>=0&&index<titles.size()){if(index==selected&&!top)actions.play(titles.get(index));else{selected=index;top=false;focus();}}}
         else if(y>=688&&!titles.isEmpty()){int index=selected+(int)((x-64)/420);if(index>=0&&index<titles.size()){if(index==selected&&!top)actions.play(titles.get(index));else{selected=index;top=false;focus();}}}

@@ -1,5 +1,5 @@
 {
-  "release": "0.1.11-private",
+  "release": "0.1.12-private",
   "source": "actual public provider pages and production Activity on isolated TV emulator",
   "credentials_used": false,
   "onn_device_tested": false,
@@ -15,7 +15,7 @@
   "pagination_keeps_selected_card": true,
   "back_restores_selected_genre": true,
   "tv_genres_start_at_first_choice": true,
-  "prime_tv_cards": 66,
+  "prime_tv_cards": 67,
   "provider_seasons": 1,
   "ordered_provider_episodes": 2,
   "tv_back_restores_each_hierarchy_level": true,

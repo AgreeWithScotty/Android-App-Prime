@@ -1,0 +1,18 @@
+{
+  "release": "0.1.12-private",
+  "maintainer_source": "https://raw.githubusercontent.com/Sandmann79/xbmc/master/plugin.video.amazon-test/resources/lib/web_api.py",
+  "verified_client_date": "2026-11-28",
+  "discovery": "existing /gp/video/profiles read on the authenticated catalog origin",
+  "switch_action": "actual profile switchLink.partialURL and query; pid bound to returned profile ID",
+  "challenge": "permissions.editAndEnterPermissions enterPermission challenge.continueAction.destructuredUrl; proof required when declared",
+  "actual_android_profile_count": 1,
+  "actual_declared_action_status": 302,
+  "redirect_handling": "never follow the action redirect or forward its POST; confirm active profile using a new read at the original Amazon origin",
+  "same_profile_actual_post_confirmed": true,
+  "profile_identity": "SHA-256 of the provider primary-profile ID and selected-profile ID; names never identify storage",
+  "original_signing_or_playback_protocol_changed": false,
+  "original_report_saving_changed": false,
+  "second_amazon_profile_switch_verified": false,
+  "pin_roundtrip_verified": false,
+  "raw_session_or_profile_values_published": false
+}

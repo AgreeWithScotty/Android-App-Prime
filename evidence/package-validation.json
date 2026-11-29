@@ -1,11 +1,11 @@
 {
   "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
-  "app_version": "0.1.11-private",
-  "version_code": 12,
+  "app_version": "0.1.12-private",
+  "version_code": 13,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.11.apk",
-    "bytes": 7050856,
-    "sha256": "0fda5f07c5a5be8a18088f3ea059b6e7831cc1c5cc669e7e043d437ae10b2cce",
+    "name": "SmoothPrime-Android-Private-0.1.12.apk",
+    "bytes": 7060772,
+    "sha256": "c2a1f322604eaeeed00f50b73b8dfff71b8a7c8c49a60545e632ac0193ab7905",
     "signature_verified": true,
     "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
@@ -43,7 +43,7 @@
   },
   "live_device_check": {
     "android_api": 36,
-    "live_public_catalog_cards": 130,
+    "live_public_catalog_cards": 147,
     "account_sign_in_verified": false,
     "amazon_playback_verified": false,
     "website": {
@@ -53,12 +53,12 @@
       "query_fields": [],
       "other_query_fields": 0
     },
-    "first_public_title": "A Charlie Brown Thanksgiving"
+    "first_public_title": "Verity"
   },
   "release_smoke": {
-    "release": "0.1.11",
+    "release": "0.1.12",
     "signed_release_install": true,
-    "upgrade_from_0_1_10_without_uninstall": true,
+    "upgrade_from_0_1_11_without_uninstall": true,
     "release_launch": "success",
     "complete_report_view_opened": true,
     "previous_report_history_retained": true,
@@ -67,20 +67,20 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 47024,
+      "bytes": 47021,
       "declared_bytes_match": true,
       "valid_json_lines": 105,
-      "release": "0.1.11-private",
+      "release": "0.1.12-private",
       "read_permission_granted": true,
-      "sha256": "1d828aedb81fb6a91fddb42f3df756758304c51b62ad4b10bc1ddb8b0ddae5fd"
+      "sha256": "406f1317f539e5bd48b60ea1118ce37daab7bb672937a67554715c8760e2d536"
     },
     "cold_launch_output": [
       "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
       "Status: ok",
       "LaunchState: COLD",
       "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 479",
-      "WaitTime: 486",
+      "TotalTime: 474",
+      "WaitTime: 478",
       "Complete"
     ],
     "emulator": "Android TV API 36 x86_64",
@@ -108,7 +108,7 @@
     "native_first_frame_rendered": true,
     "native_playback_check_timed_out": false,
     "tv_remote_controls": {
-      "release": "0.1.11-private",
+      "release": "0.1.12-private",
       "source": "real public provider feature on isolated Android TV emulator",
       "credentials_used": false,
       "onn_remote_tested": false,
@@ -140,8 +140,8 @@
       "media_stop_releases_player_and_returns_catalog": true,
       "session_stop_releases_player_and_returns_catalog": true
     },
-    "release": "0.1.11-private",
-    "observed_utc": "2026-11-28T18:19:09.790579+00:00",
+    "release": "0.1.12-private",
+    "observed_utc": "2026-11-29T00:22:20.841374+00:00",
     "widevine_license_received": true,
     "native_drm_keys_loaded": true,
     "playback_endpoint_hosts": [
@@ -181,7 +181,7 @@
     "real_onn_transfer_verified": false
   },
   "tv_remote_controls": {
-    "release": "0.1.11-private",
+    "release": "0.1.12-private",
     "source": "real public provider feature on isolated Android TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -214,14 +214,14 @@
     "session_stop_releases_player_and_returns_catalog": true
   },
   "resume_playback_check": {
-    "release": "0.1.11-private",
+    "release": "0.1.12-private",
     "source": "real public provider native playback on isolated Android TV emulator",
     "credentials_used": false,
     "onn_device_tested": false,
     "private_disk_record_verified": true,
     "force_stopped_between_phases": true,
     "write_phase": {
-      "release": "0.1.11-private",
+      "release": "0.1.12-private",
       "phase": "write",
       "credentials_used": false,
       "onn_device_tested": false,
@@ -232,13 +232,13 @@
       "stop_position_saved": true
     },
     "fresh_process_read_phase": {
-      "release": "0.1.11-private",
+      "release": "0.1.12-private",
       "phase": "read",
       "credentials_used": false,
       "onn_device_tested": false,
       "source": "actual public provider video on isolated TV emulator",
       "saved_position_before_reopen_ms": 45013,
-      "rendered_resume_position_ms": 45058,
+      "rendered_resume_position_ms": 45027,
       "resumed_after_process_restart": true,
       "other_title_does_not_inherit_position": true,
       "natural_completion_clears_bookmark": true,
@@ -247,7 +247,7 @@
     }
   },
   "resume_report_export_check": {
-    "release": "0.1.11-private",
+    "release": "0.1.12-private",
     "scope": "original Settings Save action and actual SEND/content-provider permission, separate-UID attachment read and file save on isolated TV emulator",
     "credentials_used": false,
     "onn_transfer_tested": false,
@@ -255,23 +255,24 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 1082180,
+      "bytes": 815978,
       "declared_bytes_match": true,
-      "valid_json_lines": 1922,
-      "release": "0.1.11-private",
+      "valid_json_lines": 1511,
+      "release": "0.1.12-private",
       "read_permission_granted": true,
-      "sha256": "e9c928212b2a410f6c7515a39cd545fa4319094c1e6a2cabd31331a11507541f"
+      "sha256": "4a7ba54bc4c168853694cc85e9ef97217e4c62bfdf47e7eb144b89ab010f3b57"
     },
     "complete_report_includes_resume_events": true,
     "complete_report_includes_remote_button_events": true,
     "complete_report_includes_main_menu_events": true,
     "complete_report_includes_preload_events": true,
     "complete_report_includes_back_exit_events": true,
+    "complete_report_includes_profile_events": true,
     "logging_failure": false,
     "main_activity_exporter_and_diagnostic_provider_unchanged": true
   },
   "main_menu_check": {
-    "release": "0.1.11-private",
+    "release": "0.1.12-private",
     "source": "actual public provider pages and production Activity on isolated TV emulator",
     "credentials_used": false,
     "onn_device_tested": false,
@@ -287,7 +288,7 @@
     "pagination_keeps_selected_card": true,
     "back_restores_selected_genre": true,
     "tv_genres_start_at_first_choice": true,
-    "prime_tv_cards": 66,
+    "prime_tv_cards": 67,
     "provider_seasons": 1,
     "ordered_provider_episodes": 2,
     "tv_back_restores_each_hierarchy_level": true,
@@ -301,7 +302,7 @@
     "original_settings_diagnostic_actions_available": true
   },
   "startup_preload_check": {
-    "release": "0.1.11-private",
+    "release": "0.1.12-private",
     "source": "actual production startup and real public-provider requests on isolated TV emulator",
     "credentials_used": false,
     "onn_post_fix_run_verified": false,
@@ -312,17 +313,17 @@
     "in_app_splash_removed": true,
     "empty_search_screen_visually_checked": true,
     "menu_startup_durations_ms": {
-      "0": 640,
-      "1": 687,
-      "2": 1,
-      "3": 2941,
+      "0": 564,
+      "1": 576,
+      "2": 0,
+      "3": 2782,
       "4": 0,
-      "5": 1249,
-      "6": 0
+      "5": 1189,
+      "6": 2
     }
   },
   "back_exit_check": {
-    "release": "0.1.11-private",
+    "release": "0.1.12-private",
     "source": "production Activity and actual Android key events on isolated TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -334,6 +335,34 @@
     "menu_navigation_cancels_exit_confirmation": true,
     "held_back_counts_as_one_press": true,
     "second_distinct_root_back_exits_application": true
+  },
+  "profiles_check": {
+    "release": "0.1.12-private",
+    "source": "production Android profile service, actual Amazon HTTP, native TV keys and private Android storage",
+    "existing_private_session_used": true,
+    "new_password_login_tested": false,
+    "onn_device_tested": false,
+    "watch_history_mutated": false,
+    "profile_creation_requested": false,
+    "second_amazon_profile_switch_verified": false,
+    "pin_roundtrip_verified": false,
+    "real_profile_count": 1,
+    "active_profile_verified": true,
+    "top_right_picker_opened_by_tv_remote": true,
+    "active_name_in_top_right": true,
+    "picker_back_returns_without_signout": true,
+    "declared_switch_action_http_status": 302,
+    "same_profile_remained_selected_after_actual_post": true,
+    "old_menu_generation_invalidated": true,
+    "real_watchlist_refetched_for_confirmed_profile": true,
+    "real_in_progress_refetched_for_confirmed_profile": true,
+    "other_profile_cannot_claim_legacy_before_first_playback": true,
+    "legacy_position_bound_to_first_verified_profile": true,
+    "real_android_storage_namespace_isolation": true,
+    "old_player_store_keeps_original_profile": true,
+    "completion_clear_is_profile_local": true,
+    "second_namespace_is_local_storage_check_not_amazon_profile": true,
+    "private_test_signin_and_profile_context_cleared_on_disk": true
   },
   "onn_watchlist_failure_summary": {
     "release_observed": "0.1.9-private",

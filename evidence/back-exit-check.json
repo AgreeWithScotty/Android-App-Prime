@@ -1,5 +1,5 @@
 {
-  "release": "0.1.11-private",
+  "release": "0.1.12-private",
   "source": "production Activity and actual Android key events on isolated TV emulator",
   "credentials_used": false,
   "onn_remote_tested": false,

@@ -6,7 +6,7 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.11-private
+## Current update: 0.1.12-private
 
 The upper-right on-screen Stop button is removed. Back during playback stops
 the movie and returns to the selected catalog card. Back continues to return
@@ -15,8 +15,20 @@ through catalogs, seasons and menus. At the root menu, the first Back shows
 the application. A held Back counts once. Navigation, another remote action,
 backgrounding or expiry clears the confirmation.
 
-Prime Video supports separate Amazon profiles, but this app does not yet have
-a profile picker or separate local resume storage per profile.
+The top-right ACCOUNT button now opens **Amazon profiles** and displays the
+active profile's name after verification. With the remote, move Right past
+Settings, then press OK or Down. Choose an existing Amazon profile; the app
+confirms Amazon's selected profile before reloading its Watchlist and In Progress.
+PIN-protected profiles use Amazon's declared PIN challenge. Create additional
+profiles in Prime Video first; this picker selects the profiles Amazon returns.
+
+Local resume positions are separate for each Amazon account/profile and title.
+Switching profiles stops playback, saves under the original profile, clears old
+menus and pending requests, then preloads the selected profile's sections. Going
+back to a profile restores its own positions. Positions from older app versions
+belong to the first verified profile after upgrading; other profiles do not inherit
+them. Profile names are display labels, never storage identities. Settings and
+the remote's Menu key retain the original diagnostic view/save/share actions.
 
 All seven main-menu entries begin preparing as soon as the app opens. Movies
 and TV share the actual genre request; Extras loads its provider directory,
@@ -112,10 +124,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 12. Keep the working sign-in data.
+unchanged, and the version code increases to 13. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.11.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.11-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.12.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.12-source.zip)
 
 ## Branches
 
@@ -129,7 +141,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.11.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.12.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
@@ -171,6 +183,17 @@ used. There is no fabricated stream URL, alternative-title selection, external
 player substitution, or hidden quality retry.
 
 ## Evidence and limits
+
+`evidence/profiles-check.json` records actual native Android profile discovery,
+top-right remote navigation, the real provider-declared switch POST/redirect,
+fresh active-profile confirmation, personal collection reload, and actual Android
+storage isolation. The private existing-session check cleared its test cookies
+and input afterward. It did not test a new password login or the ONN. Only one
+Amazon profile was available, so changing between two real profiles and a real
+PIN challenge remain unverified. The second storage namespace check establishes
+local file isolation, not a second Amazon profile. No synthetic profiles or fake
+provider responses are used. Private names, IDs, tokens, cookie values and the
+native private profile screenshot are excluded from uploaded artifacts.
 
 The local checks use a real Android TV emulator, real Amazon HTTP responses,
 and the compiled application. `evidence/live-provider-device-check.json` records
@@ -250,7 +273,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.11.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.12.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

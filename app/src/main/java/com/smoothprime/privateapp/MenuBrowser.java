@@ -125,6 +125,7 @@ final class MenuBrowser {
     }
     Page personal(int menu,Diagnostics.Operation op)throws Exception{
         if(!api.hasVerifiedAccount())throw new PrimeApi.SignInRequired();
+        api.profiles.ensure(op);
         if(menu==2)return titles(Request.get(HOME),menu,false,"progress","IN PROGRESS",op);
         PrimeApi.Reply landing=fetch(Request.get(HOME),op,"menu_watchlist_navigation");ProviderDocuments nav=document(landing,op,"watchlist_navigation_parse");
         String address="";for(JSONObject node:nav.nodes){String target=MenuDocuments.link(node,landing.address());if(target.isEmpty())continue;String path=MenuDocuments.path(target);if(path.equals("/mystuff")||path.equals("/mystuff/watchlist")||path.equals("/watchlist")){address=target;if(!path.equals("/mystuff"))break;}}

@@ -14,8 +14,11 @@ public final class DeviceCheck extends Instrumentation {
     private String resumeCheck="";
     private boolean menuCheck;
     private boolean backExitCheck;
-    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));backExitCheck=args!=null&&"true".equals(args.getString("backExitCheck"));start();}
+    private boolean profileCheck;
+    private boolean capturePlaybackPage;
+    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));backExitCheck=args!=null&&"true".equals(args.getString("backExitCheck"));profileCheck=args!=null&&"true".equals(args.getString("profileCheck"));capturePlaybackPage=args!=null&&"true".equals(args.getString("capturePlaybackPage"));start();}
     @Override public void onStart(){
+        if(profileCheck){new ProfileCheck(this).run();return;}
         if(backExitCheck){new BackExitCheck(this).run();return;}
         if(menuCheck){new MainMenuCheck(this).run();return;}
         if(!resumeCheck.isEmpty()){new ResumePlaybackCheck(this).run(resumeCheck);return;}
@@ -52,6 +55,7 @@ public final class DeviceCheck extends Instrumentation {
                 Diagnostics.Operation playback=new Diagnostics.Operation("public_playback_contract_check");
                 JSONObject contract=Diagnostics.object("credentials_used",false,"authenticated_playback_verified",false,"selected_title_source","previous_real_public_provider_link");
                 try{
+                    if(capturePlaybackPage){PrimeApi.Reply actual=api.request("https://www.primevideo.com/detail/0H4ZVIGOQLCA0IGQUWZ7FZ5PG1",null,PrimeApi.headers("Accept","application/json","X-Requested-With","XMLHttpRequest"),"private_fixture_inspection",playback,8*1024*1024);try(FileOutputStream out=new FileOutputStream(new File(activity.getFilesDir(),"playback-fixture-private.response"))){out.write(actual.body());}}
                     PrimeApi.Playback media=api.prepare(new ProviderDocuments.Title("0H4ZVIGOQLCA0IGQUWZ7FZ5PG1","Public provider contract check","https://www.primevideo.com/detail/0H4ZVIGOQLCA0IGQUWZ7FZ5PG1","","","","episode",""),playback);
                     Diagnostics.put(contract,"resources_obtained",true);Diagnostics.put(contract,"manifest_is_exact_provider_url",PrimeApi.validHttps(media.manifest()));Diagnostics.put(contract,"measured_security_level",media.securityLevel());
                     JSONObject controls=new PlayerControlsCheck(this,activity,api,log).exercise(media,playback,catalog);
