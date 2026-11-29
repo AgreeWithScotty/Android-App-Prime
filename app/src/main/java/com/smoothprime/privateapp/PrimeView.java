@@ -21,6 +21,8 @@ final class PrimeView extends View {
     List<ProviderDocuments.Title> titles=new ArrayList<>();
     int selected,nav=0;boolean top=true,signedIn,busy,hasNext,preloading;
     boolean profileFocus;
+    private boolean previewVisible;
+    void previewVisible(boolean visible){previewVisible=visible;invalidate();}
     String profileName="";
     String message="Sign in to your Amazon account to begin.",section="",layout="titles";
     private float scale=1,offsetX,offsetY;
@@ -36,14 +38,17 @@ final class PrimeView extends View {
     private Typeface font(String kind){return fonts.get(switch(kind){case "hero"->"BebasNeue-Regular.ttf";case "medium"->"Inter-Medium.ttf";case "bold"->"Inter-Bold.ttf";default->"Inter-Regular.ttf";});}
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);scale=Math.min(getWidth()/1920f,getHeight()/1080f);offsetX=(getWidth()-1920*scale)/2;offsetY=(getHeight()-1080*scale)/2;
-        canvas.drawColor(Color.BLACK);canvas.save();canvas.translate(offsetX,offsetY);canvas.scale(scale,scale);
+        boolean video=previewVisible&&!titles.isEmpty()&&!top&&!layout.equals("genres")&&!layout.equals("services");
+        if(!video)canvas.drawColor(Color.BLACK);
+        else {paint.setColor(Color.BLACK);canvas.drawRect(0,0,offsetX,getHeight(),paint);canvas.drawRect(getWidth()-offsetX,0,getWidth(),getHeight(),paint);canvas.drawRect(0,0,getWidth(),offsetY,paint);canvas.drawRect(0,offsetY+720*scale,getWidth(),getHeight(),paint);}
+        canvas.save();canvas.translate(offsetX,offsetY);canvas.scale(scale,scale);
         if(titles.isEmpty()){if(!section.isEmpty())titleArt.draw(canvas,section,72,148);}
         else if(layout.equals("genres"))drawGenres(canvas);
         else if(layout.equals("services"))drawServices(canvas);
         else{
             ProviderDocuments.Title item=titles.get(selected);
             Bitmap hero=artwork.get(item.hero().isEmpty()?item.image():item.hero(),this::invalidate);
-            if(hero!=null)bitmap(canvas,hero,0,0,1920,720,255,true);
+            if(hero!=null&&!video)bitmap(canvas,hero,0,0,1920,720,255,true);
             rect(canvas,0,0,1920,720,0x99000000);asset(canvas,"vignette.png",0,420,1920,320,255,false);rect(canvas,0,680,1920,400,Color.BLACK);
             titleArt.draw(canvas,item.name(),72,148);if(titleArt.animated())postInvalidateDelayed(200);
             String meta=String.join("   ",nonempty(item.year(),readableType(item.type())));
@@ -118,7 +123,7 @@ final class PrimeView extends View {
     @Override public boolean onKeyDown(int key,KeyEvent event){
         if(key==KeyEvent.KEYCODE_MENU){actions.account();return true;}
         if(top&&profileFocus&&(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER||key==KeyEvent.KEYCODE_DPAD_DOWN)){if(event.getRepeatCount()==0)actions.profiles();return true;}
-        if(key==KeyEvent.KEYCODE_DPAD_UP){if(layout.equals("services")&&!top&&selected>=3){selected-=3;focus();}else top=true;invalidate();return true;}
+        if(key==KeyEvent.KEYCODE_DPAD_UP){if(layout.equals("services")&&!top&&selected>=3){selected-=3;focus();}else {top=true;actions.focus(null);}invalidate();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_DOWN){if(!titles.isEmpty()){if(layout.equals("services")&&!top){if(selected+3>=titles.size()&&hasNext&&!busy)actions.more();else selected=Math.min(titles.size()-1,selected+3);}top=false;focus();}invalidate();return true;}
         if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){int delta=key==KeyEvent.KEYCODE_DPAD_LEFT?-1:1;
             if(top){if(profileFocus){if(delta<0){profileFocus=false;nav=NAV.length-1;}}else if(nav==NAV.length-1&&delta>0){profileFocus=true;setContentDescription("Amazon profiles. Press OK to choose a profile.");announceForAccessibility("Amazon profiles");}else{int previous=nav;nav=Math.max(0,Math.min(NAV.length-1,nav+delta));if(previous!=nav)actions.menuFocus(nav);}}

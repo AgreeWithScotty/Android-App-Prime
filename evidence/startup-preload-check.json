@@ -1,5 +1,5 @@
 {
-  "release": "0.1.12-private",
+  "release": "0.1.13-private",
   "source": "actual production startup and real public-provider requests on isolated TV emulator",
   "credentials_used": false,
   "onn_post_fix_run_verified": false,
@@ -10,12 +10,12 @@
   "in_app_splash_removed": true,
   "empty_search_screen_visually_checked": true,
   "menu_startup_durations_ms": {
-    "0": 564,
-    "1": 576,
+    "0": 527,
+    "1": 544,
     "2": 0,
-    "3": 2782,
-    "4": 0,
-    "5": 1189,
-    "6": 2
+    "3": 3307,
+    "4": 2,
+    "5": 1646,
+    "6": 0
   }
 }

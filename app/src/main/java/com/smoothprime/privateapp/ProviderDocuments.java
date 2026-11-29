@@ -9,6 +9,7 @@ import java.util.regex.*;
 final class ProviderDocuments {
     record Located(JSONObject value,List<Object> path) {}
     record Feature(String title,String envelope,boolean canonicalAlias,String identityBinding,int ordinal,int candidates) {}
+    record Preview(String title,String envelope,String binding) {}
     record Title(String id,String name,String detail,String image,String hero,String plot,String type,String year) {}
     final List<JSONObject> nodes=new ArrayList<>();
     final List<Located> locations=new ArrayList<>();
@@ -73,6 +74,41 @@ final class ProviderDocuments {
         Candidate best=candidates.get(0);
         for(Candidate c:candidates)if(c.score()==best.score()&&!c.title().equals(best.title()))throw new java.io.IOException("The selected page has conflicting feature identities");
         return new Feature(best.title(),best.envelope(),best.alias(),best.binding(),best.ordinal(),candidates.size());
+    }
+    /** Only the selected page's own hero/action can supply a browsing preview. */
+    Preview preview(){
+        for(Located located:locations){
+            if(!located.path().equals(Arrays.asList("body","atf","state")))continue;
+            JSONObject state=located.value();String page=state.optString("pageTitleId","");if(page.isEmpty())return null;
+            JSONObject heroes=state.optJSONObject("autoplayTrailerHero"),hero=heroes==null?null:heroes.optJSONObject(page);
+            if(hero!=null){
+                if(!Boolean.TRUE.equals(hero.opt("isTrailerAutoplayEnabled")))return null;
+                return previewEnvelope(hero,"playbackId","selected_page_autoplay_hero");
+            }
+            JSONObject action=state.optJSONObject("action"),above=action==null?null:action.optJSONObject("atf"),own=above==null?null:above.optJSONObject(page);
+            JSONArray secondary=own==null?null:own.optJSONArray("secondaryActions");if(secondary==null)return null;
+            for(int i=0;i<secondary.length();i++){
+                JSONObject item=secondary.optJSONObject(i),payload=item==null?null:item.optJSONObject("payload"),playback=payload==null?null:payload.optJSONObject("playback");
+                if(playback!=null&&"Trailer".equals(playback.optString("videoMaterialType"))&&Boolean.TRUE.equals(playback.opt("isTrailer"))){
+                    Preview preview=previewEnvelope(playback,"playbackID","selected_page_trailer_action");if(preview!=null)return preview;
+                }
+            }
+            return null;
+        }
+        return null;
+    }
+    JSONObject previewFacts(){
+        for(Located located:locations){if(!located.path().equals(Arrays.asList("body","atf","state")))continue;
+            JSONObject state=located.value();String page=state.optString("pageTitleId","");JSONObject heroes=state.optJSONObject("autoplayTrailerHero"),hero=heroes==null?null:heroes.optJSONObject(page);
+            JSONObject action=state.optJSONObject("action"),above=action==null?null:action.optJSONObject("atf"),own=above==null?null:above.optJSONObject(page);JSONArray secondary=own==null?null:own.optJSONArray("secondaryActions");int trailers=0;
+            if(secondary!=null)for(int i=0;i<secondary.length();i++){JSONObject item=secondary.optJSONObject(i),payload=item==null?null:item.optJSONObject("payload"),play=payload==null?null:payload.optJSONObject("playback");if(play!=null&&"Trailer".equals(play.optString("videoMaterialType"))&&Boolean.TRUE.equals(play.opt("isTrailer")))trailers++;}
+            return Diagnostics.object("main_state_present",true,"page_identity_present",!page.isEmpty(),"own_hero_present",hero!=null,"autoplay_enabled",hero==null?null:hero.opt("isTrailerAutoplayEnabled"),"own_trailer_actions",trailers,"bounded_traversal_truncated",truncated);
+        }return Diagnostics.object("main_state_present",false,"bounded_traversal_truncated",truncated);
+    }
+    private static Preview previewEnvelope(JSONObject node,String idKey,String binding){
+        Object opaque=node.opt("playbackEnvelope");if(opaque instanceof JSONObject wrapper)opaque=first(wrapper,"envelope","playbackEnvelope","value");
+        String id=node.optString(idKey,"");
+        return id.isEmpty()||id.length()>256||!(opaque instanceof String envelope)||envelope.isEmpty()||envelope.length()>1024*1024?null:new Preview(id,envelope,binding);
     }
     JSONObject featureFacts(String identifier){
         int envelopes=0,features=0,primary=0,exact=0,mainAliases=0;

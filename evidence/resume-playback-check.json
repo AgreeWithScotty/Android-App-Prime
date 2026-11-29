@@ -1,12 +1,12 @@
 {
-  "release": "0.1.12-private",
+  "release": "0.1.13-private",
   "source": "real public provider native playback on isolated Android TV emulator",
   "credentials_used": false,
   "onn_device_tested": false,
   "private_disk_record_verified": true,
   "force_stopped_between_phases": true,
   "write_phase": {
-    "release": "0.1.12-private",
+    "release": "0.1.13-private",
     "phase": "write",
     "credentials_used": false,
     "onn_device_tested": false,
@@ -17,13 +17,13 @@
     "stop_position_saved": true
   },
   "fresh_process_read_phase": {
-    "release": "0.1.12-private",
+    "release": "0.1.13-private",
     "phase": "read",
     "credentials_used": false,
     "onn_device_tested": false,
     "source": "actual public provider video on isolated TV emulator",
     "saved_position_before_reopen_ms": 45013,
-    "rendered_resume_position_ms": 45027,
+    "rendered_resume_position_ms": 45013,
     "resumed_after_process_restart": true,
     "other_title_does_not_inherit_position": true,
     "natural_completion_clears_bookmark": true,

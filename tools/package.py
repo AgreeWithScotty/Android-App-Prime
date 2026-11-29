@@ -52,6 +52,7 @@ def main():
     evidence_names+=('startup-preload-check.json','onn-report-watchlist-summary.json','menu-startup-loading.png','menu-search-landing.png')
     evidence_names+=('back-exit-check.json','back-exit-prompt.png')
     evidence_names+=('profiles-check.json','profile-protocol-provenance.json')
+    evidence_names+=('hero-preview-check.json','preview-protocol-provenance.json','preview-preservation-check.json','preview-artwork.png','preview-video.png','preview-artwork-restored.png')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -66,6 +67,7 @@ def main():
         'startup_preload_check':json.loads((EVIDENCE/'startup-preload-check.json').read_text()) if (EVIDENCE/'startup-preload-check.json').exists() else None,
         'back_exit_check':json.loads((EVIDENCE/'back-exit-check.json').read_text()) if (EVIDENCE/'back-exit-check.json').exists() else None,
         'profiles_check':json.loads((EVIDENCE/'profiles-check.json').read_text()) if (EVIDENCE/'profiles-check.json').exists() else None,
+        'hero_preview_check':json.loads((EVIDENCE/'hero-preview-check.json').read_text()) if (EVIDENCE/'hero-preview-check.json').exists() else None,
         'onn_watchlist_failure_summary':json.loads((EVIDENCE/'onn-report-watchlist-summary.json').read_text()) if (EVIDENCE/'onn-report-watchlist-summary.json').exists() else None,
         'previous_0_1_5_onn_stream_playback_reported_by_user':True,
         'previous_0_1_0_account_sign_in_verified_by_device_report':True,'updated_authenticated_playback_verified':False,'updated_onn_device_tested':False,'full_pixel_parity_certified':False,

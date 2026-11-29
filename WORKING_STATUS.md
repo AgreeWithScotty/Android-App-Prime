@@ -1,69 +1,54 @@
-# SMooth Prime Android TV 0.1.12-private
+# SMooth Prime Android TV 0.1.13-private
 
-The original top-right ACCOUNT position opens Amazon's real profile picker.
-Right past Settings, then OK/Down opens it; the active name appears after provider
-verification. Settings and Menu retain original diagnostic/account actions.
-Profile discovery uses the existing provider /gp/video/profiles route and actual
-switchLink metadata. Returned IDs bind selection; names are labels. Declared PIN
-challenges request proof from Amazon. No profile is fabricated or silently chosen.
-Profile-switch POST redirects are not followed and no body is forwarded; a fresh
-read on the original Amazon origin must confirm the requested profile. Other
-HTTP/DRM/menu redirect rules remain unchanged.
+Browsing previews now play WITH SOUND after a 1.2-second dwell on a movie/TV
+card. The exact original hero artwork remains until the first decoded video
+frame, then the native preview plays behind the original titles/navigation/cards.
+The native surface is bounded to the hero; decoder cropping does not enlarge the
+surface through the catalog row. Android manages audio focus; sound starts at
+the first video frame. Leaving the card, menu/profile/account change, dialogs,
+full movie playback, backgrounding and destruction cancel/release the preview.
+Natural clip completion restores artwork. An unavailable/refused preview keeps
+artwork without an error dialog. Explicit provider autoplay-disable is respected.
 
-Switching closes the old player before changing context, clears all navigation,
-preload generations and prepared Search state, and fetches fresh selected-profile
-Watchlist/In Progress and menu data. Old results cannot republish across epochs.
-Canceled/failed switches remove the uncertain context and reverify before personal
-data or playback. Account changes/sign-out discard selected context. Background
-refresh preserves focus on the profile button. No repeated branded splash added.
+Only the selected detail page's own declared autoplay hero or explicit Trailer
+action supplies the preview envelope/identity. Full Feature actions remain
+excluded from previews; feature selection still excludes all trailers. Returned
+manifest URLs and native Widevine sessions are used unchanged. No media URL is
+invented, no full movie is silently substituted, and preview sessions do not
+create media sessions or write resume/history. No dependency was added.
 
-Resume storage captures a private SHA-256 account/profile namespace at player
-creation; late saves remain bound to that player. Per-title positions, clearing
-and natural completion are isolated. Old unscoped positions migrate only to the
-first verified profile, preserving existing positions without sharing them.
-Names, IDs, PINs, proof/CSRF values, cookies and profile scope hashes are not logged.
+Actual public-provider native TV emulator checks passed: declared trailer PRS,
+video decoding/advancement, real audio output buffers at volume 1, artwork-to-
+first-frame handoff, unchanged catalog-thumbnail pixels, menu/dwell/dialog/
+background cancellation, natural end and unchanged existing resume preferences.
+The autoplay hero metadata variant was observed from Amazon's actual public
+desktop response; native rendering was verified for the explicit Trailer action
+returned to Android. Signed-in previews and physical ONN behavior are unverified.
+No fake HTTP, login or provider playback success is asserted.
 
-Actual existing-session native Android check passed: 1
-real profile, provider authentication, top-right D-pad/OK picker and active label,
-Back dismissal without sign-out, real declared switch POST returning
-302, fresh same-profile confirmation,
-old menu generation invalidation and real selected-profile Watchlist/In Progress
-reload. Native private screenshot inspected and excluded from uploads. Actual
-Android files verified legacy migration, independent namespace positions, late
-old-player saves retaining their owner, and profile-local completion clearing.
-The second namespace is a storage check, not a fake Amazon profile. Only one
-Amazon profile was available: two-profile server switching and PIN roundtrip
-remain unverified, as do ONN-specific profile behavior and new password login.
-Private test cookies/input were cleared; original local session was not modified.
+All seven startup roots, actual public movie/TV/service catalogs, next pages,
+season/episode Back hierarchy, Search and Settings passed. One public genre read
+initially omitted its collection; the same unchanged check passed on retry.
+Real feature manifest/license/DRM frame, OK/held OK, 15-second skips, paused state,
+Back/media/session Stop and resume after force-stop passed. Original Back exit
+prompt/distinct-press/held/timeout behavior and original complete diagnostic
+view/save/share exporter passed native checks. Full report attachment was read
+and saved through the original content URI by a separate UID; logging_failure
+was false. The report contains preview, menu/preload, movie controls, resume and
+exit events. No diagnostic storage/format/save/share implementation changed.
 
-Final actual public-provider regression passed all seven preloaded roots,
-13 genres, 9 first-page Prime movies
-plus 30 new next-page cards, 67
-TV cards, season/episode Back restoration, 102
-services and 92 selected-service cards,
-native Search and original Settings. Real public DRM video verified OK/15-second
-skips/held keys/Back/media and session Stop, with no on-screen Stop button.
-Resume saved 45013 ms and rendered
-at 45027 ms after
-force-stop; title isolation/natural completion/fresh 0 ms passed. The exact
-Back-again-to-exit prompt and distinct-press/timeout/cancel checks passed.
+The full movie player, measured capabilities, original feature parser/body/
+resource/session/license rules, HTTP/redirect policy, menus, profile picker,
+profile resume storage, fonts and artwork are preserved against 0.1.12.
+Previous profile evidence remains labeled 0.1.12: one real profile, actual declared
+same-profile POST/confirmation and Android storage isolation. Two real-profile
+switching and PIN roundtrip remain unverified. New password login, physical ONN
+and cross-device progress sync are not claimed.
 
-Original Save transferred the complete 815978-byte /
-1511-line JSONL report to a separate Android UID
-under the original content-URI grant. Profile/migration, menu/preload, controls,
-resume and exit events were retained; logging_failure false. Diagnostics,
-ReportProvider and the report/view/save/share block remain unchanged. Signed 0.1.11 -> 0.1.12 install-r, retained report history, original report viewer
-and Save passed.
+Signed non-debuggable APK retains the original signing identity and package ID;
+install over the existing app. Code 14. Main/testing only; no release branch,
+release distribution, workflow dispatch or ScottyWins update. No credentials,
+raw provider responses, private reports or signing keys are packaged.
 
-PrimePlayer, WebPlayback, provider document/pagination parsers, capability/quality
-logic and original graphic/font assets are unchanged. Existing menu preload
-protocol is preserved; personal reads and playback preparation require a confirmed
-profile. Lint 0 errors / 6 existing warnings per variant; same signer and exact
-assets verified. AGP 9.5.3, Media3/session 1.11.1 and Gradle 9.9.3 were reverified
-against maintainer metadata on November28; no dependency changed. Native checks
-do not establish ONN HD/UHD quality or full pixel parity. Profiles select existing
-Amazon profiles; creation and cross-device progress writes are not added.
-
-Only main/testing are authorized. Release/ScottyWins/manual distribution workflow
-remain untouched. Private reports, profile screenshot, raw provider responses,
-session fixtures, signing keys, build tools and local helpers remain excluded.
+Signed 0.1.12 -> 0.1.13 install-r upgrade, retained diagnostic history and the
+original viewer/Save attachment passed. Lint passed with zero errors.

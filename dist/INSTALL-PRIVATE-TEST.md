@@ -6,7 +6,20 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.12-private
+## Current update: 0.1.13-private
+
+Browsing a movie or TV title now starts its Amazon-declared preview **with sound**
+after a brief pause on the card. The original hero artwork stays visible until
+the first video frame is rendered. The title, navigation and cards stay in place.
+Leaving the card, opening a dialog, starting the movie, changing profiles or
+backgrounding the app stops the preview and its audio. When a clip ends, the
+artwork returns. Missing or refused previews leave the artwork on screen.
+
+Previews use the selected page's autoplay hero clip when Amazon declares one,
+otherwise its own explicit Trailer action. A full feature is never used as a
+browsing preview. Previews have no resume/history writes or media session;
+movie playback retains the existing controls, profile resume and diagnostic
+saving. Availability depends on the title, region, account and provider response.
 
 The upper-right on-screen Stop button is removed. Back during playback stops
 the movie and returns to the selected catalog card. Back continues to return
@@ -124,10 +137,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 13. Keep the working sign-in data.
+unchanged, and the version code increases to 14. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.12.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.12-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.13.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.13-source.zip)
 
 ## Branches
 
@@ -141,7 +154,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.12.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.13.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
@@ -183,6 +196,12 @@ used. There is no fabricated stream URL, alternative-title selection, external
 player substitution, or hidden quality retry.
 
 ## Evidence and limits
+
+`evidence/hero-preview-check.json` records actual provider trailer video/audio
+decoding, first-frame artwork handoff, unchanged card pixels, cancellation,
+natural completion and unchanged resume storage on the private TV emulator.
+These checks do not establish signed-in preview availability or ONN behavior.
+The existing profile evidence below remains from 0.1.12.
 
 `evidence/profiles-check.json` records actual native Android profile discovery,
 top-right remote navigation, the real provider-declared switch POST/redirect,
@@ -273,7 +292,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.12.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.13.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

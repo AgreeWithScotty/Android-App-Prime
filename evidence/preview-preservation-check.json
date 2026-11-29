@@ -1,0 +1,25 @@
+{
+  "release": "0.1.13-private",
+  "baseline_commit": "e6c0e897a4aeaea8e319029efd8fca38da6cf593",
+  "unchanged_production_files": [
+    "PrimePlayer.java",
+    "AndroidPlaybackCapabilities.java",
+    "Diagnostics.java",
+    "ReportProvider.java",
+    "Artwork.java",
+    "TitleArt.java",
+    "MenuDocuments.java",
+    "MenuBrowser.java",
+    "MenuPreloader.java",
+    "ProfileService.java",
+    "ResumeStore.java"
+  ],
+  "original_report_view_save_share_block_exact": true,
+  "full_feature_selection_parser_exact": true,
+  "full_feature_request_body_exact": true,
+  "full_feature_resources_session_license_behavior_preserved": true,
+  "original_http_and_redirect_policy_exact": true,
+  "catalog_pagination_and_profile_resume_implementation_exact": true,
+  "original_assets_exact": 92,
+  "method": "normalized source byte comparisons against previously delivered 0.1.12; actual native behavior checked separately"
+}

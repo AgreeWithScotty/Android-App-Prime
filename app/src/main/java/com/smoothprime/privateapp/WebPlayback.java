@@ -16,6 +16,7 @@ final class WebPlayback {
     private final ProviderDocuments.Title selected;
     private final String level,quality;
     private String envelope="",canonical="",handoff="",certificate="",origin="",referer="",endpoint="";
+    private boolean preview;
     private final AndroidPlaybackCapabilities capabilities;
     WebPlayback(PrimeApi api,ProviderDocuments.Title selected,String level,String quality,AndroidPlaybackCapabilities capabilities){
         this.api=api;this.log=api.log;this.account=api.account;this.selected=selected;this.level=level;this.quality=quality;this.capabilities=capabilities;
@@ -35,9 +36,25 @@ final class WebPlayback {
         log.event("playback_endpoint","playback_resources","selected",op,Diagnostics.object("selection","provider_sdk_current_website_domain","website",Diagnostics.route(origin),"discovery_endpoint",Diagnostics.route(account.endpoint()),"selected_endpoint",Diagnostics.route(endpoint),"site_authentication_cookie_present",api.cookiePresent(origin),"endpoint_authentication_cookie_present",api.cookiePresent(endpoint),"cookie_domain_scope_preserved",true));
         log.secret(canonical);log.secret(envelope);
         log.event("feature_envelope","selected_title_envelope","success",op,Diagnostics.object("protocol_revision",REVISION,"document",documents.facts(),"feature_candidates",feature.candidates(),"selected_ordinal",feature.ordinal(),"canonical_page_alias",feature.canonicalAlias(),"identity_binding",feature.identityBinding(),"selection","provider_primary_action_order","envelope_present",true,"title_substituted",false));
+        return resources(op);
+    }
+    PrimeApi.Playback preparePreview(Diagnostics.Operation op)throws Exception{
+        preview=true;log.secret(selected.id());
+        if(!PrimeApi.website(selected.detail())||!Objects.equals(ProviderDocuments.id(selected.detail()),selected.id()))throw new IOException("Preview title address does not match its provider identity");
+        PrimeApi.Reply detail=api.request(selected.detail(),null,PrimeApi.headers("Accept","application/json","X-Requested-With","XMLHttpRequest"),"preview_title_metadata",op,8*1024*1024);
+        if(!Objects.equals(ProviderDocuments.id(detail.address()),selected.id()))throw new IOException("Preview metadata redirected away from the selected title");
+        ProviderDocuments documents=new ProviderDocuments(detail.text());if(documents.signInForm)throw new PrimeApi.SignInRequired();
+        ProviderDocuments.Preview clip=documents.preview();
+        log.event("preview_metadata","preview_selection",clip==null?"unavailable":"success",op,Diagnostics.object("document",documents.facts(),"preview_structure",documents.previewFacts(),"identity_binding",clip==null?null:clip.binding(),"feature_substituted",false));
+        if(clip==null)return null;
+        canonical=clip.title();envelope=clip.envelope();log.secret(canonical);log.secret(envelope);
+        origin="https://"+URI.create(detail.address()).getHost();referer=detail.address();endpoint=PrimeApi.playbackEndpoint(origin,account.endpoint());
+        return resources(op);
+    }
+    private PrimeApi.Playback resources(Diagnostics.Operation op)throws Exception{
         JSONObject body=body();
         log.event("native_playback_request","playback_resources","prepared",op,Diagnostics.object("protocol_revision",REVISION,"os","Android","device_capability_family","WebPlayer","requested_quality",quality,"security_level",level,"measured_capabilities",capabilities.facts(),"envelope_present",true,"json_body_fields",PrimeApi.shape(body)));
-        JSONObject value=call("prs/GetVodPlaybackResources",body,"playback_resources",op);
+        JSONObject value=call("prs/GetVodPlaybackResources",body,preview?"preview_resources":"playback_resources",op);
         JSONObject playlisted=value.optJSONObject("vodPlaylistedPlaybackUrls");
         JSONObject result=playlisted==null?null:playlisted.optJSONObject("result");
         JSONObject playback=result==null?null:result.optJSONObject("playbackUrls");
@@ -94,7 +111,7 @@ final class WebPlayback {
             byte[] bytes=decode(certificate,65536);log.event("service_certificate_delivered","widevine_certificate","success",op,Diagnostics.object("certificate_bytes",bytes.length,"license_requested",false));return bytes;
         }
         String encoded=android.util.Base64.encodeToString(challenge,android.util.Base64.NO_WRAP);log.secret(encoded);
-        JSONObject value=call("drm-vod/GetWidevineLicense",Diagnostics.object("includeHdcpTestKey",true,"playbackEnvelope",envelope,"sessionHandoffToken",handoff,"licenseChallenge",encoded),"widevine_license",op);
+        JSONObject value=call("drm-vod/GetWidevineLicense",Diagnostics.object("includeHdcpTestKey",true,"playbackEnvelope",envelope,"sessionHandoffToken",handoff,"licenseChallenge",encoded),preview?"preview_widevine_license":"widevine_license",op);
         JSONObject license=value.getJSONObject("widevineLicense");String encodedLicense=license.optString("license","");
         if(encodedLicense.isEmpty())throw new IOException("Amazon did not grant a Widevine license");log.secret(encodedLicense);
         byte[] bytes=decode(encodedLicense,2*1024*1024);log.event("license_received","widevine_license","success",op,Diagnostics.object("protocol_revision",REVISION,"challenge_bytes",challenge.length,"license_bytes",bytes.length,"challenge_altered",false));return bytes;

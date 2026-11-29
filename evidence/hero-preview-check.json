@@ -1,0 +1,21 @@
+{
+  "release": "0.1.13-private",
+  "source": "real provider-declared autoplay hero clip and native Android TV rendering",
+  "credentials_used": false,
+  "onn_device_tested": false,
+  "provider_preview_binding": "selected_page_trailer_action",
+  "artwork_visible_during_dwell": true,
+  "dedicated_hero_envelope_distinct_from_feature": true,
+  "native_audio_output_buffers": 164,
+  "catalog_thumbnail_pixels_unchanged_during_video": true,
+  "actual_prs_and_native_decoded_preview": true,
+  "artwork_handoff_after_first_frame": true,
+  "sound_enabled_audio_track_decoded": true,
+  "feature_player_not_started": true,
+  "up_to_menu_releases_preview_and_restores_artwork": true,
+  "leaving_during_dwell_cancels_without_starting_player": true,
+  "account_dialog_releases_preview": true,
+  "natural_clip_end_restores_artwork": true,
+  "background_releases_preview": true,
+  "resume_preferences_unchanged": true
+}

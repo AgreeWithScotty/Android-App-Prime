@@ -16,8 +16,10 @@ public final class DeviceCheck extends Instrumentation {
     private boolean backExitCheck;
     private boolean profileCheck;
     private boolean capturePlaybackPage;
-    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));backExitCheck=args!=null&&"true".equals(args.getString("backExitCheck"));profileCheck=args!=null&&"true".equals(args.getString("profileCheck"));capturePlaybackPage=args!=null&&"true".equals(args.getString("capturePlaybackPage"));start();}
+    private boolean previewCheck;
+    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));backExitCheck=args!=null&&"true".equals(args.getString("backExitCheck"));profileCheck=args!=null&&"true".equals(args.getString("profileCheck"));capturePlaybackPage=args!=null&&"true".equals(args.getString("capturePlaybackPage"));previewCheck=args!=null&&"true".equals(args.getString("previewCheck"));start();}
     @Override public void onStart(){
+        if(previewCheck){new HeroPreviewCheck(this).run();return;}
         if(profileCheck){new ProfileCheck(this).run();return;}
         if(backExitCheck){new BackExitCheck(this).run();return;}
         if(menuCheck){new MainMenuCheck(this).run();return;}

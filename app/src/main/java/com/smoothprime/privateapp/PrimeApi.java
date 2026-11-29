@@ -132,6 +132,13 @@ final class PrimeApi {
         WebPlayback session=new WebPlayback(this,title,level,capabilities.quality(),capabilities);
         try{return session.prepare(op);}catch(Exception error){session.close();throw error;}
     }
+    Playback preview(ProviderDocuments.Title title,Diagnostics.Operation op)throws Exception{
+        if(hasVerifiedAccount())profiles.ensure(op);
+        if(account==null)discover(op);op.check();
+        String level=drmLevel(op);AndroidPlaybackCapabilities capabilities=AndroidPlaybackCapabilities.read(context,level,log,op);
+        WebPlayback session=new WebPlayback(this,title,level,capabilities.quality(),capabilities);
+        try{Playback value=session.preparePreview(op);op.check();if(value==null)session.close();return value;}catch(Exception error){session.close();throw error;}
+    }
     byte[] license(Playback selected,byte[] challenge,Diagnostics.Operation op)throws Exception{
         if(selected.session()==null)throw new IOException("No selected-title playback session");
         return selected.session().license(challenge,op);

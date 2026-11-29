@@ -1,0 +1,33 @@
+{
+  "release": "0.1.13-private",
+  "verified_client_date": "2026-11-28",
+  "provider_source": "actual selected Prime Video detail JSON; no guessed media addresses",
+  "selection_priority": [
+    "body.atf.state.autoplayTrailerHero[pageTitleId] with explicit isTrailerAutoplayEnabled true",
+    "body.atf.state.action.atf[pageTitleId].secondaryActions payload.playback with videoMaterialType Trailer and isTrailer true when no hero is declared"
+  ],
+  "explicit_disabled_hero_respected": true,
+  "native_verified_binding": "selected_page_trailer_action",
+  "autoplay_hero_shape_seen_in_real_public_metadata": true,
+  "native_autoplay_hero_variant_rendered": false,
+  "request_protocol": "same provider-published VOD envelope/session and exact returned manifest as the working feature path, using the separately declared preview identity and envelope",
+  "full_feature_envelope_selected_as_preview": false,
+  "native_video": "bounded SurfaceView with decoder crop inside original hero coordinates; artwork stays until rendered first frame",
+  "native_audio": "enabled with Android audio focus; volume becomes 1 at first frame; output buffers verified",
+  "preview_media_session": false,
+  "preview_resume_or_history_writes": false,
+  "cancellation": [
+    "selection",
+    "menu",
+    "dialog",
+    "feature playback",
+    "profile/account change",
+    "background",
+    "destroy"
+  ],
+  "availability": "missing/disabled/denied/expired previews retain artwork and log a complete redacted operation result",
+  "new_dependency": false,
+  "diagnostic_export_implementation_changed": false,
+  "onn_tested": false,
+  "authenticated_preview_tested": false
+}
