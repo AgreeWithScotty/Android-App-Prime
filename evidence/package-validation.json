@@ -1,11 +1,11 @@
 {
   "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
-  "app_version": "0.1.14-private",
-  "version_code": 15,
+  "app_version": "0.1.15-private",
+  "version_code": 16,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.14.apk",
-    "bytes": 7078396,
-    "sha256": "7a0748620b4cd0c2ac3678ccd2aa00bc84ec4e493b6559913cff6f6f44bf6eee",
+    "name": "SmoothPrime-Android-Private-0.1.15.apk",
+    "bytes": 7084384,
+    "sha256": "9bb47da1a1ead85e8afd9def29a552afdd8a1f3027cdb1c74a1c1a19b51f9aaf",
     "signature_verified": true,
     "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
@@ -43,7 +43,7 @@
   },
   "live_device_check": {
     "android_api": 36,
-    "live_public_catalog_cards": 146,
+    "live_public_catalog_cards": 164,
     "account_sign_in_verified": false,
     "amazon_playback_verified": false,
     "website": {
@@ -56,9 +56,9 @@
     "first_public_title": "A Charlie Brown Thanksgiving"
   },
   "release_smoke": {
-    "release": "0.1.14",
+    "release": "0.1.15",
     "signed_release_install": true,
-    "upgrade_from_0_1_13_without_uninstall": true,
+    "upgrade_from_0_1_14_without_uninstall": true,
     "release_launch": "success",
     "complete_report_view_opened": true,
     "previous_report_history_retained": true,
@@ -67,20 +67,20 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 46725,
+      "bytes": 48720,
       "declared_bytes_match": true,
-      "valid_json_lines": 105,
-      "release": "0.1.14-private",
+      "valid_json_lines": 108,
+      "release": "0.1.15-private",
       "read_permission_granted": true,
-      "sha256": "64b711b34ef94adf44c86f445eeee10a3e729523ca0d53bbe5354f261d0a368a"
+      "sha256": "4a1ef36d960a6da4055600343f8e68608039a3bfb4b3659af25c71c7c9b68f76"
     },
     "cold_launch_output": [
       "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
       "Status: ok",
       "LaunchState: COLD",
       "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 528",
-      "WaitTime: 532",
+      "TotalTime: 488",
+      "WaitTime: 490",
       "Complete"
     ],
     "emulator": "Android TV API 36 x86_64",
@@ -108,7 +108,7 @@
     "native_first_frame_rendered": true,
     "native_playback_check_timed_out": false,
     "tv_remote_controls": {
-      "release": "0.1.14-private",
+      "release": "0.1.15-private",
       "source": "real public provider feature on isolated Android TV emulator",
       "credentials_used": false,
       "onn_remote_tested": false,
@@ -140,8 +140,8 @@
       "media_stop_releases_player_and_returns_catalog": true,
       "session_stop_releases_player_and_returns_catalog": true
     },
-    "release": "0.1.14-private",
-    "observed_utc": "2026-11-29T15:50:35.229314+00:00",
+    "release": "0.1.15-private",
+    "observed_utc": "2026-11-30T04:24:43.472200+00:00",
     "widevine_license_received": true,
     "native_drm_keys_loaded": true,
     "playback_endpoint_hosts": [
@@ -181,7 +181,7 @@
     "real_onn_transfer_verified": false
   },
   "tv_remote_controls": {
-    "release": "0.1.14-private",
+    "release": "0.1.15-private",
     "source": "real public provider feature on isolated Android TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -214,14 +214,14 @@
     "session_stop_releases_player_and_returns_catalog": true
   },
   "resume_playback_check": {
-    "release": "0.1.14-private",
+    "release": "0.1.15-private",
     "source": "real public provider native playback on isolated Android TV emulator",
     "credentials_used": false,
     "onn_device_tested": false,
     "private_disk_record_verified": true,
     "force_stopped_between_phases": true,
     "write_phase": {
-      "release": "0.1.14-private",
+      "release": "0.1.15-private",
       "phase": "write",
       "credentials_used": false,
       "onn_device_tested": false,
@@ -232,13 +232,13 @@
       "stop_position_saved": true
     },
     "fresh_process_read_phase": {
-      "release": "0.1.14-private",
+      "release": "0.1.15-private",
       "phase": "read",
       "credentials_used": false,
       "onn_device_tested": false,
       "source": "actual public provider video on isolated TV emulator",
       "saved_position_before_reopen_ms": 45013,
-      "rendered_resume_position_ms": 45013,
+      "rendered_resume_position_ms": 45026,
       "resumed_after_process_restart": true,
       "other_title_does_not_inherit_position": true,
       "natural_completion_clears_bookmark": true,
@@ -247,7 +247,7 @@
     }
   },
   "resume_report_export_check": {
-    "release": "0.1.14-private",
+    "release": "0.1.15-private",
     "scope": "original Settings Save action and actual SEND/content-provider permission, separate-UID attachment read and file save on isolated TV emulator",
     "credentials_used": false,
     "onn_transfer_tested": false,
@@ -255,12 +255,12 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 1200034,
+      "bytes": 1045129,
       "declared_bytes_match": true,
-      "valid_json_lines": 2176,
-      "release": "0.1.14-private",
+      "valid_json_lines": 1906,
+      "release": "0.1.15-private",
       "read_permission_granted": true,
-      "sha256": "b777f9ae3708e55f0aaf3c7208a1bc3aad910524e4e4c5203dcbbb2a7d155fb3"
+      "sha256": "887d61e8f3b5ce1ec7b34824585ff4eb6ba756281beb60e0f669c68b4d7eda99"
     },
     "complete_report_includes_resume_events": true,
     "complete_report_includes_remote_button_events": true,
@@ -271,10 +271,11 @@
     "complete_report_includes_navigation_and_season_and_title_options_events": true,
     "authenticated_watchlist_write_events_included": false,
     "logging_failure": false,
-    "main_activity_exporter_and_diagnostic_provider_unchanged": true
+    "main_activity_exporter_and_diagnostic_provider_unchanged": true,
+    "complete_report_includes_hero_branding_events": true
   },
   "main_menu_check": {
-    "release": "0.1.14-private",
+    "release": "0.1.15-private",
     "source": "actual public provider pages and production Activity on isolated TV emulator",
     "credentials_used": false,
     "onn_device_tested": false,
@@ -290,7 +291,7 @@
     "pagination_keeps_selected_card": true,
     "back_restores_selected_genre": true,
     "tv_genres_start_at_first_choice": true,
-    "prime_tv_cards": 66,
+    "prime_tv_cards": 72,
     "provider_seasons": 6,
     "ordered_provider_episodes": 8,
     "tv_back_restores_each_hierarchy_level": true,
@@ -325,7 +326,7 @@
     }
   },
   "back_exit_check": {
-    "release": "0.1.14-private",
+    "release": "0.1.15-private",
     "source": "production Activity and actual Android key events on isolated TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,
@@ -367,14 +368,14 @@
     "private_test_signin_and_profile_context_cleared_on_disk": true
   },
   "hero_preview_check": {
-    "release": "0.1.14-private",
+    "release": "0.1.15-private",
     "source": "real provider-declared autoplay hero clip and native Android TV rendering",
     "credentials_used": false,
     "onn_device_tested": false,
     "provider_preview_binding": "selected_page_trailer_action",
     "artwork_visible_during_dwell": true,
     "dedicated_hero_envelope_distinct_from_feature": true,
-    "native_audio_output_buffers": 169,
+    "native_audio_output_buffers": 139,
     "catalog_thumbnail_pixels_unchanged_during_video": true,
     "actual_prs_and_native_decoded_preview": true,
     "artwork_handoff_after_first_frame": true,
@@ -385,10 +386,72 @@
     "account_dialog_releases_preview": true,
     "natural_clip_end_restores_artwork": true,
     "background_releases_preview": true,
-    "resume_preferences_unchanged": true
+    "resume_preferences_unchanged": true,
+    "same_left_fade_observed_over_actual_artwork_and_native_video": {
+      "preview-artwork.png": {
+        "native_left_sample_pixels_black": true,
+        "native_right_has_visible_artwork_or_video": true
+      },
+      "preview-video.png": {
+        "native_left_sample_pixels_black": true,
+        "native_right_has_visible_artwork_or_video": true
+      },
+      "preview-artwork-restored.png": {
+        "native_left_sample_pixels_black": true,
+        "native_right_has_visible_artwork_or_video": true
+      }
+    },
+    "real_same_title_metadata_handoff_observed": true
+  },
+  "hero_branding_check": {
+    "release": "0.1.15-private",
+    "source": "real public selected-title metadata, transparent provider PNGs and native Android TV screenshot pixels",
+    "credentials_used": false,
+    "onn_device_tested": false,
+    "native_left_hero_black": true,
+    "native_right_hero_matches_undimmed_source": true,
+    "right_pixel_mean_channel_difference": 0,
+    "transparent_png_decoded": true,
+    "logo_ink_width": 2000,
+    "logo_ink_height": 549,
+    "real_missing_titleLogo_uses_original_text": true,
+    "return_to_same_title_uses_decoded_cache": true,
+    "selection_change_cancels_old_logo_operation": true,
+    "context_clear_drops_logo_and_shared_metadata": true,
+    "resume_preferences_unchanged": true,
+    "native_logo_pixels_match_actual_provider_png": true,
+    "native_logo_sample_pixels": 2682,
+    "native_logo_mean_channel_difference": 1.8658960974397216,
+    "logo_pixel_method": "actual screenshot compared with independently fetched selected public title PNG; opaque logo interior over black background; no simulated provider response"
+  },
+  "hero_preservation_check": {
+    "release": "0.1.15-private",
+    "baseline_commit": "aa2bc70772ab926748ec0cee4a339376112d02a6",
+    "unchanged_production_files": [
+      "PrimePlayer.java",
+      "AndroidPlaybackCapabilities.java",
+      "Diagnostics.java",
+      "ReportProvider.java",
+      "Artwork.java",
+      "TitleArt.java",
+      "ProfileService.java",
+      "ResumeStore.java",
+      "HeroPreview.java",
+      "PreviewPlayer.java",
+      "WatchlistService.java",
+      "MenuBrowser.java",
+      "MenuPreloader.java"
+    ],
+    "original_report_view_save_share_block_exact": true,
+    "full_feature_metadata_prs_manifest_license_http_rules_exact": true,
+    "preview_player_sound_first_frame_and_resume_isolation_exact": true,
+    "preview_metadata_change_only": "five-second same-title metadata handoff with optional logo lookup; full feature reads bypass it",
+    "profile_resume_and_watchlist_services_exact": true,
+    "all_original_assets_exact": 92,
+    "method": "source and original asset bytes against delivered 0.1.14; actual native checks reported separately"
   },
   "catalog_state_check": {
-    "release": "0.1.14-private",
+    "release": "0.1.15-private",
     "source": "actual public Amazon pages and production TV remote navigation",
     "credentials_used": false,
     "onn_device_tested": false,

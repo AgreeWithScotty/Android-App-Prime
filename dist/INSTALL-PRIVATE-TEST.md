@@ -6,7 +6,30 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.14-private
+## Current update: 0.1.15-private
+
+Hero titles now use Amazon's own transparent **Title Art** when the selected
+title supplies it. Artwork is optional: nine of sixteen public detail pages in
+the observed sample supplied a separate titleLogo, while the basic catalog
+response supplied none. This is a sample, not whole-catalog coverage. A delayed,
+cancellable lookup enriches the selected title; the current SMooth Prime text
+stays visible while loading or if artwork is absent, refused or invalid. Logos
+retain their original colors and proportions and fit within the hero title area.
+Card names and season/episode labels remain readable text.
+
+The hero now has a black left side fading smoothly into the brighter image or
+video on the right, plus the existing bottom fade and a shallow navigation fade.
+The same layer remains over a browsing preview; artwork stays until the first
+native frame and previews retain sound. No player, controls, resume or original
+diagnostic viewer/save/share behavior was changed. Logo and short metadata caches
+are cleared at account/profile boundaries. Full feature playback reads stay fresh.
+
+Real public metadata/transparent PNGs and native TV screenshot pixels verified
+logo rendering, missing-logo fallback, selection cancellation and undimmed right
+artwork. Actual audible preview, movie controls/resume and original separate-app
+report saving checks passed. These are emulator checks, not an ONN certification.
+
+## Existing catalog behavior
 
 Movies and TV keep independent browsing positions while the app is open. Switch
 to Watchlist or another menu, then return: the same genre, selected program,
@@ -160,10 +183,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 15. Keep the working sign-in data.
+unchanged, and the version code increases to 16. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.14.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.14-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.15.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.15-source.zip)
 
 ## Branches
 
@@ -177,7 +200,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.14.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.15.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
@@ -220,6 +243,17 @@ player substitution, or hidden quality retry.
 
 ## Evidence and limits
 
+`evidence/hero-branding-check.json` records real public metadata/PNG decoding and
+actual native pixels: black left edge, right artwork equal to the undimmed image,
+missing-logo text, cache reuse, selection cancellation and context clearing.
+`evidence/title-logo-provenance.json` records official Amazon artwork guidance and
+the limited public availability sample. `hero-title-logo.png` and
+`hero-title-text-fallback.png` are actual native renders. The first screenshot
+connection failed on a shared emulator; the final checks passed on a separate
+read-only instance with isolated storage.
+`evidence/hero-preservation-check.json` records unchanged player/control/DRM,
+profiles/resume/Watchlist, original report block and all 92 existing asset files.
+The preview-only metadata handoff does not change the full feature request path.
 `evidence/hero-preview-check.json` records actual provider trailer video/audio
 decoding, first-frame artwork handoff, unchanged card pixels, cancellation,
 natural completion and unchanged resume storage on the private TV emulator.
@@ -315,7 +349,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.14.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.15.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

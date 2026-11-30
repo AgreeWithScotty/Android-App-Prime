@@ -1,0 +1,226 @@
+{
+  "release": "0.1.15-private",
+  "verified_client_date": "2026-11-29",
+  "official_sources": [
+    "https://videocentral.amazon.com/support/enhanced-experience-artwork-specifications",
+    "https://videocentral.amazon.com/support/pvu-enhanced-experience-artwork-specifications?language=en_US"
+  ],
+  "provider_name": "Title Art",
+  "provider_role": "selected body.atf.state.detail.headerDetail[pageTitleId].images.titleLogo",
+  "selection": "only the selected title header or its own catalog image role; never titleshot, an unrelated card, a parent season or an invented URL",
+  "format": "actual transparent PNG, original colors and aspect ratio, transparent padding trimmed for fit",
+  "availability": {
+    "authenticated_request": false,
+    "catalog_titles": 140,
+    "catalog_titles_with_declared_logo": 0,
+    "detail_sample_titles": 16,
+    "details_with_declared_logo": 9,
+    "sample": [
+      {
+        "sample_ordinal": 0,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 2000,
+        "logo_height": 555,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 798281
+      },
+      {
+        "sample_ordinal": 1,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 1220,
+        "logo_height": 501,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 1020594
+      },
+      {
+        "sample_ordinal": 2,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": false,
+        "selected_header_title_art_roles": [
+          "titleshot"
+        ]
+      },
+      {
+        "sample_ordinal": 3,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": false,
+        "selected_header_title_art_roles": [
+          "titleshot"
+        ]
+      },
+      {
+        "sample_ordinal": 4,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 1000,
+        "logo_height": 400,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 536310
+      },
+      {
+        "sample_ordinal": 5,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 2000,
+        "logo_height": 468,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 39190
+      },
+      {
+        "sample_ordinal": 6,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 4320,
+        "logo_height": 1300,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 83678
+      },
+      {
+        "sample_ordinal": 7,
+        "type": "movie",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": false,
+        "selected_header_title_art_roles": [
+          "titleshot"
+        ]
+      },
+      {
+        "sample_ordinal": 8,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 1000,
+        "logo_height": 400,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 37514
+      },
+      {
+        "sample_ordinal": 9,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 1000,
+        "logo_height": 400,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 18542
+      },
+      {
+        "sample_ordinal": 10,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 1000,
+        "logo_height": 400,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 80976
+      },
+      {
+        "sample_ordinal": 11,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": false,
+        "selected_header_title_art_roles": [
+          "titleshot"
+        ]
+      },
+      {
+        "sample_ordinal": 12,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": false,
+        "selected_header_title_art_roles": [
+          "titleshot"
+        ]
+      },
+      {
+        "sample_ordinal": 13,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": false,
+        "selected_header_title_art_roles": [
+          "titleshot"
+        ]
+      },
+      {
+        "sample_ordinal": 14,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": false,
+        "selected_header_title_art_roles": [
+          "titleshot"
+        ]
+      },
+      {
+        "sample_ordinal": 15,
+        "type": "tvshow",
+        "catalog_logo_present": false,
+        "selected_header_logo_present": true,
+        "selected_header_title_art_roles": [
+          "titleLogo",
+          "titleshot"
+        ],
+        "logo_width": 1000,
+        "logo_height": 400,
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "logo_bytes": 54324
+      }
+    ]
+  },
+  "sample_limit": "one credential-free public catalog and sixteen title-detail responses; not a claim about the whole catalog or every country/account",
+  "runtime": "500ms dwell, one cancellable metadata/image worker, background PNG decode/alpha bounds, bounded 12MiB bitmap cache and five-minute URL/absence cache; profile/sign-in/out clears context",
+  "metadata_sharing": "five-second one-title memory handoff with preview only, validated original/redirect title identity; full feature path always retains its original fresh read",
+  "fallback": "original SMooth Prime title renderer during loading, absence or metadata/image/decode failure",
+  "diagnostics": "metadata structure/selected header, request status/redacted route/timing, decode dimensions/transparency, rendering mode, explicit success/failure/cancel; no account/title identity or credential values",
+  "hero_fade": "black left side fading to transparent at x1700 over both artwork and native video; existing bottom vignette, shallow top-navigation fade; foreground cards and labels remain above it",
+  "credentials_used": false
+}

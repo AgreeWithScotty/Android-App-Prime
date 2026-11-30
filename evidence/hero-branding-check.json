@@ -1,0 +1,21 @@
+{
+  "release": "0.1.15-private",
+  "source": "real public selected-title metadata, transparent provider PNGs and native Android TV screenshot pixels",
+  "credentials_used": false,
+  "onn_device_tested": false,
+  "native_left_hero_black": true,
+  "native_right_hero_matches_undimmed_source": true,
+  "right_pixel_mean_channel_difference": 0,
+  "transparent_png_decoded": true,
+  "logo_ink_width": 2000,
+  "logo_ink_height": 549,
+  "real_missing_titleLogo_uses_original_text": true,
+  "return_to_same_title_uses_decoded_cache": true,
+  "selection_change_cancels_old_logo_operation": true,
+  "context_clear_drops_logo_and_shared_metadata": true,
+  "resume_preferences_unchanged": true,
+  "native_logo_pixels_match_actual_provider_png": true,
+  "native_logo_sample_pixels": 2682,
+  "native_logo_mean_channel_difference": 1.8658960974397216,
+  "logo_pixel_method": "actual screenshot compared with independently fetched selected public title PNG; opaque logo interior over black background; no simulated provider response"
+}

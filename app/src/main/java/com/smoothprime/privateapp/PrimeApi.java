@@ -28,6 +28,7 @@ final class PrimeApi {
     private final Context context;
     volatile Account account;
     final ProfileService profiles;
+    final SelectedTitleMetadata selectedMetadata;
     record Reply(byte[] body,String address,int status,String contentType) { String text(){return new String(body,StandardCharsets.UTF_8);} }
     record Account(String market,String base,String endpoint,boolean global) {}
     record Catalog(List<ProviderDocuments.Title> titles,String next,boolean verified) {}
@@ -42,6 +43,7 @@ final class PrimeApi {
         this.context=context;this.log=log;this.userAgent=userAgent;preferences=context.getSharedPreferences("account",Context.MODE_PRIVATE);
         String saved=preferences.getString("device","");if(saved.isEmpty()){saved=UUID.randomUUID().toString().replace("-","");preferences.edit().putString("device",saved).apply();}deviceId=saved;log.secret(deviceId);
         profiles=new ProfileService(context,this);
+        selectedMetadata=new SelectedTitleMetadata(this);
     }
     static boolean validHttps(String address){
         try{URI u=new URI(address);return "https".equals(u.getScheme())&&u.getHost()!=null&&u.getRawUserInfo()==null&&(u.getPort()==-1||u.getPort()==443)&&!address.contains("\\")&&!Pattern.compile("[\\p{Cntrl} ]").matcher(address).find();}

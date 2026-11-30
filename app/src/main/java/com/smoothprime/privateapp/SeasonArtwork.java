@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /** Artwork belongs to a declared season, never to the first unrelated detail node. */
 final class SeasonArtwork {
-    private record Art(String image,String hero,String plot,String year) {}
+    private record Art(String image,String hero,String plot,String year,String logo) {}
     private final PrimeApi api;
     private final ExecutorService workers=Executors.newFixedThreadPool(3);
     private final Map<String,Art> cache=new ConcurrentHashMap<>();
@@ -27,7 +27,7 @@ final class SeasonArtwork {
                 JSONObject value=map==null?null:map.optJSONObject(id);if(value!=null)for(Iterator<String> keys=value.keys();keys.hasNext();){String key=keys.next();Diagnostics.put(record,key,value.opt(key));}
             }
             String image=image(record,"packshot","landscape","covershot","thumbnail"),hero=image(record,"heroshot","hero","covershot","background","backdrop");
-            return image.isEmpty()&&hero.isEmpty()?null:new Art(image.isEmpty()?hero:image,hero,ProviderDocuments.first(record,"synopsis","plot","description"),ProviderDocuments.first(record,"releaseYear","year"));
+            return image.isEmpty()&&hero.isEmpty()?null:new Art(image.isEmpty()?hero:image,hero,ProviderDocuments.first(record,"synopsis","plot","description"),ProviderDocuments.first(record,"releaseYear","year"),MenuDocuments.logo(record));
         }return null;
     }
     private static String image(JSONObject record,String... roles){JSONObject images=record.optJSONObject("images");if(images==null)return "";for(String role:roles){String value=ProviderDocuments.image(images.opt(role),new String[]{},0);if(!value.isEmpty())return value;}return "";}
@@ -36,7 +36,7 @@ final class SeasonArtwork {
             return Diagnostics.object("main_state",true,"compact_identity_matches",own!=null&&season.id().equals(own.optString("compactGTI")),"own_season_list_entries",seasons==null?0:seasons.length(),"own_header",header!=null,"image_roles",roles,"document",doc.facts());
         }return Diagnostics.object("main_state",false,"document",doc.facts());
     }
-    private static ProviderDocuments.Title apply(ProviderDocuments.Title season,Art art){return art==null?season:new ProviderDocuments.Title(season.id(),season.name(),season.detail(),art.image(),art.hero(),art.plot(),season.type(),art.year());}
+    private static ProviderDocuments.Title apply(ProviderDocuments.Title season,Art art){return art==null?season:new ProviderDocuments.Title(season.id(),season.name(),season.detail(),art.image(),art.hero(),art.plot(),season.type(),art.year(),art.logo());}
     List<ProviderDocuments.Title> resolve(List<ProviderDocuments.Title> seasons,ProviderDocuments current,Diagnostics.Operation op)throws Exception{
         long token=generation.get();List<Future<ProviderDocuments.Title>> pending=new ArrayList<>();
         try{

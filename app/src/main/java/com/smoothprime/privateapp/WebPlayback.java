@@ -41,7 +41,7 @@ final class WebPlayback {
     PrimeApi.Playback preparePreview(Diagnostics.Operation op)throws Exception{
         preview=true;log.secret(selected.id());
         if(!PrimeApi.website(selected.detail())||!Objects.equals(ProviderDocuments.id(selected.detail()),selected.id()))throw new IOException("Preview title address does not match its provider identity");
-        PrimeApi.Reply detail=api.request(selected.detail(),null,PrimeApi.headers("Accept","application/json","X-Requested-With","XMLHttpRequest"),"preview_title_metadata",op,8*1024*1024);
+        PrimeApi.Reply detail=api.selectedMetadata.read(selected,op,"preview_title_metadata");
         if(!Objects.equals(ProviderDocuments.id(detail.address()),selected.id()))throw new IOException("Preview metadata redirected away from the selected title");
         ProviderDocuments documents=new ProviderDocuments(detail.text());if(documents.signInForm)throw new PrimeApi.SignInRequired();
         ProviderDocuments.Preview clip=documents.preview();

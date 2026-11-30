@@ -10,7 +10,9 @@ final class ProviderDocuments {
     record Located(JSONObject value,List<Object> path) {}
     record Feature(String title,String envelope,boolean canonicalAlias,String identityBinding,int ordinal,int candidates) {}
     record Preview(String title,String envelope,String binding) {}
-    record Title(String id,String name,String detail,String image,String hero,String plot,String type,String year) {}
+    record Title(String id,String name,String detail,String image,String hero,String plot,String type,String year,String logo) {
+        Title(String id,String name,String detail,String image,String hero,String plot,String type,String year){this(id,name,detail,image,hero,plot,type,year,"");}
+    }
     final List<JSONObject> nodes=new ArrayList<>();
     final List<Located> locations=new ArrayList<>();
     int scripts,parseFailures; boolean truncated, signedIn, signInForm;

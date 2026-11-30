@@ -1,12 +1,12 @@
 {
-  "release": "0.1.14-private",
+  "release": "0.1.15-private",
   "source": "real provider-declared autoplay hero clip and native Android TV rendering",
   "credentials_used": false,
   "onn_device_tested": false,
   "provider_preview_binding": "selected_page_trailer_action",
   "artwork_visible_during_dwell": true,
   "dedicated_hero_envelope_distinct_from_feature": true,
-  "native_audio_output_buffers": 169,
+  "native_audio_output_buffers": 139,
   "catalog_thumbnail_pixels_unchanged_during_video": true,
   "actual_prs_and_native_decoded_preview": true,
   "artwork_handoff_after_first_frame": true,
@@ -17,5 +17,20 @@
   "account_dialog_releases_preview": true,
   "natural_clip_end_restores_artwork": true,
   "background_releases_preview": true,
-  "resume_preferences_unchanged": true
+  "resume_preferences_unchanged": true,
+  "same_left_fade_observed_over_actual_artwork_and_native_video": {
+    "preview-artwork.png": {
+      "native_left_sample_pixels_black": true,
+      "native_right_has_visible_artwork_or_video": true
+    },
+    "preview-video.png": {
+      "native_left_sample_pixels_black": true,
+      "native_right_has_visible_artwork_or_video": true
+    },
+    "preview-artwork-restored.png": {
+      "native_left_sample_pixels_black": true,
+      "native_right_has_visible_artwork_or_video": true
+    }
+  },
+  "real_same_title_metadata_handoff_observed": true
 }

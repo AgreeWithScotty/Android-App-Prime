@@ -1,0 +1,26 @@
+{
+  "release": "0.1.15-private",
+  "baseline_commit": "aa2bc70772ab926748ec0cee4a339376112d02a6",
+  "unchanged_production_files": [
+    "PrimePlayer.java",
+    "AndroidPlaybackCapabilities.java",
+    "Diagnostics.java",
+    "ReportProvider.java",
+    "Artwork.java",
+    "TitleArt.java",
+    "ProfileService.java",
+    "ResumeStore.java",
+    "HeroPreview.java",
+    "PreviewPlayer.java",
+    "WatchlistService.java",
+    "MenuBrowser.java",
+    "MenuPreloader.java"
+  ],
+  "original_report_view_save_share_block_exact": true,
+  "full_feature_metadata_prs_manifest_license_http_rules_exact": true,
+  "preview_player_sound_first_frame_and_resume_isolation_exact": true,
+  "preview_metadata_change_only": "five-second same-title metadata handoff with optional logo lookup; full feature reads bypass it",
+  "profile_resume_and_watchlist_services_exact": true,
+  "all_original_assets_exact": 92,
+  "method": "source and original asset bytes against delivered 0.1.14; actual native checks reported separately"
+}

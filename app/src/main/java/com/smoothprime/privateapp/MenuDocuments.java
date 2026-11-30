@@ -52,6 +52,7 @@ final class MenuDocuments {
         if(image.isEmpty())for(String key:new String[]{"image","imageUrl","artwork"}){image=ProviderDocuments.image(node.opt(key),new String[]{},0);if(!image.isEmpty())break;}
         return image;
     }
+    static String logo(JSONObject node){JSONObject images=node.optJSONObject("images");return images==null?"":ProviderDocuments.image(images.opt("titleLogo"),new String[]{},0);}
     static boolean prime(JSONObject node){
         JSONObject cues=node.optJSONObject("entitlementCues");if(cues==null)cues=new JSONObject();
         boolean explicit=false;
@@ -78,7 +79,7 @@ final class MenuDocuments {
             String type=kind(ProviderDocuments.first(node,"titleType","entityType","contentType","catalogType","mediaType"));
             if(name.isEmpty()||!Arrays.asList("movie","tvshow","season","episode","video","live","shortfilm","short film","educational").contains(type)||primeOnly&&!prime(node)||menu==0&&!type.equals("movie")||menu==1&&!Arrays.asList("tvshow","season","episode").contains(type))continue;
             String image=image(node,false);if(image.isEmpty())continue;
-            ProviderDocuments.Title card=new ProviderDocuments.Title(id,name,address,image,image(node,true),ProviderDocuments.first(node,"synopsis","plot","description","shortSynopsis"),type,ProviderDocuments.first(node,"releaseYear","year"));
+            ProviderDocuments.Title card=new ProviderDocuments.Title(id,name,address,image,image(node,true),ProviderDocuments.first(node,"synopsis","plot","description","shortSynopsis"),type,ProviderDocuments.first(node,"releaseYear","year"),logo(node));
             ProviderDocuments.Title old=result.get(id);if(old==null||card.plot().length()>old.plot().length())result.put(id,card);
         }return new ArrayList<>(result.values());
     }

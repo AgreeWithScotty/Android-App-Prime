@@ -15,6 +15,10 @@ final class PrimeView extends View {
     private final Artwork artwork;
     private final TitleArt titleArt;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+    private final Paint heroFade=new Paint();
+    private final Paint navigationFade=new Paint();
+    private final RectF logoBounds=new RectF();
+    TitleLogos logos;
     private final Map<String,Bitmap> assets=new HashMap<>();
     private final Map<String,Typeface> fonts=new HashMap<>();
     private final JSONObject genreType;
@@ -33,6 +37,8 @@ final class PrimeView extends View {
     private static final float[] NAV_X={470,610,690,900,1010,1185,1315},NAV_W={130,70,200,100,165,120,140};
     PrimeView(Context context,Artwork artwork,Actions actions){
         super(context);this.artwork=artwork;this.actions=actions;setFocusable(true);setFocusableInTouchMode(true);setContentDescription("SMooth Prime catalog. Use direction keys to browse, select to play, and Menu for account and diagnostics.");
+        heroFade.setShader(new LinearGradient(0,0,1700,0,new int[]{0xFF000000,0xFF000000,0xE8000000,0x80000000,0x00000000},new float[]{0,.28f,.58f,.80f,1},Shader.TileMode.CLAMP));
+        navigationFade.setShader(new LinearGradient(0,0,0,150,0xDD000000,0x00000000,Shader.TileMode.CLAMP));
         try{titleArt=new TitleArt(context);}catch(Exception e){throw new IllegalStateException("Bundled title artwork is invalid",e);}
         try{genreType=MenuBrowser.asset(context,"genre-type.json").getJSONObject("titles");}catch(Exception e){throw new IllegalStateException("Bundled genre artwork is invalid",e);}
         for(String file:new String[]{"Inter-Regular.ttf","Inter-Medium.ttf","Inter-Bold.ttf","BebasNeue-Regular.ttf"})fonts.put(file,Typeface.createFromAsset(context.getAssets(),"fonts/"+file));
@@ -52,9 +58,12 @@ final class PrimeView extends View {
             ProviderDocuments.Title item=titles.get(selected);
             Bitmap hero=artwork.get(item.hero().isEmpty()?item.image():item.hero(),this::invalidate);
             if(hero!=null&&!video)bitmap(canvas,hero,0,0,1920,720,255,true);
-            rect(canvas,0,0,1920,720,0x99000000);asset(canvas,"vignette.png",0,420,1920,320,255,false);rect(canvas,0,680,1920,400,Color.BLACK);
-            titleArt.draw(canvas,item.name(),72,148);if(titleArt.animated())postInvalidateDelayed(200);
-            String meta=String.join("   ",nonempty(item.year(),readableType(item.type())));
+            canvas.drawRect(0,0,1920,720,heroFade);canvas.drawRect(0,0,1920,150,navigationFade);asset(canvas,"vignette.png",0,420,1920,320,255,false);rect(canvas,0,680,1920,400,Color.BLACK);
+            TitleLogos.Graphic logo=logos==null?null:logos.graphic(item);
+            if(logo!=null){Rect ink=logo.ink();float ratio=Math.min(1000f/ink.width(),240f/ink.height()),w=ink.width()*ratio,h=ink.height()*ratio;logoBounds.set(76,148+(240-h)/2,76+w,148+(240+h)/2);paint.setColor(Color.WHITE);paint.setAlpha(255);canvas.drawBitmap(logo.bitmap(),ink,logoBounds,paint);}
+            else {titleArt.draw(canvas,item.name(),72,148);if(titleArt.animated())postInvalidateDelayed(200);}
+            if(logos!=null)logos.rendered(item,logos.url(item),logo!=null);
+            String meta=String.join("   ",nonempty(item.year(),readableType(item.type()),logo!=null&&Arrays.asList("season","episode").contains(item.type())?item.name():""));
             text(canvas,meta,76,424,1200,36,"medium",0xFFD5DAE0,1,22);
             text(canvas,item.plot(),76,468,1080,156,"regular",0xFFE6E8EB,4,24);
             text(canvas,section,76,648,1160,28,"medium",0xFFB7BEC6,1,15);
