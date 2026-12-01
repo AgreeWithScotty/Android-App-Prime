@@ -6,6 +6,7 @@ import android.os.*;
 import android.view.KeyEvent;
 import android.view.accessibility.*;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.io.*;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
@@ -50,7 +51,10 @@ final class MainMenuCheck {
             await("all_startup_menus_terminal",()->((MenuPreloader)read(preloaderField)).pending()==0,45000);
             MenuPreloader preload=ui(()->(MenuPreloader)read(preloaderField));require(preload.entries()==7);for(int i=0;i<7;i++)require(preload.peek(i)!=null);
             Diagnostics.put(facts,"all_seven_menu_roots_preloaded_before_navigation",true);Diagnostics.put(facts,"search_form_prepared_at_startup",true);Diagnostics.put(facts,"public_root_cache_pages",5);Diagnostics.put(facts,"signed_out_account_roots_ready",2);Diagnostics.put(facts,"in_app_splash_rendering_removed",true);
-            key(KeyEvent.KEYCODE_DPAD_DOWN);key(KeyEvent.KEYCODE_DPAD_RIGHT);int genre=ui(()->scene().selected);require(genre==1);screenshot("menu-movies.png");
+            JSONArray genreNames=ui(()->{JSONArray names=new JSONArray();for(ProviderDocuments.Title item:scene().titles)names.put(item.name());return names;});Diagnostics.put(facts,"actual_public_genre_order",genreNames);
+            int genre=ui(()->{for(int i=0;i<scene().titles.size();i++)if(scene().titles.get(i).name().equals("Action & adventure"))return i;return -1;});require(genre>0&&ui(()->scene().selected==0));
+            Diagnostics.put(facts,"movie_genre_fixture","Action & adventure");Diagnostics.put(facts,"movie_genre_fixture_index",genre);Diagnostics.put(facts,"genre_fixture_selected_by_name",true);
+            key(KeyEvent.KEYCODE_DPAD_DOWN);for(int i=0;i<genre;i++)key(KeyEvent.KEYCODE_DPAD_RIGHT);require(ui(()->scene().selected==genre));screenshot("menu-movies.png");
             key(KeyEvent.KEYCODE_DPAD_CENTER);ready("titles");require(ui(()->page().primeOnly()&&scene().titles.stream().allMatch(t->t.type().equals("movie"))));Diagnostics.put(facts,"prime_movie_cards",ui(()->scene().titles.size()));
             if(ui(()->page().next()!=null)){
                 int before=ui(()->scene().titles.size());ui(()->{scene().selected=before-1;scene().top=false;return null;});key(KeyEvent.KEYCODE_DPAD_RIGHT);await("actual_next_movie_page",()->!scene().busy&&scene().titles.size()>before,45000);

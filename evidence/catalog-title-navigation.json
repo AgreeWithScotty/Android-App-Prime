@@ -1,13 +1,13 @@
 {
-  "release": "0.1.15-private",
-  "real_catalog_cards_checked": 164,
+  "release": "0.1.16-private",
+  "real_catalog_cards_checked": 98,
   "paths_repeating_host": 0,
   "catalog_selected_page_checks": [
     {
       "http_status": 200,
       "selected_title_identity_retained": true,
       "provider_document": {
-        "json_nodes": 2562,
+        "json_nodes": 1289,
         "scripts": 0,
         "script_decode_failures": 0,
         "traversal_limited": false,
@@ -19,7 +19,7 @@
       "http_status": 200,
       "selected_title_identity_retained": true,
       "provider_document": {
-        "json_nodes": 1174,
+        "json_nodes": 1466,
         "scripts": 0,
         "script_decode_failures": 0,
         "traversal_limited": false,
@@ -31,7 +31,7 @@
       "http_status": 200,
       "selected_title_identity_retained": true,
       "provider_document": {
-        "json_nodes": 1735,
+        "json_nodes": 1191,
         "scripts": 0,
         "script_decode_failures": 0,
         "traversal_limited": false,

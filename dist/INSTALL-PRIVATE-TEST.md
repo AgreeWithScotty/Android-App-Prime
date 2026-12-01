@@ -6,28 +6,37 @@ when that repository is public. This does not authorize a release-branch upload,
 public release-channel promotion, or a ScottyWins update. The Kodi application
 and its existing repairs are unchanged. Local signing keys remain excluded.
 
-## Current update: 0.1.15-private
+## Current update: 0.1.16-private
 
-Hero titles now use Amazon's own transparent **Title Art** when the selected
-title supplies it. Artwork is optional: nine of sixteen public detail pages in
-the observed sample supplied a separate titleLogo, while the basic catalog
-response supplied none. This is a sample, not whole-catalog coverage. A delayed,
-cancellable lookup enriches the selected title; the current SMooth Prime text
-stays visible while loading or if artwork is absent, refused or invalid. Logos
-retain their original colors and proportions and fit within the hero title area.
-Card names and season/episode labels remain readable text.
+Hero artwork and browsing previews occupy a **1280 x 720 panel on the right** of
+the 1920 x 1080 scene. The left 640 pixels are a black text column. A narrow
+96-pixel fade blends only the picture's left edge into that column. The image is
+fitted into the panel, and the native video surface matches the source's display
+aspect ratio with no cropped zoom. Other aspect ratios receive black bars.
+The shallow top and bottom fades stay at the panel's edges.
 
-The hero now has a black left side fading smoothly into the brighter image or
-video on the right, plus the existing bottom fade and a shallow navigation fade.
-The same layer remains over a browsing preview; artwork stays until the first
-native frame and previews retain sound. No player, controls, resume or original
-diagnostic viewer/save/share behavior was changed. Logo and short metadata caches
-are cleared at account/profile boundaries. Full feature playback reads stay fresh.
+Program titles without a logo use smaller original SMooth Prime glyphs: primary
+cap height **56**, continuation **28**, previously 100/50. Wrapping is confined
+to the left column, with a 176-pixel title block. Logos also fit this column and
+keep their original proportions. Metadata and synopsis stay beside the picture.
+The compact style shares the existing glyph bitmap; it does not load a second
+copy or change genre cards, navigation or card text sizes.
 
-Real public metadata/transparent PNGs and native TV screenshot pixels verified
-logo rendering, missing-logo fallback, selection cancellation and undimmed right
-artwork. Actual audible preview, movie controls/resume and original separate-app
-report saving checks passed. These are emulator checks, not an ONN certification.
+Amazon's optional transparent Title Art is still used when supplied. The
+previous limited public sample found logos on 9 of 16 selected detail pages;
+this is not whole-catalog or regional/account coverage. Text remains during
+loading or when a logo is absent or fails. The original hero artwork stays until
+the first native preview frame. Previews retain sound and stop on navigation,
+dialogs, feature playback or backgrounding.
+
+Real provider images/PNG logos, native screenshot pixels, actual decoded video
+dimensions and the physical SurfaceView bounds verified this layout. Native
+fallback glyph ink measured 57 pixels versus 101 in 0.1.15. Original diagnostic
+viewer/Save/share was checked separately. The full movie player and resume code
+remain exact versus 0.1.15; the historical public movie fixture did not expose
+its previously accepted feature envelope, so their runtime checks could not be
+repeated. See `feature-regression-limitation.json`; no replacement stream was used.
+These are emulator checks; no physical ONN certification is claimed.
 
 ## Existing catalog behavior
 
@@ -155,9 +164,10 @@ media Stop and native media-session Stop do the same.
 
 ![Actual TV-emulator controls without the on-screen Stop button](evidence/player-controls.png)
 
-The user confirmed stream playback on the ONN with 0.1.5. The current controls
-were exercised using real public-provider DRM playback and actual Android key
-events on the emulator; ONN control testing remains separate.
+The user confirmed stream playback on the ONN with 0.1.5. These controls were
+exercised in 0.1.15 using real public-provider DRM playback and actual Android
+keys on the emulator. Their production code is unchanged in 0.1.16; the old
+public feature fixture is currently unavailable. ONN control testing is separate.
 
 Catalog title links that start with a provider hostname without a scheme now
 resolve to that hostname over HTTPS. HTML-escaped ampersands in those links are
@@ -183,10 +193,10 @@ capabilities directly and uses native Media3/MediaSession controls. See
 [Android playback decision](ANDROID_PLAYBACK_DECISION.md) for the platform choices.
 
 Install this APK **over the existing app**. The package ID and signing key are
-unchanged, and the version code increases to 16. Keep the working sign-in data.
+unchanged, and the version code increases to 17. Keep the working sign-in data.
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.15.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.15-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.16.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.16-source.zip)
 
 ## Branches
 
@@ -200,7 +210,7 @@ The existing **Update repository** Actions workflow runs manually. Its stable do
 
 ## Install and try it
 
-1. Copy `SmoothPrime-Android-Private-0.1.15.apk` to the ONN using your existing
+1. Copy `SmoothPrime-Android-Private-0.1.16.apk` to the ONN using your existing
    local file-transfer method. Open it with a file manager and allow that file
    manager to install unknown apps if Android requests it. Install the APK.
 2. Open **SMooth Prime Private**. Movies starts with genre choices. Use
@@ -243,17 +253,24 @@ player substitution, or hidden quality retry.
 
 ## Evidence and limits
 
-`evidence/hero-branding-check.json` records real public metadata/PNG decoding and
-actual native pixels: black left edge, right artwork equal to the undimmed image,
-missing-logo text, cache reuse, selection cancellation and context clearing.
-`evidence/title-logo-provenance.json` records official Amazon artwork guidance and
-the limited public availability sample. `hero-title-logo.png` and
-`hero-title-text-fallback.png` are actual native renders. The first screenshot
-connection failed on a shared emulator; the final checks passed on a separate
-read-only instance with isolated storage.
-`evidence/hero-preservation-check.json` records unchanged player/control/DRM,
-profiles/resume/Watchlist, original report block and all 92 existing asset files.
-The preview-only metadata handoff does not change the full feature request path.
+`evidence/hero-layout-check.json` records the actual right-panel image fit,
+96-pixel edge blend, unchanged image pixels beyond that edge, real source-matched
+native preview surface without cropped zoom, sound and smaller glyph pixels.
+`evidence/hero-branding-check.json` records real selected PNG/absence, cache and
+selection cancellation. `hero-title-logo.png`, `hero-title-text-fallback.png` and
+`preview-video.png` are actual native renders. No simulated provider was used.
+`evidence/hero-layout-preservation-check.json` compares the delivered 0.1.15
+source: full feature player/request/DRM/controls/resume, profile/Watchlist,
+original diagnostic block and all 92 existing assets remain exact. Preview
+transport, DRM, audio, first-frame handoff and shutdown are unchanged; its
+viewport/surface sizing and geometry diagnostics are the intended changes.
+The older hero-preservation evidence is historical for 0.1.15.
+`evidence/feature-regression-limitation.json` records the current HTTP 200 selected
+metadata/feature-parser failure before movie resources. The previous successful
+full movie/remote/resume checks are preserved at commit
+`b70b6c3911baf1902c5f43ce73eff8f020de4951`. Current preview video/audio is verified;
+this does not establish signed-in full movie playback on the ONN.
+
 `evidence/hero-preview-check.json` records actual provider trailer video/audio
 decoding, first-frame artwork handoff, unchanged card pixels, cancellation,
 natural completion and unchanged resume storage on the private TV emulator.
@@ -288,11 +305,13 @@ the actual loading and empty-section screens without a branded splash.
 The adjacent menu screenshots are actual emulator renders. In Progress and
 Watchlist account contents still need a signed-in ONN run; the credential-free
 check verifies their separate sign-in state without claiming account access.
-`evidence/resume-playback-check.json` records actual streamed-video checkpoints,
-on-disk persistence, resumption after a force-stopped process, title isolation,
-and clearing the position after the stream actually ends.
+`evidence/resume-playback-check.json` records the current verification limit and
+points to the successful 0.1.15 streamed-video checkpoint, disk persistence,
+force-stop resume, title isolation and natural-completion checks in Git history.
 `evidence/resume-report-export-check.json` records the current build's original
-attachment export, including the resume events, read by a separate Android app.
+complete attachment export read by a separate Android app. It includes the actual
+preview/layout/navigation events and failures; movie/resume events were not
+generated because that fixture was unavailable.
 Compiler, Android lint, APK signature and contents
 checks are recorded in `evidence/package-validation.json` when packaged.
 
@@ -302,10 +321,12 @@ The user reports successful ONN playback with 0.1.5. HD/UHD quality and the
 updated controls and resume behavior still require an ONN run. Public provider/emulator checks are identified separately and do not
 establish protected playback on the user's account.
 
-The updated native path obtained an actual provider manifest and Widevine license,
-loaded DRM keys, and rendered the first video frame for a public feature on the
-credential-free emulator. See `evidence/public-playback-contract.json`. This is an
-L3 emulator result; signed-in ONN L1 playback and HD/UHD remain unverified.
+The 0.1.15 native path obtained an actual provider manifest and Widevine license,
+loaded DRM keys and rendered a public feature on the credential-free L3 emulator.
+That evidence is preserved at commit `b70b6c3911baf1902c5f43ce73eff8f020de4951`.
+The current `evidence/public-playback-contract.json` records the unavailable
+feature fixture; current preview decoding is recorded separately. Signed-in ONN
+L1 playback and HD/UHD remain unverified.
 
 Reports contain release/environment, run/operation/attempt IDs, stages, timings,
 HTTP status, redacted destinations/redirects, parser structure, safe server error
@@ -320,7 +341,7 @@ are present; a visitor cookie alone is insufficient.
 The maintainer version metadata is saved in `evidence/versions.json` and its
 adjacent original metadata files. This build targets the newest published stable
 AGP/Media3/Gradle and SDK platform found there on November 27, 2026. AGP, Media3 and Gradle were reverified against
-maintainer metadata on November 28; see `evidence/updated-version-verification.json`. Java 17
+maintainer metadata on November 30; see `evidence/updated-version-verification.json`. Java 17
 source compatibility preserves older Android TV support; the available local
 JDK 21 runs the build and is not represented as a newly verified JDK release.
 
@@ -349,7 +370,7 @@ release APK; the emulator uses a separate debug build and check APK.
 Optional installation through an already authorized ADB connection:
 
 ```powershell
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.15.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.16.apk
 ```
 
 No Android device is automatically paired or connected, and no remote device is

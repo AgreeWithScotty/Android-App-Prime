@@ -2,49 +2,39 @@
   "credentials_used": false,
   "authenticated_playback_verified": false,
   "selected_title_source": "previous_real_public_provider_link",
-  "resources_obtained": true,
-  "manifest_is_exact_provider_url": true,
-  "measured_security_level": "L3",
-  "native_first_frame_rendered": true,
-  "native_playback_check_timed_out": false,
-  "tv_remote_controls": {
-    "release": "0.1.15-private",
-    "source": "real public provider feature on isolated Android TV emulator",
-    "credentials_used": false,
-    "onn_remote_tested": false,
-    "first_video_frame": true,
-    "initial_controls_visible": true,
-    "center_pauses_with_initial_controls_visible": true,
-    "center_resumes_with_controls_visible": true,
-    "center_pauses_and_shows_controls": true,
-    "center_resumes": true,
-    "held_center_pauses_once": true,
-    "dedicated_pause": true,
-    "visible_right_skip_ms": 15000,
-    "visible_left_skip_ms": -15000,
-    "hidden_right_skip_ms": 15000,
-    "hidden_left_skip_ms": -15000,
-    "dedicated_forward_skip_ms": 15000,
-    "dedicated_back_skip_ms": -15000,
-    "held_direction_repeats_fifteen_second_skips": true,
-    "seeking_keeps_paused_state": true,
-    "center_resumes_immediately_after_skipping": true,
-    "center_pauses_with_timeline_focused": true,
-    "skipping_while_playing_keeps_playing": true,
-    "center_pauses_immediately_after_skipping": true,
-    "dedicated_play": true,
-    "up_reveals_without_pausing": true,
-    "on_screen_stop_button_removed": true,
-    "back_releases_player_and_returns_catalog": true,
-    "playback_back_does_not_exit_application": true,
-    "media_stop_releases_player_and_returns_catalog": true,
-    "session_stop_releases_player_and_returns_catalog": true
+  "resources_obtained": false,
+  "exception": {
+    "chain": [
+      {
+        "type": "java.io.IOException",
+        "locations": [
+          {
+            "class": "com.smoothprime.privateapp.ProviderDocuments",
+            "method": "feature",
+            "line": 75
+          },
+          {
+            "class": "com.smoothprime.privateapp.WebPlayback",
+            "method": "prepare",
+            "line": 32
+          },
+          {
+            "class": "com.smoothprime.privateapp.PrimeApi",
+            "method": "prepare",
+            "line": 135
+          },
+          {
+            "class": "com.smoothprime.privateapp.DeviceCheck",
+            "method": "onStart",
+            "line": 65
+          }
+        ]
+      }
+    ]
   },
-  "release": "0.1.15-private",
-  "observed_utc": "2026-11-30T04:24:43.472200+00:00",
-  "widevine_license_received": true,
-  "native_drm_keys_loaded": true,
-  "playback_endpoint_hosts": [
-    "atv-ps.primevideo.com"
-  ]
+  "release": "0.1.16-private",
+  "status": "unavailable_before_playback_resources",
+  "native_first_frame_rendered": false,
+  "previous_successful_baseline_commit": "b70b6c3911baf1902c5f43ce73eff8f020de4951",
+  "feature_code_unchanged": true
 }

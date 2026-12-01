@@ -1,0 +1,45 @@
+{
+  "release": "0.1.16-private",
+  "source": "actual compiled native TV scene and real provider PNG/video; source/viewport aspect and screenshot comparisons",
+  "hero_layout": {
+    "revision": "right_16_9_edge_fade_v1",
+    "scene_width": 1920,
+    "scene_height": 1080,
+    "media_left": 640,
+    "media_width": 1280,
+    "media_height": 720,
+    "left_edge_fade_width": 96,
+    "media_scaling": "aspect_fit_no_crop",
+    "text_width": 536,
+    "fallback_primary_cap": 56,
+    "fallback_secondary_cap": 28,
+    "fallback_title_height": 176
+  },
+  "right_panel_image_fit_verified": true,
+  "narrow_edge_mean_channel_difference": 0.8624338624338624,
+  "undimmed_image_beyond_edge_mean_channel_difference": 0.49382716049382713,
+  "native_logo_pixel_samples": 1815,
+  "native_logo_mean_channel_difference": 4.85564738292011,
+  "fallback_native_ink_height_before": 101,
+  "fallback_native_ink_height_after": 57,
+  "fallback_reuses_original_glyph_bitmap": true,
+  "native_video_viewport_and_source_aspect_verified": true,
+  "native_video_scaling_fit_without_crop": true,
+  "preview_has_sound": true,
+  "real_screen_observations": {
+    "preview-artwork.png": {
+      "black_column_before_media_left": true,
+      "right_panel_artwork_or_video_visible_beyond_edge": true
+    },
+    "preview-video.png": {
+      "black_column_before_media_left": true,
+      "right_panel_artwork_or_video_visible_beyond_edge": true
+    },
+    "preview-artwork-restored.png": {
+      "black_column_before_media_left": true,
+      "right_panel_artwork_or_video_visible_beyond_edge": true
+    }
+  },
+  "onn_device_tested": false,
+  "credentials_used": false
+}

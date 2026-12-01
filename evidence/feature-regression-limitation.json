@@ -1,0 +1,78 @@
+{
+  "release": "0.1.16-private",
+  "source": "actual native request for the historical credential-free feature fixture",
+  "status": "unavailable_before_playback_resources",
+  "http_status": 200,
+  "selected_title_metadata_route": [
+    {
+      "route": {
+        "scheme": "https",
+        "host": "www.primevideo.com",
+        "path": "/detail/[redacted]",
+        "query_fields": [],
+        "other_query_fields": 0
+      },
+      "http_status": 200
+    }
+  ],
+  "feature_parser_facts": {
+    "document": {
+      "json_nodes": 2285,
+      "scripts": 0,
+      "script_decode_failures": 0,
+      "traversal_limited": false,
+      "signed_in_navigation": false,
+      "password_form": false
+    },
+    "feature_structure": {
+      "envelope_nodes": 3,
+      "feature_nodes": 2,
+      "primary_action_nodes": 2,
+      "exact_playback_ids": 0,
+      "canonical_main_page_aliases": 0
+    },
+    "exception": {
+      "chain": [
+        {
+          "type": "java.io.IOException",
+          "locations": [
+            {
+              "class": "com.smoothprime.privateapp.ProviderDocuments",
+              "method": "feature",
+              "line": 75
+            },
+            {
+              "class": "com.smoothprime.privateapp.WebPlayback",
+              "method": "prepare",
+              "line": 32
+            },
+            {
+              "class": "com.smoothprime.privateapp.PrimeApi",
+              "method": "prepare",
+              "line": 135
+            },
+            {
+              "class": "com.smoothprime.privateapp.DeviceCheck",
+              "method": "onStart",
+              "line": 65
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "resources_obtained": false,
+  "native_movie_first_frame_verified": false,
+  "movie_controls_and_resume_repeated": false,
+  "production_feature_request_player_controls_and_resume_unchanged": true,
+  "previous_successful_baseline_commit": "b70b6c3911baf1902c5f43ce73eff8f020de4951",
+  "previous_successful_baseline_files": [
+    "evidence/public-playback-contract.json",
+    "evidence/tv-remote-controls.json",
+    "evidence/resume-playback-check.json"
+  ],
+  "current_preview_video_audio_and_geometry_verified": true,
+  "credentials_used": false,
+  "onn_device_tested": false,
+  "scope_note": "The current selected metadata did not expose the previously accepted feature envelope. No substitute title or preview was passed to the movie player, no saved sign-in was used, and no production feature/parser/player changes were made for this UI update."
+}

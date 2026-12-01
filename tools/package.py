@@ -55,6 +55,8 @@ def main():
     evidence_names+=('hero-preview-check.json','preview-protocol-provenance.json','preview-preservation-check.json','preview-artwork.png','preview-video.png','preview-artwork-restored.png')
     evidence_names+=('catalog-state-check.json','catalog-preservation-check.json','genre-artwork-check.json','genre-artwork-grid.png','watchlist-action-check.json','menu-tv-restored.png','season-artwork.png','watchlist-options.png')
     evidence_names+=('hero-branding-check.json','hero-preservation-check.json','title-logo-provenance.json','hero-title-logo.png','hero-title-text-fallback.png')
+    evidence_names+=('hero-layout-check.json','hero-layout-preservation-check.json')
+    evidence_names+=('feature-regression-limitation.json',)
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -72,6 +74,9 @@ def main():
         'hero_preview_check':json.loads((EVIDENCE/'hero-preview-check.json').read_text()) if (EVIDENCE/'hero-preview-check.json').exists() else None,
         'hero_branding_check':json.loads((EVIDENCE/'hero-branding-check.json').read_text()) if (EVIDENCE/'hero-branding-check.json').exists() else None,
         'hero_preservation_check':json.loads((EVIDENCE/'hero-preservation-check.json').read_text()) if (EVIDENCE/'hero-preservation-check.json').exists() else None,
+        'hero_layout_check':json.loads((EVIDENCE/'hero-layout-check.json').read_text()) if (EVIDENCE/'hero-layout-check.json').exists() else None,
+        'hero_layout_preservation_check':json.loads((EVIDENCE/'hero-layout-preservation-check.json').read_text()) if (EVIDENCE/'hero-layout-preservation-check.json').exists() else None,
+        'feature_regression_limitation':json.loads((EVIDENCE/'feature-regression-limitation.json').read_text()) if (EVIDENCE/'feature-regression-limitation.json').exists() else None,
         'catalog_state_check':json.loads((EVIDENCE/'catalog-state-check.json').read_text()) if (EVIDENCE/'catalog-state-check.json').exists() else None,
         'genre_artwork_check':json.loads((EVIDENCE/'genre-artwork-check.json').read_text()) if (EVIDENCE/'genre-artwork-check.json').exists() else None,
         'watchlist_action_check':json.loads((EVIDENCE/'watchlist-action-check.json').read_text()) if (EVIDENCE/'watchlist-action-check.json').exists() else None,

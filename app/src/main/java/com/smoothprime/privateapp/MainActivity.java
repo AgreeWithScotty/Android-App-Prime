@@ -69,7 +69,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         String agent=WebSettings.getDefaultUserAgent(this);
         api=new PrimeApi(this,log,agent);browser=new MenuBrowser(this,api);artwork=new Artwork(api);scene=new PrimeView(this,artwork,this);root.addView(scene,match());scene.requestFocus();
         previews=new HeroPreview(api,scene,root);
-        logos=new TitleLogos(api,scene::invalidate);scene.logos=logos;
+        logos=new TitleLogos(api,scene::invalidate);scene.logos=logos;scene.diagnostics=log;
         watchlists=new WatchlistService(api);
         preloader=new MenuPreloader(browser,log,this::preloadChanged);scene.section="MOVIES";scene.message="";scene.preloading=true;scene.profileName=api.profiles.label();
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);

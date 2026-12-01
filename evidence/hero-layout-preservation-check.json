@@ -1,0 +1,31 @@
+{
+  "release": "0.1.16-private",
+  "baseline_commit": "b70b6c3911baf1902c5f43ce73eff8f020de4951",
+  "unchanged_production_files": [
+    "PrimePlayer.java",
+    "PrimeApi.java",
+    "WebPlayback.java",
+    "ProviderDocuments.java",
+    "AndroidPlaybackCapabilities.java",
+    "Diagnostics.java",
+    "ReportProvider.java",
+    "Artwork.java",
+    "ProfileService.java",
+    "ResumeStore.java",
+    "HeroPreview.java",
+    "WatchlistService.java",
+    "MenuBrowser.java",
+    "MenuPreloader.java",
+    "MenuDocuments.java",
+    "SeasonArtwork.java",
+    "TitleLogos.java",
+    "SelectedTitleMetadata.java"
+  ],
+  "original_report_view_save_share_block_exact": true,
+  "full_feature_player_request_manifest_license_controls_resume_exact": true,
+  "preview_drm_transport_audio_first_frame_shutdown_resume_isolation_exact": true,
+  "preview_changes": "right 1280x720 viewport; child surface fits actual video display aspect; SCALE_TO_FIT, geometry diagnostics; no cropped zoom",
+  "fallback_changes": "same bundled glyph bitmap shared with original renderer; compact primary56/secondary28, own column width/height; original section style defaults retained",
+  "all_original_assets_exact": 92,
+  "method": "source and asset comparison against delivered 0.1.15; real native screenshot/video checks recorded separately"
+}

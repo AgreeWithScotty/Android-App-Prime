@@ -27,6 +27,8 @@ final class PreviewPlayer {
     private final Callback callback;
     private final FrameLayout root;
     private final FrameLayout viewport;
+    private final SurfaceView surface;
+    private float videoAspect=16f/9;
     final ExoPlayer player;
     private boolean closed,rendered;
     private final View.OnLayoutChangeListener layout=(v,l,t,r,b,ol,ot,or,ob)->place();
@@ -57,13 +59,13 @@ final class PreviewPlayer {
         player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT,true).setMaxVideoSize(1280,720).build());
         // Sound starts with the first video frame; Android manages audio focus.
         player.setVolume(0);player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),true);player.setHandleAudioBecomingNoisy(true);player.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF);
-        viewport=new FrameLayout(context);viewport.setClipChildren(true);viewport.setFocusable(false);viewport.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        viewport=new FrameLayout(context);viewport.setBackgroundColor(android.graphics.Color.BLACK);viewport.setClipChildren(true);viewport.setFocusable(false);viewport.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         // Keep the native surface inside the hero bounds. Enlarging a SurfaceView
         // for zoom can punch through sibling cards on TV even with parent clipping.
-        SurfaceView surface=new SurfaceView(context);surface.setFocusable(false);viewport.addView(surface,new FrameLayout.LayoutParams(-1,-1));root.addView(viewport,0,new FrameLayout.LayoutParams(1,1));root.addOnLayoutChangeListener(layout);place();player.setVideoSurfaceView(surface);player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
+        surface=new SurfaceView(context);surface.setFocusable(false);viewport.addView(surface,new FrameLayout.LayoutParams(1,1,Gravity.CENTER));root.addView(viewport,0,new FrameLayout.LayoutParams(1,1));root.addOnLayoutChangeListener(layout);place();player.setVideoSurfaceView(surface);player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
         player.addListener(new Player.Listener(){
             @Override public void onRenderedFirstFrame(){if(closed||rendered)return;rendered=true;player.setVolume(1);log.event("preview_first_frame","preview_rendering","success",op,Diagnostics.object("startup_ms",SystemClock.elapsedRealtime()-op.started,"muted",player.getVolume()==0,"audio_track_disabled",false,"artwork_retained_until_frame",true));callback.firstFrame();}
-            @Override public void onVideoSizeChanged(VideoSize size){log.event("preview_video_size","preview_rendering","observed",op,Diagnostics.object("width",size.width,"height",size.height,"hero_surface_bounded",true));}
+            @Override public void onVideoSizeChanged(VideoSize size){float aspect=size.height>0?size.width*size.pixelWidthHeightRatio/size.height:0;if(Float.isFinite(aspect)&&aspect>0)videoAspect=aspect;place();log.event("preview_video_size","preview_rendering","observed",op,Diagnostics.object("width",size.width,"height",size.height,"pixel_aspect_ratio",size.pixelWidthHeightRatio,"hero_surface_bounded",true,"display_aspect_ratio",videoAspect,"scaling","aspect_fit_no_crop"));}
             @Override public void onPlaybackStateChanged(int state){if(!closed){log.event("preview_player_state","preview_rendering","observed",op,Diagnostics.object("state",state));if(state==Player.STATE_ENDED)callback.finished();}}
             @Override public void onPlayerError(PlaybackException error){if(!closed){log.event("preview_player_error","preview_rendering","failure",op,Diagnostics.object("error_code",error.getErrorCodeName(),"exception",Diagnostics.exception(error)));callback.failed(error);}}
         });
@@ -75,7 +77,13 @@ final class PreviewPlayer {
         });
     }
     void start(){player.setMediaItem(new MediaItem.Builder().setUri(selected.manifest()).setMimeType(MimeTypes.APPLICATION_MPD).setDrmConfiguration(new MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).build()).build());player.prepare();player.play();log.event("preview_player_prepared","preview_rendering","started",op,Diagnostics.object("sound_enabled",true,"audio_starts_with_first_frame",true,"media_session",false,"resume_writes",false,"max_width",1280,"max_height",720));}
-    private void place(){float scale=Math.min(root.getWidth()/1920f,root.getHeight()/1080f);FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)viewport.getLayoutParams();int w=Math.round(1920*scale),h=Math.round(720*scale),x=Math.round((root.getWidth()-1920*scale)/2),y=Math.round((root.getHeight()-1080*scale)/2);if(p.width==w&&p.height==h&&p.leftMargin==x&&p.topMargin==y)return;p.width=w;p.height=h;p.leftMargin=x;p.topMargin=y;viewport.setLayoutParams(p);}
+    private void place(){
+        float scale=Math.min(root.getWidth()/1920f,root.getHeight()/1080f);int w=Math.max(1,Math.round(HeroLayout.WIDTH*scale)),h=Math.max(1,Math.round(HeroLayout.HEIGHT*scale)),x=Math.round((root.getWidth()-1920*scale)/2+HeroLayout.LEFT*scale),y=Math.round((root.getHeight()-1080*scale)/2);
+        FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)viewport.getLayoutParams();boolean moved=p.width!=w||p.height!=h||p.leftMargin!=x||p.topMargin!=y;if(moved){p.width=w;p.height=h;p.leftMargin=x;p.topMargin=y;viewport.setLayoutParams(p);}
+        int sw=w,sh=Math.max(1,Math.round(w/videoAspect));if(sh>h){sh=h;sw=Math.max(1,Math.round(h*videoAspect));}
+        FrameLayout.LayoutParams content=(FrameLayout.LayoutParams)surface.getLayoutParams();boolean fitted=content.width!=sw||content.height!=sh;if(fitted){content.width=sw;content.height=sh;content.gravity=Gravity.CENTER;surface.setLayoutParams(content);}
+        if(moved||fitted)log.event("preview_surface_layout","preview_rendering","success",op,Diagnostics.object("viewport_left",x,"viewport_top",y,"viewport_width",w,"viewport_height",h,"surface_width",sw,"surface_height",sh,"display_aspect_ratio",videoAspect,"scaling","aspect_fit_no_crop","surface_bounded",sw<=w&&sh<=h,"edge_fade_scene_pixels",HeroLayout.EDGE));
+    }
     void close(){if(closed)return;closed=true;long begin=SystemClock.elapsedRealtime();root.removeOnLayoutChangeListener(layout);try{player.release();}catch(Exception e){log.event("preview_release","preview_shutdown","failure",op,Diagnostics.exception(e));}finally{root.removeView(viewport);selected.session().close();log.event("preview_released","preview_shutdown","success",op,Diagnostics.object("first_frame",rendered,"duration_ms",SystemClock.elapsedRealtime()-begin,"resume_written",false));}}
     private static MediaDrmCallbackException drmFailure(String address,Exception error){Uri uri=Uri.parse(PrimeApi.validHttps(address)?address:"https://invalid.local/");return new MediaDrmCallbackException(new DataSpec(uri),uri,Collections.emptyMap(),0,error);}
     private final class Transport implements DataSource.Factory {
