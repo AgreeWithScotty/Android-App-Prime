@@ -1,10 +1,13 @@
 {
-  "release": "0.1.16-private",
-  "verified_in_this_build": false,
-  "status": "not_repeated_due_to_unavailable_public_feature_fixture",
-  "resume_and_full_player_source_exact": true,
-  "previous_successful_baseline_commit": "b70b6c3911baf1902c5f43ce73eff8f020de4951",
-  "previous_successful_baseline_file": "evidence/resume-playback-check.json",
+  "release": "0.1.17-private",
+  "real_public_feature_native_resume_position_rendered": true,
+  "actual_rendered_position_ms": 45141,
+  "actual_checkpoint_survived_force_stop_and_process_restart": true,
+  "native_resume_start_over_back_cancel_retry_verified": true,
+  "legacy_host_migration_and_local_profile_isolation_verified": true,
+  "cloud_positive_position_response_from_account_verified": false,
+  "positive_cloud_input_scope": "modified public metadata for parser/UI regression only",
   "credentials_used": false,
-  "onn_device_tested": false
+  "physical_onn_tested": false,
+  "source": "cloud-resume-check.json"
 }

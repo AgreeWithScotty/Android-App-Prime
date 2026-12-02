@@ -1,0 +1,33 @@
+{
+  "verified_utc": "2026-12-02T04:13:56.866282+00:00",
+  "metadata_source": "actual public selected-title detail AJAX response, verified without credentials; production lookup uses the existing app cookie transport",
+  "field": "body.atf.state.action.atf[pageTitleId].primaryActions[].payload.playback.resumeTime",
+  "binding": "selected compactGTI or exact canonical ID identifies its own state.self record; the page primary Feature playbackID must match that canonical record; movie/episode/video only, including an episode explicitly represented on a season page",
+  "excludes": [
+    "secondary actions",
+    "trailers",
+    "live material",
+    "season/show collection and sibling episode progress"
+  ],
+  "provider_unit": "seconds",
+  "native_media3_unit": "milliseconds",
+  "conversion": 1000,
+  "proof": [
+    {
+      "url": "https://m.media-amazon.com/images/S/sash/psDpvU0ryxsj3jm.js?DVWebClient_page-detail.7924e9b7.js",
+      "sha256": "b964d0e2037ae7bb59ee3c4eccbb9d75b8a1fa7dab7a1a28202080f6b3b2f92f",
+      "observed_mapping": [
+        "resumeTime to contentConfig.position unchanged",
+        "adapter calls DP(Number(position))",
+        "DP exports x; x multiplies seconds by 1000"
+      ]
+    },
+    {
+      "url": "https://cloudfront.xp-assets.aiv-cdn.net/family/web/ATVWebPlayerSDK-1.0/wave3/ATVWebPlayerSDK.js",
+      "sha256": "51a16bae4c8e566c45a6db37d1983860c3137e46d47c9bda13c71c663fdedcda",
+      "observed_mapping": "SDK contentConfig.position is startPositionMs"
+    }
+  ],
+  "signed_in_cloud_positive_response_verified": false,
+  "no_saved_credentials_used": true
+}

@@ -45,6 +45,8 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private TitleLogos logos;
     private WatchlistService watchlists;
     private AlertDialog titleDialog;
+    private ResumeService resumes;
+    private AlertDialog resumeDialog;
     private String next="",catalogEntry="https://www.primevideo.com/storefront";
     private String exportedReport="";
     private int epoch;
@@ -71,6 +73,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         previews=new HeroPreview(api,scene,root);
         logos=new TitleLogos(api,scene::invalidate);scene.logos=logos;scene.diagnostics=log;
         watchlists=new WatchlistService(api);
+        resumes=new ResumeService(this,api);
         preloader=new MenuPreloader(browser,log,this::preloadChanged);scene.section="MOVIES";scene.message="";scene.preloading=true;scene.profileName=api.profiles.label();
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
         Thread.UncaughtExceptionHandler previous=Thread.getDefaultUncaughtExceptionHandler();
@@ -84,7 +87,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     }
     private FrameLayout.LayoutParams match(){return new FrameLayout.LayoutParams(-1,-1);}
     private Diagnostics.Operation begin(String kind){cancel("superseded");Diagnostics.Operation op=new Diagnostics.Operation(kind);active=op;scene.busy=true;scene.invalidate();log.event("operation_started",kind,"started",op,Diagnostics.object());return op;}
-    private void cancel(String reason){if(previews!=null)previews.stop(reason);if(logos!=null)logos.stop(reason);if(active!=null){active.cancel();active.finish(log,"cancelled",Diagnostics.object("reason",reason));active=null;}scene.busy=false;}
+    private void cancel(String reason){closeResumePrompt(reason);if(previews!=null)previews.stop(reason);if(logos!=null)logos.stop(reason);if(active!=null){active.cancel();active.finish(log,"cancelled",Diagnostics.object("reason",reason));active=null;}scene.busy=false;}
     private boolean current(Diagnostics.Operation op,int generation){return !destroyed&&op==active&&!op.cancelled.get()&&generation==epoch;}
     private void fail(Diagnostics.Operation op,Throwable error,int generation){
         log.event("operation_error",op.kind,op.cancelled.get()?"cancelled":"failure",op,Diagnostics.exception(error));
@@ -252,7 +255,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private void closeTitleOptions(){if(titleDialog!=null){AlertDialog dialog=titleDialog;titleDialog=null;dialog.dismiss();if(active!=null&&active.kind.startsWith("watchlist_"))cancel("watchlist_options_closed");}}
     private void refreshPreview(){
         if(previews==null)return;
-        if(destroyed||backgrounded||profileBusy||portal!=null||playback!=null||scene.busy||!hasWindowFocus()||scene.titles.isEmpty()||scene.layout.equals("genres")||scene.layout.equals("services")){logos.stop("browse_inactive");previews.stop("browse_inactive");return;}
+        if(destroyed||backgrounded||profileBusy||portal!=null||playback!=null||resumeDialog!=null||active!=null||scene.busy||!hasWindowFocus()||scene.titles.isEmpty()||scene.layout.equals("genres")||scene.layout.equals("services")){logos.stop("browse_inactive");previews.stop("browse_inactive");return;}
         ProviderDocuments.Title title=scene.titles.get(scene.selected);logos.focus(title);
         if(scene.top)previews.stop("menu_focused");else previews.focus(title);
     }
@@ -382,14 +385,37 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         if(Arrays.asList("season","series","show","tvshow").contains(kind)){
             new AlertDialog.Builder(this).setTitle(title.name()).setMessage("This first playback test supports directly playable titles. Select a movie or an individual episode.").setPositiveButton("OK",null).show();return;
         }
-        Diagnostics.Operation op=begin("playback");int generation=epoch;scene.message="Preparing playback…";scene.invalidate();
-        worker.submit(()->{try{PrimeApi.Playback selected=api.prepare(title,op);op.check();main.post(()->{
+        Diagnostics.Operation op=begin("playback");readResume(title,op,epoch);
+    }
+    private void readResume(ProviderDocuments.Title title,Diagnostics.Operation op,int generation){
+        scene.busy=true;scene.message="Checking saved progress…";scene.invalidate();
+        worker.submit(()->{try{ResumeService.Plan plan=resumes.read(title,op);op.check();main.post(()->{
             if(!current(op,generation))return;
-            try{openPlayback(selected,op);}
-            catch(Exception error){stopPlayer("failure");fail(op,error,generation);}
-        });}catch(Exception e){fail(op,e,generation);}});
+            if(plan.cloudAvailable()&&plan.choices().isEmpty()){preparePlayback(title,plan.scope(),0,"beginning",op,generation);return;}
+            scene.busy=false;scene.message="";scene.invalidate();
+            resumeDialog=ResumePrompt.show(this,title.name(),plan,log,op,choice->{resumeDialog=null;if(current(op,generation))preparePlayback(title,plan.scope(),choice.positionMs(),choice.source(),op,generation);},
+                ()->{resumeDialog=null;if(current(op,generation))readResume(title,op,generation);},()->{resumeDialog=null;if(current(op,generation)){log.event("resume_choice","playback_resume","cancelled",op,Diagnostics.object("bookmarks_changed",false));cancel("resume_choice_cancelled");scene.message="";scene.invalidate();scene.requestFocus();}});
+        });}catch(Exception error){fail(op,error,generation);}});
+    }
+    private void preparePlayback(ProviderDocuments.Title title,String scope,long position,String source,Diagnostics.Operation op,int generation){
+        scene.busy=true;scene.message="Preparing playback…";scene.invalidate();
+        worker.submit(()->{PrimeApi.Playback selected=null;try{
+            resumes.checkScope(scope,op);selected=api.prepare(title,op);resumes.checkScope(scope,op);PrimeApi.Playback ready=selected;
+            main.post(()->{
+                if(!current(op,generation)){ready.session().close();return;}
+                try{resumes.checkScope(scope,op);log.event("resume_handoff","playback_resume","success",op,Diagnostics.object("source",source,"position_ms",position,"profile_unchanged",true));openPlayback(ready,op,position);}
+                catch(Exception error){ready.session().close();stopPlayer("failure");fail(op,error,generation);}
+            });
+        }catch(Exception error){if(selected!=null)selected.session().close();fail(op,error,generation);}});
+    }
+    private void closeResumePrompt(String reason){
+        if(resumeDialog==null)return;AlertDialog dialog=resumeDialog;resumeDialog=null;dialog.setOnCancelListener(null);dialog.dismiss();
+        log.event("resume_choice","playback_resume","cancelled",active,Diagnostics.object("reason",reason,"bookmarks_changed",false));
     }
     void openPlayback(PrimeApi.Playback selected,Diagnostics.Operation op){
+        openPlayback(selected,op,null);
+    }
+    private void openPlayback(PrimeApi.Playback selected,Diagnostics.Operation op,Long position){
         previews.stop("feature_playback");
         logos.stop("feature_playback");
         if(active!=null&&active!=op)cancel("playback_started");active=op;pendingMenu=-1;pendingReturn=null;
@@ -397,7 +423,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
             @Override public void failed(Throwable error){stopPlayer("failure");scene.message=message(error);scene.invalidate();showError(error);}
             @Override public void ended(){stopPlayer("success");}
             @Override public void stopped(){stopPlayer("cancelled");}
-        });playback.open(selected,root);scene.busy=false;scene.message="";
+        });if(position==null)playback.open(selected,root);else playback.open(selected,root,position);scene.busy=false;scene.message="";
     }
     private void stopPlayer(String outcome){if(playback!=null){playback.close(outcome);playback=null;active=null;scene.busy=false;scene.message="";scene.invalidate();scene.requestFocus();if(page!=null&&page.kind().equals("progress"))main.post(()->{if(!destroyed&&!isFinishing()&&hasWindowFocus()&&playback==null&&portal==null&&page!=null&&page.kind().equals("progress"))reloadMenu();});}}
     // API 33+ Back stays with the registered system dispatcher. Older TV key
@@ -436,6 +462,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     }
     private void back(){
         previews.stop("back_navigation");
+        if(resumeDialog!=null){resumeDialog.cancel();return;}
         if(profileBusy){profileBusy=false;epoch++;cancel("profile_user_back");api.profiles.invalidate(true);scene.profileName="";preloader.reset(scene.signedIn);showMenu(wantedMenu,false);return;}
         if(portal!=null||playback!=null||active!=null||!browseBack.isEmpty()||!scene.top)clearExitPrompt("cancelled","back_navigation");
         if(portal!=null){closePortal(true);preloader.reset(scene.signedIn);showMenu(wantedMenu,false);return;}

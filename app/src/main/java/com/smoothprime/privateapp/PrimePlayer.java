@@ -54,8 +54,11 @@ final class PrimePlayer {
     }};
     PrimePlayer(Context context,PrimeApi api,Diagnostics.Operation op,Callback callback){this.context=context;this.api=api;this.log=api.log;this.op=op;this.callback=callback;this.resumes=new ResumeStore(context,log);}
     void open(PrimeApi.Playback selected,ViewGroup root){
-        playbackSession=selected;
-        ResumeStore.Bookmark bookmark=resumes.load(selected.title(),op);resumePositionMs=bookmark==null?0:bookmark.positionMs();
+        ResumeStore.Bookmark bookmark=resumes.load(selected.title(),op);open(selected,root,bookmark==null?0:bookmark.positionMs());
+    }
+    void open(PrimeApi.Playback selected,ViewGroup root,long startPositionMs){
+        if(startPositionMs<0)throw new IllegalArgumentException("Invalid playback start position");
+        playbackSession=selected;resumePositionMs=startPositionMs;
         MediaDrmCallback license=new MediaDrmCallback(){
             @Override public MediaDrmCallback.Response executeProvisionRequest(UUID uuid,ExoMediaDrm.ProvisionRequest request)throws MediaDrmCallbackException{
                 // Provision only through the exact default URL declared by Android's installed Widevine CDM.

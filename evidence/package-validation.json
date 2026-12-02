@@ -1,11 +1,11 @@
 {
   "scope": "main/testing test artifacts only; no release or ScottyWins promotion",
-  "app_version": "0.1.16-private",
-  "version_code": 17,
+  "app_version": "0.1.17-private",
+  "version_code": 18,
   "apk": {
-    "name": "SmoothPrime-Android-Private-0.1.16.apk",
-    "bytes": 7086304,
-    "sha256": "ad135c93a1e2d20686cf80c2d23eda25478944ca39ac16045cbc5a17975535ae",
+    "name": "SmoothPrime-Android-Private-0.1.17.apk",
+    "bytes": 7094464,
+    "sha256": "1cc7bc794162c03fa089f2b784d8eb8b7d58b089664f0fcc73f42dcfc01897bc",
     "signature_verified": true,
     "same_signing_identity_as_0_1_0": true,
     "debuggable": false,
@@ -56,9 +56,9 @@
     "first_public_title": "Madden"
   },
   "release_smoke": {
-    "release": "0.1.16",
+    "release": "0.1.17",
     "signed_release_install": true,
-    "upgrade_from_0_1_15_without_uninstall": true,
+    "upgrade_from_0_1_16_without_uninstall": true,
     "release_launch": "success",
     "complete_report_view_opened": true,
     "previous_report_history_retained": true,
@@ -67,28 +67,29 @@
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 46426,
+      "bytes": 46425,
       "declared_bytes_match": true,
       "valid_json_lines": 105,
-      "release": "0.1.16-private",
+      "release": "0.1.17-private",
       "read_permission_granted": true,
-      "sha256": "c8ac196331bca21fcedf353ea86e36695832b751e4bac6e8b6ba06a80faae89c"
+      "sha256": "b05663fecee6ee54d0af72f85c5466969fe9097e6be86da59f2d5ea5d578cdb8"
     },
     "cold_launch_output": [
       "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
       "Status: ok",
       "LaunchState: COLD",
       "Activity: com.smoothprime.privateapp/.MainActivity",
-      "TotalTime: 526",
-      "WaitTime: 539",
+      "TotalTime: 435",
+      "WaitTime: 448",
       "Complete"
     ],
     "emulator": "Android TV API 36 x86_64",
     "account_sign_in_verified": false,
     "onn_device_tested": false,
-    "real_public_stream_remote_controls_and_resume_verified_in_debug_build": false,
-    "actual_preview_video_and_sound_verified_in_debug_build": true,
-    "full_feature_fixture_unavailable_before_resources": true
+    "real_public_stream_remote_controls_and_resume_verified_in_debug_build": true,
+    "actual_preview_video_and_sound_verified_in_debug_build": false,
+    "full_feature_fixture_unavailable_before_resources": false,
+    "signed_in_cloud_positive_position_verified": false
   },
   "sign_in_form_check": {
     "amazon_sign_in_page_opened": true,
@@ -101,44 +102,18 @@
     "crash_log_empty": true
   },
   "public_playback_contract": {
+    "release": "0.1.17-private",
     "credentials_used": false,
-    "authenticated_playback_verified": false,
-    "selected_title_source": "previous_real_public_provider_link",
-    "resources_obtained": false,
-    "exception": {
-      "chain": [
-        {
-          "type": "java.io.IOException",
-          "locations": [
-            {
-              "class": "com.smoothprime.privateapp.ProviderDocuments",
-              "method": "feature",
-              "line": 75
-            },
-            {
-              "class": "com.smoothprime.privateapp.WebPlayback",
-              "method": "prepare",
-              "line": 32
-            },
-            {
-              "class": "com.smoothprime.privateapp.PrimeApi",
-              "method": "prepare",
-              "line": 135
-            },
-            {
-              "class": "com.smoothprime.privateapp.DeviceCheck",
-              "method": "onStart",
-              "line": 65
-            }
-          ]
-        }
-      ]
-    },
-    "release": "0.1.16-private",
-    "status": "unavailable_before_playback_resources",
-    "native_first_frame_rendered": false,
-    "previous_successful_baseline_commit": "b70b6c3911baf1902c5f43ce73eff8f020de4951",
-    "feature_code_unchanged": true
+    "source": "individual episode detail link declared in actual public Amazon metadata",
+    "resources_obtained": true,
+    "manifest_is_exact_provider_url": true,
+    "drm_keys_loaded": true,
+    "native_first_frame_rendered": true,
+    "explicit_resume_position_ms": 45141,
+    "tv_remote_pause_15s_seek_back_stop_verified": true,
+    "signed_in_account_playback_verified": false,
+    "physical_onn_tested": false,
+    "production_feature_parser_and_request_protocol_unchanged": true
   },
   "report_export_verification": {
     "scope": "Actual signed original APK and corrected APK, real Android SEND/content-provider/read grant and separate-UID receiver file save on isolated TV emulator; not an ONN transfer claim",
@@ -206,45 +181,115 @@
     "session_stop_releases_player_and_returns_catalog": true
   },
   "resume_playback_check": {
-    "release": "0.1.16-private",
-    "verified_in_this_build": false,
-    "status": "not_repeated_due_to_unavailable_public_feature_fixture",
-    "resume_and_full_player_source_exact": true,
-    "previous_successful_baseline_commit": "b70b6c3911baf1902c5f43ce73eff8f020de4951",
-    "previous_successful_baseline_file": "evidence/resume-playback-check.json",
+    "release": "0.1.17-private",
+    "real_public_feature_native_resume_position_rendered": true,
+    "actual_rendered_position_ms": 45141,
+    "actual_checkpoint_survived_force_stop_and_process_restart": true,
+    "native_resume_start_over_back_cancel_retry_verified": true,
+    "legacy_host_migration_and_local_profile_isolation_verified": true,
+    "cloud_positive_position_response_from_account_verified": false,
+    "positive_cloud_input_scope": "modified public metadata for parser/UI regression only",
     "credentials_used": false,
-    "onn_device_tested": false
+    "physical_onn_tested": false,
+    "source": "cloud-resume-check.json"
   },
   "resume_report_export_check": {
-    "release": "0.1.16-private",
-    "scope": "original Settings Save action and actual SEND/content-provider permission, separate-UID attachment read and file save on isolated TV emulator",
+    "release": "0.1.17-private",
+    "scope": "original Settings Save, SEND URI/read grant and actual separate-UID attachment read/file save on task-owned TV emulator",
     "credentials_used": false,
     "onn_transfer_tested": false,
     "receipt": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 681652,
+      "bytes": 147384,
       "declared_bytes_match": true,
-      "valid_json_lines": 1310,
-      "release": "0.1.16-private",
+      "valid_json_lines": 305,
+      "release": "0.1.17-private",
       "read_permission_granted": true,
-      "sha256": "27df92081668f8f1d2337aad4c907468fca763abbf06587d73c3ed92c99ffbc2"
+      "sha256": "927ed836d0e6565cbb5fbe5c8302f46259c47bae2407458a2a624bc8a2d93e65"
     },
-    "complete_report_includes_resume_events": false,
-    "complete_report_includes_remote_button_events": false,
-    "complete_report_includes_main_menu_events": true,
-    "complete_report_includes_preload_events": true,
-    "complete_report_includes_back_exit_events": true,
-    "complete_report_includes_preview_events": true,
-    "complete_report_includes_navigation_and_season_and_title_options_events": true,
-    "authenticated_watchlist_write_events_included": false,
+    "complete_report_includes_resume_events": true,
+    "complete_report_includes_remote_button_events": true,
+    "complete_report_includes_actual_feature_frame_events": true,
+    "complete_report_includes_resume_choice_and_host_migration": true,
     "logging_failure": false,
     "main_activity_exporter_and_diagnostic_provider_unchanged": true,
-    "complete_report_includes_hero_branding_events": true,
-    "complete_report_includes_right_panel_and_preview_aspect_geometry": true,
-    "full_movie_fixture_unavailable_before_resources": true,
-    "scope_note": "All actual current run events were exported; full movie controls/resume were not repeated because the historical public title no longer supplied the accepted selected feature envelope. Their code remains exact versus 0.1.15."
+    "signed_in_cloud_lookup_included": false,
+    "limit": "No signed-in account used; positive cloud position is a parser/UI regression case, not a provider account observation."
+  },
+  "cloud_resume_check": {
+    "release": "0.1.17-private",
+    "credentials_used": false,
+    "physical_onn_tested": false,
+    "signed_in_cloud_progress_verified": false,
+    "positive_progress_input": "modified real public response; parser and native UI regression only",
+    "real_public_selected_episode_unwatched_schema_read": true,
+    "parser_regression_seconds_conversion_sibling_trailer_finished_cases": true,
+    "legacy_same_title_host_migration_and_local_profile_isolation": true,
+    "native_remote_default_resume_selects_exact_converted_position": true,
+    "different_cloud_and_tv_positions_both_offered": true,
+    "start_over_choice_does_not_erase_before_playback": true,
+    "native_back_cancels_and_preserves_bookmark": true,
+    "failed_lookup_defaults_to_retry_not_start_over": true,
+    "native_choice_storage_checks_passed": true,
+    "actual_public_feature_local_resume_frame": true,
+    "actual_public_feature_explicit_resume_frame_ms": 45141,
+    "actual_native_pause_15s_back_stop_and_saved_position": true,
+    "actual_position_persisted_after_force_stop_and_process_restart": true,
+    "actual_public_feature_loaded_widevine_keys": true
+  },
+  "cloud_resume_preservation_check": {
+    "release": "0.1.17-private",
+    "baseline_commit": "74bf8029501aae432123738d5536b623094b3211",
+    "original_report_view_save_share_block_exact": true,
+    "unchanged_production_files": [
+      "AndroidPlaybackCapabilities.java",
+      "Artwork.java",
+      "Diagnostics.java",
+      "HeroLayout.java",
+      "HeroPreview.java",
+      "MenuBrowser.java",
+      "MenuDocuments.java",
+      "MenuPreloader.java",
+      "PreviewPlayer.java",
+      "PrimeApi.java",
+      "PrimeView.java",
+      "ProfileService.java",
+      "ProviderDocuments.java",
+      "ReportProvider.java",
+      "SeasonArtwork.java",
+      "SelectedTitleMetadata.java",
+      "TitleArt.java",
+      "TitleLogos.java",
+      "WatchlistService.java",
+      "WebPlayback.java"
+    ],
+    "all_original_assets_exact": 92,
+    "native_player_drm_transport_controls_checkpoint_code_exact": true,
+    "preview_audio_layout_lifecycle_code_exact": true,
+    "scope": "Cloud progress read, native Resume/Start over choice and same-ID local host alias migration only. Playback uses the original selected title/session/resources."
+  },
+  "maintainer_release_verification": {
+    "verified_utc": "2026-12-02T03:57:52.539270+00:00",
+    "sources": {
+      "agp": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml",
+        "latest_stable": "9.5.3"
+      },
+      "media3": {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/maven-metadata.xml",
+        "latest_stable": "1.11.1"
+      },
+      "media3_session": {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/media3/media3-session/maven-metadata.xml",
+        "latest_stable": "1.11.1"
+      },
+      "gradle": {
+        "url": "https://services.gradle.org/versions/current",
+        "latest_stable": "9.9.3"
+      }
+    }
   },
   "main_menu_check": {
     "release": "0.1.16-private",
@@ -316,7 +361,7 @@
     }
   },
   "back_exit_check": {
-    "release": "0.1.16-private",
+    "release": "0.1.17-private",
     "source": "production Activity and actual Android key events on isolated TV emulator",
     "credentials_used": false,
     "onn_remote_tested": false,

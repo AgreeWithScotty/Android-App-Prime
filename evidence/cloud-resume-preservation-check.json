@@ -1,0 +1,31 @@
+{
+  "release": "0.1.17-private",
+  "baseline_commit": "74bf8029501aae432123738d5536b623094b3211",
+  "original_report_view_save_share_block_exact": true,
+  "unchanged_production_files": [
+    "AndroidPlaybackCapabilities.java",
+    "Artwork.java",
+    "Diagnostics.java",
+    "HeroLayout.java",
+    "HeroPreview.java",
+    "MenuBrowser.java",
+    "MenuDocuments.java",
+    "MenuPreloader.java",
+    "PreviewPlayer.java",
+    "PrimeApi.java",
+    "PrimeView.java",
+    "ProfileService.java",
+    "ProviderDocuments.java",
+    "ReportProvider.java",
+    "SeasonArtwork.java",
+    "SelectedTitleMetadata.java",
+    "TitleArt.java",
+    "TitleLogos.java",
+    "WatchlistService.java",
+    "WebPlayback.java"
+  ],
+  "all_original_assets_exact": 92,
+  "native_player_drm_transport_controls_checkpoint_code_exact": true,
+  "preview_audio_layout_lifecycle_code_exact": true,
+  "scope": "Cloud progress read, native Resume/Start over choice and same-ID local host alias migration only. Playback uses the original selected title/session/resources."
+}

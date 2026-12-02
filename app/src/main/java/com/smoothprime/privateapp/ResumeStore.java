@@ -29,22 +29,29 @@ final class ResumeStore {
         catch(RuntimeException error){log.event("resume_store_init","resume_storage","failure",null,Diagnostics.exception(error));}
         this.scope=selectedScope;
     }
-    private String key(ProviderDocuments.Title title)throws Exception{
+    private static String host(ProviderDocuments.Title title){
         String host=URI.create(title.detail()).getHost().toLowerCase(Locale.ROOT).replaceFirst("^www\\.","");
         if(host.matches("(?:na|eu|fe)\\.primevideo\\.com"))host="primevideo.com";
-        return key(host,title.id(),scope);
+        return host;
     }
+    private String key(ProviderDocuments.Title title)throws Exception{return key(host(title).equals("amazon.com")?"primevideo.com":host(title),title.id(),scope);}
+    private java.util.List<String> aliases(ProviderDocuments.Title title){String host=host(title);return host.equals("amazon.com")||host.equals("primevideo.com")?java.util.List.of("primevideo.com","amazon.com"):java.util.List.of(host);}
     private static String key(String host,String id,String scope)throws Exception{byte[] bytes=MessageDigest.getInstance("SHA-256").digest((scope.isEmpty()?host+"\n"+id:scope+"\n"+host+"\n"+id).getBytes(StandardCharsets.UTF_8));StringBuilder value=new StringBuilder(scope.isEmpty()?"v1_":"v2_");for(byte b:bytes)value.append(Character.forDigit((b>>>4)&15,16)).append(Character.forDigit(b&15,16));return value.toString();}
     private void migrate(ProviderDocuments.Title title,Diagnostics.Operation op)throws Exception{
-        if(scope.isEmpty())return;String owner=preferences.getString("legacy_profile_owner","");
-        if(!scope.equals(owner))return;
-        String host=URI.create(title.detail()).getHost().toLowerCase(Locale.ROOT).replaceFirst("^www\\.","");if(host.matches("(?:na|eu|fe)\\.primevideo\\.com"))host="primevideo.com";
-        String old=key(host,title.id(),""),value=preferences.getString(old,null);if(value==null)return;
-        SharedPreferences.Editor edit=preferences.edit().remove(old);if(!preferences.contains(key(title)))edit.putString(key(title),value);boolean saved=edit.commit();
-        log.event("resume_profile_migration","resume_storage",saved?"success":"failure",op,Diagnostics.object("bound_to_first_verified_profile",true,"profile_values_omitted",true));if(!saved)throw new IllegalStateException("Resume migration failed");
+        String target=key(title),best=preferences.getString(target,null);long at=best==null?-1:new JSONObject(best).optLong("updated_at_ms",0);int migrated=0;
+        boolean legacy=!scope.isEmpty()&&scope.equals(preferences.getString("legacy_profile_owner",""));SharedPreferences.Editor edit=preferences.edit();
+        for(String host:aliases(title))for(String candidateScope:legacy?new String[]{scope,""}:new String[]{scope}){
+            String old=key(host,title.id(),candidateScope);if(old.equals(target))continue;String value=preferences.getString(old,null);if(value==null)continue;
+            long updated=new JSONObject(value).optLong("updated_at_ms",0);if(best==null||updated>at){best=value;at=updated;}edit.remove(old);migrated++;
+        }
+        if(migrated==0)return;edit.putString(target,best);boolean saved=edit.commit();
+        log.event("resume_profile_migration","resume_storage",saved?"success":"failure",op,Diagnostics.object("alias_records",migrated,"legacy_owner_checked",legacy,"same_title_identity",true,"profile_values_omitted",true));if(!saved)throw new IllegalStateException("Resume migration failed");
     }
     Bookmark load(ProviderDocuments.Title title,Diagnostics.Operation op){
-        return waitFor(WRITER.submit(()->{
+        try{return loadChecked(title,op);}catch(Exception error){return null;}
+    }
+    Bookmark loadChecked(ProviderDocuments.Title title,Diagnostics.Operation op)throws Exception{
+        Future<Bookmark> result=WRITER.submit(()->{
             String attempt=UUID.randomUUID().toString();long began=SystemClock.elapsedRealtime();
             try{
                 if(preferences==null)throw new IllegalStateException("Resume storage unavailable");
@@ -56,8 +63,9 @@ final class ResumeStore {
                     boolean removed=preferences.edit().remove(key(title)).commit();event("clear",removed?"success":"failure",op,attempt,began,0,0,"invalid_record",null);return null;
                 }
                 event("load","success",op,attempt,began,position,duration,"open",null);return new Bookmark(position,duration);
-            }catch(Exception error){event("load","failure",op,attempt,began,0,0,"open",error);return null;}
-        }),null,op);
+            }catch(Exception error){event("load","failure",op,attempt,began,0,0,"open",error);throw error;}
+        });
+        try{return result.get(3,TimeUnit.SECONDS);}catch(Exception error){if(error instanceof InterruptedException)Thread.currentThread().interrupt();log.event("resume_storage_wait","resume_storage","failure",op,Diagnostics.exception(error));throw error;}
     }
     boolean save(ProviderDocuments.Title title,long position,long duration,String trigger,boolean durable,Diagnostics.Operation op){
         if(position<=0)return clear(title,trigger,durable,op);
@@ -69,6 +77,7 @@ final class ResumeStore {
             String attempt=UUID.randomUUID().toString();long began=SystemClock.elapsedRealtime();
             try{
                 if(preferences==null)throw new IllegalStateException("Resume storage unavailable");
+                migrate(title,op);
                 SharedPreferences.Editor edit=preferences.edit();String name=key(title);
                 if(remove)edit.remove(name);
                 else{

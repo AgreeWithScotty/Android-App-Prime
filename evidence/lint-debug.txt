@@ -34,13 +34,13 @@ final class PrimeView extends View {
    to see if View#isInEditMode() is false, since that method will return false
    at runtime but true within a user interface editor.
 
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:312: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:315: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
         TextView title=new TextView(this);title.setText("SMOOTH PRIME  ·  Amazon sign-in");title.setTextColor(Color.WHITE);title.setTextSize(18);toolbar.addView(title,new LinearLayout.LayoutParams(0,64,1));
                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:313: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:316: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
         Button done=new Button(this);done.setText("Done");done.setContentDescription("Finish Amazon sign-in and verify session");toolbar.addView(done);
                                                   ~~~~~~
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:314: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:317: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
         Button cancel=new Button(this);cancel.setText("Cancel");toolbar.addView(cancel);
                                                       ~~~~~~~~
 

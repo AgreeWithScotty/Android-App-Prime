@@ -1,40 +1,14 @@
 {
+  "release": "0.1.17-private",
   "credentials_used": false,
-  "authenticated_playback_verified": false,
-  "selected_title_source": "previous_real_public_provider_link",
-  "resources_obtained": false,
-  "exception": {
-    "chain": [
-      {
-        "type": "java.io.IOException",
-        "locations": [
-          {
-            "class": "com.smoothprime.privateapp.ProviderDocuments",
-            "method": "feature",
-            "line": 75
-          },
-          {
-            "class": "com.smoothprime.privateapp.WebPlayback",
-            "method": "prepare",
-            "line": 32
-          },
-          {
-            "class": "com.smoothprime.privateapp.PrimeApi",
-            "method": "prepare",
-            "line": 135
-          },
-          {
-            "class": "com.smoothprime.privateapp.DeviceCheck",
-            "method": "onStart",
-            "line": 65
-          }
-        ]
-      }
-    ]
-  },
-  "release": "0.1.16-private",
-  "status": "unavailable_before_playback_resources",
-  "native_first_frame_rendered": false,
-  "previous_successful_baseline_commit": "b70b6c3911baf1902c5f43ce73eff8f020de4951",
-  "feature_code_unchanged": true
+  "source": "individual episode detail link declared in actual public Amazon metadata",
+  "resources_obtained": true,
+  "manifest_is_exact_provider_url": true,
+  "drm_keys_loaded": true,
+  "native_first_frame_rendered": true,
+  "explicit_resume_position_ms": 45141,
+  "tv_remote_pause_15s_seek_back_stop_verified": true,
+  "signed_in_account_playback_verified": false,
+  "physical_onn_tested": false,
+  "production_feature_parser_and_request_protocol_unchanged": true
 }
