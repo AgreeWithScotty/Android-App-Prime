@@ -18,8 +18,13 @@ final class WebPlayback {
     private String envelope="",canonical="",handoff="",certificate="",origin="",referer="",endpoint="";
     private boolean preview;
     private final AndroidPlaybackCapabilities capabilities;
+    private final String progressScope;
+    record ProgressContext(String endpoint,String origin,String referer,String canonical,String envelope,String handoff,String watchId,ProviderDocuments.Title title,PrimeApi.Account account,String profileScope) {
+        @Override public String toString(){return "ProgressContext[redacted]";}
+    }
+    ProgressContext progressContext(){return preview||envelope.isEmpty()||handoff.isEmpty()||canonical.isEmpty()?null:new ProgressContext(endpoint,origin,referer,canonical,envelope,handoff,UUID.randomUUID().toString(),selected,account,progressScope);}
     WebPlayback(PrimeApi api,ProviderDocuments.Title selected,String level,String quality,AndroidPlaybackCapabilities capabilities){
-        this.api=api;this.log=api.log;this.account=api.account;this.selected=selected;this.level=level;this.quality=quality;this.capabilities=capabilities;
+        this.api=api;this.log=api.log;this.account=api.account;this.selected=selected;this.level=level;this.quality=quality;this.capabilities=capabilities;this.progressScope=api.profiles.confirmedScope();
     }
     PrimeApi.Playback prepare(Diagnostics.Operation op)throws Exception{
         log.secret(selected.id());

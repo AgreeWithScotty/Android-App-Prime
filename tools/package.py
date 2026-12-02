@@ -58,6 +58,7 @@ def main():
     evidence_names+=('hero-layout-check.json','hero-layout-preservation-check.json')
     evidence_names+=('feature-regression-limitation.json',)
     evidence_names+=('cloud-resume-protocol-provenance.json','cloud-resume-check.json','cloud-resume-preservation-check.json','resume-choice.png')
+    evidence_names+=('cloud-progress-protocol-provenance.json','cloud-progress-check.json','cloud-progress-preservation-check.json')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -70,6 +71,8 @@ def main():
         'resume_report_export_check':json.loads((EVIDENCE/'resume-report-export-check.json').read_text()) if (EVIDENCE/'resume-report-export-check.json').exists() else None,
         'cloud_resume_check':json.loads((EVIDENCE/'cloud-resume-check.json').read_text()) if (EVIDENCE/'cloud-resume-check.json').exists() else None,
         'cloud_resume_preservation_check':json.loads((EVIDENCE/'cloud-resume-preservation-check.json').read_text()) if (EVIDENCE/'cloud-resume-preservation-check.json').exists() else None,
+        'cloud_progress_check':json.loads((EVIDENCE/'cloud-progress-check.json').read_text()) if (EVIDENCE/'cloud-progress-check.json').exists() else None,
+        'cloud_progress_preservation_check':json.loads((EVIDENCE/'cloud-progress-preservation-check.json').read_text()) if (EVIDENCE/'cloud-progress-preservation-check.json').exists() else None,
         'maintainer_release_verification':json.loads((EVIDENCE/'updated-version-verification.json').read_text()) if (EVIDENCE/'updated-version-verification.json').exists() else None,
         'main_menu_check':json.loads((EVIDENCE/'main-menu-check.json').read_text()) if (EVIDENCE/'main-menu-check.json').exists() else None,
         'startup_preload_check':json.loads((EVIDENCE/'startup-preload-check.json').read_text()) if (EVIDENCE/'startup-preload-check.json').exists() else None,

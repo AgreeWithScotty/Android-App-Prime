@@ -1,41 +1,45 @@
-# SMooth Prime Android TV 0.1.17-private
+# SMooth Prime Android TV 0.1.18-private
 
-Fresh selected-profile Amazon progress lookup before feature preparation; native
-Resume/Start over choice, distinct Prime Video/TV positions when different,
-Retry on lookup failure, and cancellation without bookmark changes. Identity
-comes from the selected program's own compact/canonical mapping and matching
-primary Feature action, excluding sibling episodes, trailers and live programs.
-Amazon seconds-to-milliseconds mapping verified in its current first-party adapter.
-Same exact title ID migrates local Amazon.com/PrimeVideo.com host keys per profile.
-Start over passes explicit zero without erasing a checkpoint before actual video.
+Added profile-bound playback progress uploads through Amazon's current published
+PES StartSession/UpdateSession/StopSession protocol. Starts only after a real feature
+frame; actual content positions, pause/play/seek updates, server-requested heartbeat,
+final Stop on release/background/failure and real end position on completion.
+Original session cookies and rotating token stay in memory, isolated from later
+profile changes. No guessed endpoint, legacy UpdateStream fallback, preview
+progress, fabricated watched flag or credential-bearing disk queue. Same selected
+envelope/session can renew on explicit token/envelope expiry. Transient sync
+failure preserves playback/local saves; explicit session refusal is honored.
 
-Real native check passed default remote Resume, Start over, Back cancel, Retry,
-legacy-key migration/local profile isolation, exact selected playback position,
-actual public Widevine feature frames, OK pause, 15-second skips, Back Stop and
-position persistence after force-stop/process restart. Current feature fixture is
-an actual provider-declared individual episode link. Production selected-title,
-envelope/resources/DRM/transport/controls/checkpoint code is unchanged; the player
-accepts an explicit initial position. All92 original assets and original report
-view/Save/share/Diagnostics/ReportProvider stay exact versus0.1.16.
+Local/native player never waits for progress HTTP. Final requests survive player
+operation cancellation and WebPlayback.close through an independent session copy.
+An acknowledged Stop triggers a same-profile fresh selected-title readback and
+records confirmation separately. Complete reports contain operation/attempt IDs,
+HTTP/status/route/redirect refusal, response structure, token-presence flags,
+callback interval, actual positions, acknowledgments and final outcome; no secrets.
 
-Positive cloud-position parser cases modify an actual public response for
-parser/UI regression only. A real signed-in positive cloud checkpoint, ONN run,
-new password login, authenticated Watchlist writes and two-real-profile/PIN
-roundtrip remain unverified. No saved credentials or forged account success used.
-Actual public movie playback proves native transport/position rendering only.
+Actual current native check rendered public Widevine feature frames at45.263s,
+passed OK pause/15s skips/Back Stop, Resume/Start over/Back cancel/Retry, same-ID
+host migration/local namespace isolation. Actual public PES Start/PAUSE-update/Stop
+all returned HTTP200, consuming returned tokens; server requested180s callbacks.
+Stop succeeded after native player release. A real CookieManager non-auth marker
+proved a transport snapshot does not follow later jar changes; no account was
+forged. Public selected detail remained FeatureNotStarted/0. This is protocol
+acknowledgment evidence, NOT a real signed-in positive account checkpoint or
+cross-device readback. Physical ONN/account write/readback remain unverified.
 
-Complete original Save attachment was actually read/saved by a separate UID with
-correct filename/read grant, no logging failure, and current resume/frame/control
-events. Existing hero geometry, preview sound, menu retention and Watchlist logic
-remain unchanged; their prior evidence keeps its recorded version.
+MainActivity, original diagnostic viewer/Save/share/Diagnostics/ReportProvider,
+PrimeApi, local ResumeStore/ResumeService/ResumePrompt, preview/UI/menu/Watchlist
+and92 original assets stay exact versus0.1.17. Original feature prepare/resources/
+license methods and remote controls stay exact. ProfileService adds only a
+read-only scope accessor. No dependencies added; maintainer versions reverified.
+Complete original Save exported131314B/248JSONL to a separate UID, retaining
+filename/read grant and logging_failure false, including actual PES/native events.
 
-Signed non-debuggable0.1.17/code18 retains the package and original signing key.
-Main/testing test artifacts only; release, distribution workflow and ScottyWins
-remain untouched. No keys/account files/private reports/toolchains in archives.
+Signed non-debuggable0.1.18/code19 retains package and original signing identity.
+Main/testing only; release, distribution workflow and ScottyWins untouched.
+No keys, account data, private reports, downloaded SDKs or tools in source archive.
 
-Signed0.1.16-to-0.1.17 install-r retained the complete diagnostic history,
-original report viewer and original Save attachment (46,425 bytes/105 JSONL).
-The debug feature/control/choice report exported147,384 bytes/305 JSONL to a
-separate UID with the same filename and read grant. Build/lint passed with zero
-errors and six existing warnings. AGP9.5.3/Media3+session1.11.1/Gradle9.9.3 were
-reverified from maintainer metadata; no dependency was added.
+Signed0.1.17-to-0.1.18 install-r passed, retaining report history/viewer and
+the original Save attachment (46425B/105JSONL). Debug/release lint:0errors,
+6existing warnings. Current progress protocol/native check and original Save
+export completed on task-owned SmoothPrimeResumeTV emulator5590 only.

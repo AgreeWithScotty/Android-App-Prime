@@ -32,6 +32,7 @@ final class ProfileService {
     private volatile Snapshot current;
     ProfileService(Context context,PrimeApi api){this.api=api;this.context=context.getApplicationContext();preferences=context.getSharedPreferences("amazon_profile",Context.MODE_PRIVATE);}
     static String resumeScope(Context context){return context.getSharedPreferences("amazon_profile",Context.MODE_PRIVATE).getString("confirmed_resume_scope","");}
+    String confirmedScope(){return resumeScope(context);}
     String label(){Snapshot value=current;return value!=null&&value.active()!=null?value.active().name():api.hasVerifiedAccount()?preferences.getString("display_name",""):"";}
     void invalidate(boolean forgetLabel){synchronized(stateLock){generation.incrementAndGet();current=null;SharedPreferences.Editor edit=preferences.edit().remove("confirmed_resume_scope");if(forgetLabel)edit.remove("display_name");edit.apply();}}
     synchronized Snapshot ensure(Diagnostics.Operation op)throws Exception{

@@ -42,6 +42,7 @@ final class PrimePlayer {
     private boolean resumeValidated,completed,completionStored;
     private long resumePositionMs,lastCheckpointMs=-1;
     private PrimeApi.Playback playbackSession;
+    private PlaybackProgress cloudProgress;
     private MediaSession mediaSession;
     private long started=SystemClock.elapsedRealtime();
     private final Runnable sample=new Runnable(){@Override public void run(){
@@ -59,6 +60,7 @@ final class PrimePlayer {
     void open(PrimeApi.Playback selected,ViewGroup root,long startPositionMs){
         if(startPositionMs<0)throw new IllegalArgumentException("Invalid playback start position");
         playbackSession=selected;resumePositionMs=startPositionMs;
+        cloudProgress=new PlaybackProgress(context,api,selected.session().progressContext(),op,error->{if(!closed)callback.failed(error);});
         MediaDrmCallback license=new MediaDrmCallback(){
             @Override public MediaDrmCallback.Response executeProvisionRequest(UUID uuid,ExoMediaDrm.ProvisionRequest request)throws MediaDrmCallbackException{
                 // Provision only through the exact default URL declared by Android's installed Widevine CDM.
@@ -101,7 +103,7 @@ final class PrimePlayer {
                 if(!firstFrame&&resumePositionMs>0)log.event("resume_applied","playback_resume","success",op,Diagnostics.object("requested_position_ms",resumePositionMs,"content_position_ms",player.getContentPosition()));
                 if(!firstFrame&&!closed&&view!=null)view.showController();
                 firstFrame=true;log.event("first_video_frame","rendered_playback","success",op,Diagnostics.object("startup_ms",SystemClock.elapsedRealtime()-started,"position_ms",player==null?0:player.getCurrentPosition(),"keys_loaded",keysLoaded));
-                callback.firstFrame();
+                checkpoint("first_frame",false);callback.firstFrame();
             }
             @Override public void onLoadError(EventTime time,LoadEventInfo info,MediaLoadData data,IOException error,boolean canceled){
                 Integer status=error instanceof HttpDataSource.InvalidResponseCodeException h?h.responseCode:null;
@@ -115,7 +117,7 @@ final class PrimePlayer {
             @Override public void onPlaybackStateChanged(int state){if(closed)return;log.event("player_state","playback","observed",op,Diagnostics.object("state",state));validateResume();if(state==Player.STATE_ENDED&&player.getPlaybackState()==Player.STATE_ENDED){completed=true;checkpoint("completed",true);callback.ended();}}
             @Override public void onTimelineChanged(Timeline timeline,int reason){if(!closed)validateResume();}
             @Override public void onPositionDiscontinuity(Player.PositionInfo oldPosition,Player.PositionInfo newPosition,int reason){if(!closed&&reason==Player.DISCONTINUITY_REASON_SEEK)checkpoint("seek",false);}
-            @Override public void onPlayWhenReadyChanged(boolean ready,int reason){if(!closed){log.event("player_play_when_ready","playback_controls","observed",op,Diagnostics.object("play_when_ready",ready,"reason",reason));if(!ready)checkpoint("pause",true);}}
+            @Override public void onPlayWhenReadyChanged(boolean ready,int reason){if(!closed){log.event("player_play_when_ready","playback_controls","observed",op,Diagnostics.object("play_when_ready",ready,"reason",reason));if(!ready)checkpoint("pause",true);else if(firstFrame)checkpoint("play",false);}}
         });
         List<MediaItem.SubtitleConfiguration> subtitles=new ArrayList<>();
         for(PrimeApi.Subtitle sub:selected.subtitles())subtitles.add(new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub.url()))
@@ -140,10 +142,12 @@ final class PrimePlayer {
     }
     private void checkpoint(String trigger,boolean durable){
         if(closed||player==null||playbackSession==null)return;
-        if(completed){if(!completionStored)completionStored=resumes.clear(playbackSession.title(),"completed",true,op);return;}
+        if(completed){if(!completionStored)completionStored=resumes.clear(playbackSession.title(),"completed",true,op);if(firstFrame&&cloudProgress!=null){long duration=player.getContentDuration();if(duration>0)cloudProgress.offer(duration,duration,false,true,true,"completed");}return;}
         if(!firstFrame||player.isPlayingAd()||player.isCurrentMediaItemLive()||!player.isCurrentMediaItemSeekable())return;
         long duration=player.getContentDuration(),position=Math.max(0,player.getContentPosition());
         if(duration<=0||position>=duration)return;
+        if(cloudProgress!=null)cloudProgress.offer(position,duration,!player.getPlayWhenReady(),trigger.equals("close"),false,trigger);
+        if(trigger.equals("first_frame")||trigger.equals("play"))return;
         if("periodic".equals(trigger)&&(!player.getPlayWhenReady()||position==lastCheckpointMs))return;
         if(resumes.save(playbackSession.title(),position,duration,trigger,durable,op))lastCheckpointMs=position;
     }
@@ -202,7 +206,7 @@ final class PrimePlayer {
     }
     private byte[] read(DataSource source,int limit)throws IOException{try(var out=new java.io.ByteArrayOutputStream()){byte[] b=new byte[16384];int n;while((n=source.read(b,0,b.length))!=-1){op.check();if(out.size()+n>limit)throw new IOException("DRM provision response too large");out.write(b,0,n);}return out.toByteArray();}}
     void close(String outcome){
-        if(closed)return;checkpoint("close",true);closed=true;main.removeCallbacks(sample);long begin=SystemClock.elapsedRealtime();
+        if(closed)return;checkpoint("close",true);if(cloudProgress!=null)cloudProgress.closeWithoutFrame();closed=true;main.removeCallbacks(sample);long begin=SystemClock.elapsedRealtime();
         long position=player==null?0:Math.max(0,player.getCurrentPosition());int frames=player==null||player.getVideoDecoderCounters()==null?0:player.getVideoDecoderCounters().renderedOutputBufferCount;
         op.cancel();
         try{if(view!=null){view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(mediaSession!=null){mediaSession.release();mediaSession=null;}if(player!=null)player.release();}

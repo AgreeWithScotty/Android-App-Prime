@@ -1,0 +1,46 @@
+{
+  "verified_utc": "2026-12-02T04:40:42.286536+00:00",
+  "source": {
+    "url": "https://cloudfront.xp-assets.aiv-cdn.net/family/web/ATVWebPlayerSDK-1.0/wave3/ATVWebPlayerSDK.js",
+    "http_status": 200,
+    "bytes": 8183921,
+    "sha256": "51a16bae4c8e566c45a6db37d1983860c3137e46d47c9bda13c71c663fdedcda"
+  },
+  "session_protocol": "session_api selected by provider sessionization handoff; no legacy UpdateStream fallback",
+  "method": "POST",
+  "declared_paths": [
+    "/cdp/playback/pes/StartSession",
+    "/cdp/playback/pes/UpdateSession",
+    "/cdp/playback/pes/StopSession"
+  ],
+  "start_fields": [
+    "sessionHandoff",
+    "playbackEnvelope",
+    "streamInfo",
+    "userWatchSessionId"
+  ],
+  "update_stop_fields": [
+    "sessionToken",
+    "streamInfo"
+  ],
+  "stream_info_fields": [
+    "eventType",
+    "streamUpdateTime",
+    "vodProgressInfo"
+  ],
+  "vod_progress_fields": {
+    "currentProgressTime": "ISO 8601 duration from actual native content milliseconds",
+    "timeFormat": "ISO8601DURATION"
+  },
+  "events": [
+    "START",
+    "PLAY",
+    "PAUSE",
+    "STOP"
+  ],
+  "token_rotation": "consume returned sessionToken on Start and every Update",
+  "heartbeat": "callbackIntervalInSeconds from server; SDK initial interval20s",
+  "expiry": "SDK renews Start on pes.session_token.expired; no replay after Stop",
+  "no_credentials_used": true,
+  "actual_signed_in_account_write_verified": false
+}

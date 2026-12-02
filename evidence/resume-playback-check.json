@@ -1,13 +1,11 @@
 {
-  "release": "0.1.17-private",
-  "real_public_feature_native_resume_position_rendered": true,
-  "actual_rendered_position_ms": 45141,
-  "actual_checkpoint_survived_force_stop_and_process_restart": true,
+  "release": "0.1.18-private",
+  "actual_native_resume_frame_ms": 45263,
   "native_resume_start_over_back_cancel_retry_verified": true,
-  "legacy_host_migration_and_local_profile_isolation_verified": true,
-  "cloud_positive_position_response_from_account_verified": false,
-  "positive_cloud_input_scope": "modified public metadata for parser/UI regression only",
+  "actual_native_stop_checkpoint_saved": true,
+  "cloud_progress_protocol_start_pause_stop_acknowledged": true,
+  "account_progress_readback_verified": false,
   "credentials_used": false,
   "physical_onn_tested": false,
-  "source": "cloud-resume-check.json"
+  "source": "cloud-progress-check.json"
 }

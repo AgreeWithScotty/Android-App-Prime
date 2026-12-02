@@ -1,14 +1,14 @@
 {
-  "release": "0.1.17-private",
+  "release": "0.1.18-private",
   "credentials_used": false,
-  "source": "individual episode detail link declared in actual public Amazon metadata",
+  "source": "actual provider-declared individual public episode",
   "resources_obtained": true,
   "manifest_is_exact_provider_url": true,
   "drm_keys_loaded": true,
   "native_first_frame_rendered": true,
-  "explicit_resume_position_ms": 45141,
+  "explicit_resume_position_ms": 45263,
   "tv_remote_pause_15s_seek_back_stop_verified": true,
-  "signed_in_account_playback_verified": false,
-  "physical_onn_tested": false,
-  "production_feature_parser_and_request_protocol_unchanged": true
+  "pes_start_update_stop_acknowledged": true,
+  "authenticated_account_progress_readback_verified": false,
+  "physical_onn_tested": false
 }

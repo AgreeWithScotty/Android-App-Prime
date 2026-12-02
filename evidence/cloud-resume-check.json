@@ -1,5 +1,5 @@
 {
-  "release": "0.1.17-private",
+  "release": "0.1.18-private",
   "credentials_used": false,
   "physical_onn_tested": false,
   "signed_in_cloud_progress_verified": false,
@@ -14,8 +14,20 @@
   "failed_lookup_defaults_to_retry_not_start_over": true,
   "native_choice_storage_checks_passed": true,
   "actual_public_feature_local_resume_frame": true,
-  "actual_public_feature_explicit_resume_frame_ms": 45141,
+  "actual_public_feature_explicit_resume_frame_ms": 45263,
+  "cloud_progress_protocol": {
+    "credentials_used": false,
+    "authenticated_profile_progress_verified": false,
+    "source": "actual public feature session after native video rendered",
+    "actual_cookie_manager_snapshot_isolated_from_later_change": true,
+    "start_session_acknowledged": true,
+    "server_callback_interval_ms": 180000,
+    "pause_update_acknowledged": true,
+    "returned_session_token_consumed": true,
+    "stop_after_native_player_release_acknowledged": true,
+    "public_detail_readback_status": "FeatureNotStarted",
+    "public_detail_readback_position_ms": 0
+  },
   "actual_native_pause_15s_back_stop_and_saved_position": true,
-  "actual_position_persisted_after_force_stop_and_process_restart": true,
   "actual_public_feature_loaded_widevine_keys": true
 }

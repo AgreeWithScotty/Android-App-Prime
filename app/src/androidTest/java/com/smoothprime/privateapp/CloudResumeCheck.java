@@ -21,12 +21,14 @@ import java.util.function.Supplier;
 @OptIn(markerClass=UnstableApi.class)
 final class CloudResumeCheck {
     private final Instrumentation instrument;
+    private final boolean progressProbe;
     private MainActivity activity;
     private Diagnostics log;
     private Field playerField;
     private String stage="startup";
     private final JSONObject facts=Diagnostics.object("release",BuildConfig.VERSION_NAME,"credentials_used",false,"physical_onn_tested",false,"signed_in_cloud_progress_verified",false,"positive_progress_input","modified real public response; parser and native UI regression only");
-    CloudResumeCheck(Instrumentation instrument){this.instrument=instrument;}
+    CloudResumeCheck(Instrumentation instrument){this(instrument,false);}
+    CloudResumeCheck(Instrumentation instrument,boolean progressProbe){this.instrument=instrument;this.progressProbe=progressProbe;}
     @SuppressWarnings("unchecked") private <T>T ui(Supplier<T> action){Object[] value={null};RuntimeException[] failure={null};instrument.runOnMainSync(()->{try{value[0]=action.get();}catch(RuntimeException error){failure[0]=error;}});if(failure[0]!=null)throw failure[0];return (T)value[0];}
     private void require(boolean condition)throws IOException{if(!condition)throw new IOException("Native resume observation failed at "+stage);}
     private void await(String step,Supplier<Boolean> ready,long timeout)throws IOException{stage=step;long end=SystemClock.elapsedRealtime()+timeout;while(SystemClock.elapsedRealtime()<end){if(ui(ready))return;SystemClock.sleep(100);}throw new IOException("Native resume check timed out at "+stage);}
@@ -82,7 +84,9 @@ final class CloudResumeCheck {
             // The explicit choice overload is the same path used by MainActivity's cloud handoff.
             movie=new Diagnostics.Operation("real_public_explicit_resume_position");media=api.prepare(title,movie);PrimeApi.Playback ready=media;Diagnostics.Operation playbackOp=movie;
             ui(()->{try{java.lang.reflect.Method open=MainActivity.class.getDeclaredMethod("openPlayback",PrimeApi.Playback.class,Diagnostics.Operation.class,Long.class);open.setAccessible(true);open.invoke(activity,ready,playbackOp,45125L);return null;}catch(Exception error){throw new IllegalStateException(error);}});frame();key(KeyEvent.KEYCODE_DPAD_CENTER);long resumed=ui(()->active().player.getContentPosition());require(!ui(()->active().player.getPlayWhenReady())&&Math.abs(resumed-45125)<3000);Diagnostics.put(facts,"actual_public_feature_explicit_resume_frame_ms",resumed);
-            key(KeyEvent.KEYCODE_DPAD_RIGHT);await("right_exact_15_seconds",()->Math.abs(active().player.getContentPosition()-(resumed+15000))<500,10000);key(KeyEvent.KEYCODE_DPAD_LEFT);await("left_exact_15_seconds",()->Math.abs(active().player.getContentPosition()-resumed)<500,10000);key(KeyEvent.KEYCODE_BACK);await("back_stops_actual_feature",()->active()==null,5000);
+            key(KeyEvent.KEYCODE_DPAD_RIGHT);await("right_exact_15_seconds",()->Math.abs(active().player.getContentPosition()-(resumed+15000))<500,10000);key(KeyEvent.KEYCODE_DPAD_LEFT);await("left_exact_15_seconds",()->Math.abs(active().player.getContentPosition()-resumed)<500,10000);
+            ProgressProbe probe=progressProbe?new ProgressProbe(instrument,api,ready.session().progressContext(),ui(()->active().player.getContentPosition())):null;
+            key(KeyEvent.KEYCODE_BACK);await("back_stops_actual_feature",()->active()==null,5000);if(probe!=null){probe.stop(resumed);Diagnostics.put(facts,"cloud_progress_protocol",probe.facts);}
             require(Math.abs(store.loadChecked(title,op).positionMs()-resumed)<500);Diagnostics.put(facts,"actual_native_pause_15s_back_stop_and_saved_position",true);
             // Return the test-only confirmed scope to guest state; no account is forged.
             activity.getSharedPreferences("amazon_profile",0).edit().remove("confirmed_resume_scope").commit();

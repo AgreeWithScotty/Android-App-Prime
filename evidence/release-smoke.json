@@ -1,7 +1,7 @@
 {
-  "release": "0.1.17",
+  "release": "0.1.18",
   "signed_release_install": true,
-  "upgrade_from_0_1_16_without_uninstall": true,
+  "upgrade_from_0_1_17_without_uninstall": true,
   "release_launch": "success",
   "complete_report_view_opened": true,
   "previous_report_history_retained": true,
@@ -13,17 +13,17 @@
     "bytes": 46425,
     "declared_bytes_match": true,
     "valid_json_lines": 105,
-    "release": "0.1.17-private",
+    "release": "0.1.18-private",
     "read_permission_granted": true,
-    "sha256": "b05663fecee6ee54d0af72f85c5466969fe9097e6be86da59f2d5ea5d578cdb8"
+    "sha256": "7a26bba103580536d9da743213543d4ec9cf4fa004762e4e266f2118e5de9e3d"
   },
   "cold_launch_output": [
     "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
     "Status: ok",
     "LaunchState: COLD",
     "Activity: com.smoothprime.privateapp/.MainActivity",
-    "TotalTime: 435",
-    "WaitTime: 448",
+    "TotalTime: 392",
+    "WaitTime: 396",
     "Complete"
   ],
   "emulator": "Android TV API 36 x86_64",

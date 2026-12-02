@@ -6,7 +6,7 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.17-private
+## Current update: 0.1.18-private
 
 Opening a movie or episode checks Amazon's saved progress for the selected
 profile, then offers **Resume from [time]** and **Start over**. Resume receives
@@ -31,12 +31,32 @@ Local bookmarks remain separate by account/profile and exact title ID. The same
 ID now matches across Amazon.com and PrimeVideo.com catalog URLs; existing
 bookmarks migrate with their timestamps and profile ownership intact. Completed
 playback clears the local bookmark. Local checkpoints survive closing the app.
-This update **reads** Prime Video progress; it does not upload TV checkpoints to
-Amazon or claim that another app has received them.
+The app now **uploads playback progress to Amazon**, using the original selected
+profile and feature session. Reporting begins only after native video renders.
+It sends Start, periodic Play/paused heartbeats at Amazon's returned interval,
+immediate pause/resume and seek checkpoints, and Stop on Back, backgrounding,
+playback failure or natural completion. Completion reports the actual end position;
+it does not invent a watched flag. Browsing previews never send progress.
+
+Each upload retains the original session's cookies and consumes Amazon's rotating
+session token. Queued final saves cannot switch to the cookies of a newly selected
+profile. Reporting runs separately from native playback and local saves, so Stop
+does not wait for a network request. Temporary reporting failures leave playback
+and local bookmarks working and display a failure message. Explicit provider
+concurrency/identity refusals are honored. Session-token expiry renews Start using
+the same selected envelope/session; no legacy UpdateStream fallback is used.
+
+After an acknowledged Stop, the app reads the same program with the same original
+profile cookies and records whether Amazon's visible resume position matches.
+The report distinguishes an accepted write from a confirmed readback. Failed
+requests do not claim that another device has received progress. Tokens/cookies
+remain in memory and are cleared after the final request; no credential-bearing
+retry queue is persisted.
 
 The original feature request, selected manifest, Widevine license flow, decoder
-selection, remote controls and checkpoint rules are unchanged. Only the chosen
-initial position is handed to the native player. Original diagnostic viewer,
+selection, remote control actions and local bookmark implementation are unchanged.
+The native player supplies actual content positions to the separate reporting
+worker. Original diagnostic viewer,
 Save, sharing URI, filename and permissions are unchanged.
 
 ## Existing interface and catalog
@@ -84,10 +104,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.17.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.17-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.18.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.18-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.17.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.18.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -100,7 +120,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.17.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.18.apk
 ```
 
 ## Diagnostics and verification
@@ -120,13 +140,17 @@ account identifiers are excluded. Saving failures are recorded.
 
 Current evidence:
 
+- `cloud-progress-protocol-provenance.json`: current first-party PES endpoints,
+  request fields, ISO duration format, token rotation and heartbeat rules.
 - `cloud-resume-protocol-provenance.json`: actual current Amazon metadata,
   first-party player-adapter conversion and source hashes.
-- `cloud-resume-check.json`: native default Resume/Start over/Back/Retry controls,
+- `cloud-progress-check.json`: actual Amazon Start/Pause-update/Stop acknowledgments
+  after real video frames, cookie snapshot isolation using a non-auth marker,
+  and native default Resume/Start over/Back/Retry controls,
   local profile isolation, legacy host-key migration, durable actual checkpoints,
   real public feature rendering, explicit start at45.14s, OK pause, 15s skips and
   Back Stop. Modified positive-position inputs verify parser/UI behavior only.
-- `cloud-resume-preservation-check.json`: original report block, all92 assets,
+- `cloud-progress-preservation-check.json`: original report block, all92 assets,
   feature transport/DRM/controls/checkpoints, profiles, menus and previews retained.
 - `resume-report-export-check.json`: actual complete attachment read and saved
   by a separate Android UID, including the new native resume and feature events.
@@ -136,7 +160,10 @@ Current evidence:
 **A signed-in positive cloud checkpoint and physical ONN behavior have not been
 verified in this build.** The provider schema was read without credentials.
 Positive-position parser cases modify that response; they are not account or
-cross-device synchronization evidence. The player independently rendered a real
+cross-device synchronization evidence. Amazon acknowledged the actual Start, Pause-update and Stop requests for the
+public native session, returning a 180-second callback interval. Its public detail
+page remained unwatched, so this does not establish a signed-in account write or
+cross-device synchronization. The player independently rendered a real
 provider-granted public episode at the selected test position. No saved login
 was used. New password login, authenticated Watchlist Add/Remove, two-real-profile
 switching/PIN and HD/UHD on the ONN remain separate checks.
