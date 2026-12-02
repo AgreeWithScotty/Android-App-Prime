@@ -46,8 +46,12 @@ final class CloudResumeCheck {
         promptReady(dialog);
         ui(()->{activity.getWindow().getDecorView().invalidate();return null;});instrument.waitForIdleSync();
         android.graphics.Bitmap shot=instrument.getUiAutomation().takeScreenshot();try(FileOutputStream out=new FileOutputStream(new File(activity.getFilesDir(),"resume-choice.png"))){shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}finally{shot.recycle();}
-        AlertDialog firstDialog=dialog;require(ui(()->firstDialog.getListView().getSelectedItemPosition()==0));key(KeyEvent.KEYCODE_DPAD_CENTER);require(chosen.get()!=null&&chosen.get().positionMs()==45125&&chosen.get().source().equals("prime_video"));
-        Diagnostics.put(facts,"native_remote_default_resume_selects_exact_converted_position",true);Diagnostics.put(facts,"different_cloud_and_tv_positions_both_offered",plan.choices().size()==2);
+        AlertDialog firstDialog=dialog;require(ui(()->firstDialog.getListView().getSelectedItemPosition()==0));key(KeyEvent.KEYCODE_DPAD_CENTER);require(chosen.get()!=null&&chosen.get().positionMs()==60000&&chosen.get().source().equals("this_tv"));
+        Diagnostics.put(facts,"native_remote_default_resume_selects_farthest_position",true);require(plan.choices().size()==1);Diagnostics.put(facts,"only_one_farthest_resume_choice",true);
+        ResumeService.Plan fartherCloud=new ResumeService.Plan(plan.scope(),new ResumeStore.Bookmark(180000,1800000),new ResumeService.Cloud(360000,1800000,"FeatureInProgress","test"),true);
+        ResumeService.Plan fartherTv=new ResumeService.Plan(plan.scope(),new ResumeStore.Bookmark(360000,1800000),new ResumeService.Cloud(180000,1800000,"FeatureInProgress","test"),true);
+        for(ResumeService.Plan sample:java.util.List.of(fartherCloud,fartherTv)){require(sample.choices().size()==1&&sample.choices().get(0).positionMs()==360000&&sample.choices().get(0).label().equals("Resume from 6:00"));}
+        Diagnostics.put(facts,"three_vs_six_minutes_selects_six_in_either_direction",true);
         chosen.set(null);dialog=ui(()->ResumePrompt.show(activity,"Start over check",plan,log,op,chosen::set,()->{},()->cancelled.set(true)));
         promptReady(dialog);for(int i=0;i<plan.choices().size();i++)key(KeyEvent.KEYCODE_DPAD_DOWN);key(KeyEvent.KEYCODE_DPAD_CENTER);await("start_over_remote_choice",()->chosen.get()!=null,3000);require(chosen.get().positionMs()==0);
         require(store.loadChecked(title,op).positionMs()==60000);Diagnostics.put(facts,"start_over_choice_does_not_erase_before_playback",true);

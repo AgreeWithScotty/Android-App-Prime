@@ -12,11 +12,9 @@ final class ResumeService {
     record Choice(String label,long positionMs,String source) {}
     record Plan(String scope,ResumeStore.Bookmark local,Cloud cloud,boolean cloudAvailable) {
         List<Choice> choices(){
-            List<Choice> result=new ArrayList<>();
-            if(cloud!=null&&cloud.positionMs()>0)result.add(new Choice("Resume from "+time(cloud.positionMs())+" · Prime Video",cloud.positionMs(),"prime_video"));
-            if(local!=null&&(cloud==null||cloud.positionMs()<=0||Math.abs(local.positionMs()-cloud.positionMs())>=1000))
-                result.add(new Choice("Resume from "+time(local.positionMs())+(cloud!=null&&cloud.positionMs()>0?" · This TV":""),local.positionMs(),"this_tv"));
-            return List.copyOf(result);
+            long remote=cloud==null?0:cloud.positionMs(),tv=local==null?0:local.positionMs();
+            long position=Math.max(remote,tv);if(position<=0)return List.of();
+            return List.of(new Choice("Resume from "+time(position),position,remote>=tv?"prime_video":"this_tv"));
         }
     }
     private final Context context;

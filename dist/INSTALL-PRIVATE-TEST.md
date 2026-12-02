@@ -6,12 +6,13 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.18-private
+## Current update: 0.1.19-private
 
 Opening a movie or episode checks Amazon's saved progress for the selected
 profile, then offers **Resume from [time]** and **Start over**. Resume receives
-the initial remote focus. When Prime Video and this TV have different saved
-positions, both are shown with their source so the user can choose.
+the initial remote focus. Only the farthest saved position is shown. For example,
+three minutes on one device and six on another produces one **Resume from 6:00**
+choice. Start over and cancellation remain available.
 
 The Amazon lookup is a fresh request to that program's existing detail URL.
 Its primary Feature action must identify the exact selected movie or episode
@@ -104,10 +105,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.18.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.18-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.19.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.19-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.18.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.19.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -120,7 +121,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.18.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.19.apk
 ```
 
 ## Diagnostics and verification
@@ -146,11 +147,13 @@ Current evidence:
   first-party player-adapter conversion and source hashes.
 - `cloud-progress-check.json`: actual Amazon Start/Pause-update/Stop acknowledgments
   after real video frames, cookie snapshot isolation using a non-auth marker,
-  and native default Resume/Start over/Back/Retry controls,
+  and native default Resume/Start over/Back/Retry controls (historical0.1.18).
+- `farthest-resume-check.json`: current single farthest-time choice in either
+  direction, native remote selection and playback regression,
   local profile isolation, legacy host-key migration, durable actual checkpoints,
   real public feature rendering, explicit start at45.14s, OK pause, 15s skips and
   Back Stop. Modified positive-position inputs verify parser/UI behavior only.
-- `cloud-progress-preservation-check.json`: original report block, all92 assets,
+- `farthest-resume-preservation-check.json`: original report block, all92 assets,
   feature transport/DRM/controls/checkpoints, profiles, menus and previews retained.
 - `resume-report-export-check.json`: actual complete attachment read and saved
   by a separate Android UID, including the new native resume and feature events.
