@@ -10,7 +10,9 @@ final class ProviderDocuments {
     record Located(JSONObject value,List<Object> path) {}
     record Feature(String title,String envelope,boolean canonicalAlias,String identityBinding,int ordinal,int candidates) {}
     record Preview(String title,String envelope,String binding) {}
-    record Title(String id,String name,String detail,String image,String hero,String plot,String type,String year,String logo) {
+    record Title(String id,String name,String detail,String image,String hero,String plot,String type,String year,String logo,WatchState watch) {
+        Title withWatch(WatchState value){return new Title(id,name,detail,image,hero,plot,type,year,logo,value);}
+        Title(String id,String name,String detail,String image,String hero,String plot,String type,String year,String logo){this(id,name,detail,image,hero,plot,type,year,logo,WatchState.UNKNOWN);}
         Title(String id,String name,String detail,String image,String hero,String plot,String type,String year){this(id,name,detail,image,hero,plot,type,year,"");}
     }
     final List<JSONObject> nodes=new ArrayList<>();
@@ -143,8 +145,8 @@ final class ProviderDocuments {
             String type=first(n,"titleType","entityType","contentType","catalogType","mediaType").toLowerCase(Locale.ROOT);
             if(image.isEmpty() && !n.has("titleID")&&!n.has("titleId"))continue;
             String hero=image(n.opt("images"),new String[]{"heroshot","hero","fanart","background","backdrop"},0);
-            Title title=new Title(id(detail),name,detail,image,hero,first(n,"synopsis","plot","description","shortSynopsis"),type,first(n,"releaseYear","year"));
-            Title old=found.get(title.id());if(old==null||old.plot().length()<title.plot().length())found.put(title.id(),title);
+            Title title=new Title(id(detail),name,detail,image,hero,first(n,"synopsis","plot","description","shortSynopsis"),type,first(n,"releaseYear","year"),"",WatchState.parse(n));
+            Title old=found.get(title.id());found.put(title.id(),old==null?title:(old.plot().length()<title.plot().length()?title:old).withWatch(old.watch().fill(title.watch())));
         }
         return new ArrayList<>(found.values());
     }

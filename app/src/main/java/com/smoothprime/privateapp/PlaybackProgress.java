@@ -19,14 +19,15 @@ final class PlaybackProgress {
     private ProgressTransport transport;
     private Point pending,last;
     private final Consumer<Throwable> providerDenied;
+    private final Runnable settled;
     private boolean draining,stopping,finished,warned;
     private String token="";
     private long intervalMs=20000,nextAt;
     private long lastAcknowledgedPosition=-1;
     private int acknowledgedEvents;
     private boolean readbackConfirmed;
-    PlaybackProgress(Context context,PrimeApi api,WebPlayback.ProgressContext binding,Diagnostics.Operation playback,Consumer<Throwable> providerDenied){
-        this.context=context.getApplicationContext();this.log=api.log;this.providerDenied=providerDenied;
+    PlaybackProgress(Context context,PrimeApi api,WebPlayback.ProgressContext binding,Diagnostics.Operation playback,Consumer<Throwable> providerDenied,Runnable settled){
+        this.context=context.getApplicationContext();this.log=api.log;this.providerDenied=providerDenied;this.settled=settled;
         String scope;boolean eligible;
         synchronized(api.profiles){scope=ProfileService.resumeScope(context);
             eligible=binding!=null&&api.hasVerifiedAccount()&&!scope.isEmpty()&&scope.equals(binding.profileScope())&&api.cookiePresent(binding.origin());
@@ -75,6 +76,6 @@ final class PlaybackProgress {
             log.event("cloud_progress_readback","cloud_progress",matched?"success":"unconfirmed",op,Diagnostics.object("requested_position_ms",point.position(),"provider_position_ms",cloud.positionMs(),"provider_status",cloud.status(),"same_profile_cookie_binding",true,"stop_acknowledged",true,"readback_confirmed",matched));
         }catch(Exception error){log.event("cloud_progress_readback","cloud_progress","failure",op,Diagnostics.object("stop_acknowledged",true,"readback_confirmed",false,"exception",Diagnostics.exception(error)));}
     }
-    private synchronized void finish(String outcome,String reason){if(finished)return;finished=true;pending=null;last=null;token="";if(transport!=null){transport.clear();transport=null;}worker.shutdown();op.finish(log,outcome,Diagnostics.object("reason",reason,"acknowledged_events",acknowledgedEvents,"last_acknowledged_position_ms",lastAcknowledgedPosition,"readback_confirmed",readbackConfirmed,"credentials_persisted",false));}
+    private synchronized void finish(String outcome,String reason){if(finished)return;finished=true;pending=null;last=null;token="";if(transport!=null){transport.clear();transport=null;}worker.shutdown();op.finish(log,outcome,Diagnostics.object("reason",reason,"acknowledged_events",acknowledgedEvents,"last_acknowledged_position_ms",lastAcknowledgedPosition,"readback_confirmed",readbackConfirmed,"credentials_persisted",false));if(stopping)main.post(settled);}
     synchronized void closeWithoutFrame(){if(finished||stopping)return;if(last!=null){offer(last.position(),last.duration(),last.paused(),true,last.completed(),"close_last_content_position");return;}if(!draining)finish("cancelled","no_feature_frame");}
 }

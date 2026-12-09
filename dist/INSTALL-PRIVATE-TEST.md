@@ -6,7 +6,31 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.20-private
+## Current update: 0.1.21-private
+
+Browsing cards and the selected hero now show Kodi-style watched status and
+played/time-left labels, plus a progress bar. Completed programs say **Watched**;
+explicitly unstarted programs say **Unwatched**. Unknown account data stays blank.
+Estimated time is marked with `~`. Small provider percentages keep their 0–100
+scale rather than being mistaken for fractions.
+
+Visible titles refresh in the background for the confirmed Amazon profile.
+Only the selected program's own record and identity-matching Feature actions
+supply progress. Trailers, sibling episodes and related recommendations cannot
+provide it. For a movie or episode, the farther positive saved position from
+Amazon and this TV supplies played/time-left. A fresh completed state wins over
+an older in-progress card. Browsing data is cleared on profile/account changes,
+backgrounding, page visits and after playback's final progress request settles.
+These read-only lookups do not change playback, stream selection or reporting.
+The original diagnostic viewer, Save filename, share action and read grant remain
+unchanged. Current hero geometry, title size, previews with sound, Watchlists,
+navigation positions and single farthest Resume choice are retained.
+
+Validation distinguishes constructed watched/positive-progress presentation cases
+from a real public unstarted episode schema. Signed-in account collections,
+cross-device readback and physical ONN behavior still require a real account run.
+
+## Previous update: shared playlist selection
 
 
 The shared playback parser now accepts one provider Main feature with optional

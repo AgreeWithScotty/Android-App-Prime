@@ -61,6 +61,7 @@ def main():
     evidence_names+=('cloud-progress-protocol-provenance.json','cloud-progress-check.json','cloud-progress-preservation-check.json')
     evidence_names+=('farthest-resume-check.json','farthest-resume-preservation-check.json')
     evidence_names+=('playlist-protocol-provenance.json','playlist-playback-check.json','playlist-preservation-check.json')
+    evidence_names+=('watched-check.json','watched-cards.png','watched-preservation-check.json','watched-playback-check.json')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -79,6 +80,9 @@ def main():
         'farthest_resume_preservation_check':json.loads((EVIDENCE/'farthest-resume-preservation-check.json').read_text()) if (EVIDENCE/'farthest-resume-preservation-check.json').exists() else None,
         'playlist_playback_check':json.loads((EVIDENCE/'playlist-playback-check.json').read_text()) if (EVIDENCE/'playlist-playback-check.json').exists() else None,
         'playlist_preservation_check':json.loads((EVIDENCE/'playlist-preservation-check.json').read_text()) if (EVIDENCE/'playlist-preservation-check.json').exists() else None,
+        'watched_check':json.loads((EVIDENCE/'watched-check.json').read_text()) if (EVIDENCE/'watched-check.json').exists() else None,
+        'watched_preservation_check':json.loads((EVIDENCE/'watched-preservation-check.json').read_text()) if (EVIDENCE/'watched-preservation-check.json').exists() else None,
+        'watched_playback_check':json.loads((EVIDENCE/'watched-playback-check.json').read_text()) if (EVIDENCE/'watched-playback-check.json').exists() else None,
         'maintainer_release_verification':json.loads((EVIDENCE/'updated-version-verification.json').read_text()) if (EVIDENCE/'updated-version-verification.json').exists() else None,
         'main_menu_check':json.loads((EVIDENCE/'main-menu-check.json').read_text()) if (EVIDENCE/'main-menu-check.json').exists() else None,
         'startup_preload_check':json.loads((EVIDENCE/'startup-preload-check.json').read_text()) if (EVIDENCE/'startup-preload-check.json').exists() else None,

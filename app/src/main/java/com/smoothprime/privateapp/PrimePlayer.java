@@ -60,7 +60,7 @@ final class PrimePlayer {
     void open(PrimeApi.Playback selected,ViewGroup root,long startPositionMs){
         if(startPositionMs<0)throw new IllegalArgumentException("Invalid playback start position");
         playbackSession=selected;resumePositionMs=startPositionMs;
-        cloudProgress=new PlaybackProgress(context,api,selected.session().progressContext(),op,error->{if(!closed)callback.failed(error);});
+        cloudProgress=new PlaybackProgress(context,api,selected.session().progressContext(),op,error->{if(!closed)callback.failed(error);},api.catalogProgressChanged);
         MediaDrmCallback license=new MediaDrmCallback(){
             @Override public MediaDrmCallback.Response executeProvisionRequest(UUID uuid,ExoMediaDrm.ProvisionRequest request)throws MediaDrmCallbackException{
                 // Provision only through the exact default URL declared by Android's installed Widevine CDM.
@@ -206,7 +206,7 @@ final class PrimePlayer {
     }
     private byte[] read(DataSource source,int limit)throws IOException{try(var out=new java.io.ByteArrayOutputStream()){byte[] b=new byte[16384];int n;while((n=source.read(b,0,b.length))!=-1){op.check();if(out.size()+n>limit)throw new IOException("DRM provision response too large");out.write(b,0,n);}return out.toByteArray();}}
     void close(String outcome){
-        if(closed)return;checkpoint("close",true);if(cloudProgress!=null)cloudProgress.closeWithoutFrame();closed=true;main.removeCallbacks(sample);long begin=SystemClock.elapsedRealtime();
+        if(closed)return;checkpoint("close",true);if(cloudProgress!=null)cloudProgress.closeWithoutFrame();closed=true;main.post(api.catalogProgressChanged);main.removeCallbacks(sample);long begin=SystemClock.elapsedRealtime();
         long position=player==null?0:Math.max(0,player.getCurrentPosition());int frames=player==null||player.getVideoDecoderCounters()==null?0:player.getVideoDecoderCounters().renderedOutputBufferCount;
         op.cancel();
         try{if(view!=null){view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(mediaSession!=null){mediaSession.release();mediaSession=null;}if(player!=null)player.release();}

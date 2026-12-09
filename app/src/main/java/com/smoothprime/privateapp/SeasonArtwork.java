@@ -36,7 +36,7 @@ final class SeasonArtwork {
             return Diagnostics.object("main_state",true,"compact_identity_matches",own!=null&&season.id().equals(own.optString("compactGTI")),"own_season_list_entries",seasons==null?0:seasons.length(),"own_header",header!=null,"image_roles",roles,"document",doc.facts());
         }return Diagnostics.object("main_state",false,"document",doc.facts());
     }
-    private static ProviderDocuments.Title apply(ProviderDocuments.Title season,Art art){return art==null?season:new ProviderDocuments.Title(season.id(),season.name(),season.detail(),art.image(),art.hero(),art.plot(),season.type(),art.year(),art.logo());}
+    private static ProviderDocuments.Title apply(ProviderDocuments.Title season,Art art){return art==null?season:new ProviderDocuments.Title(season.id(),season.name(),season.detail(),art.image(),art.hero(),art.plot(),season.type(),art.year(),art.logo(),season.watch());}
     List<ProviderDocuments.Title> resolve(List<ProviderDocuments.Title> seasons,ProviderDocuments current,Diagnostics.Operation op)throws Exception{
         long token=generation.get();List<Future<ProviderDocuments.Title>> pending=new ArrayList<>();
         try{

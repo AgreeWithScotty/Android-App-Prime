@@ -21,6 +21,7 @@ final class PrimeView extends View {
     private final Paint bottomFade=new Paint();
     private final RectF logoBounds=new RectF();
     TitleLogos logos;
+    CatalogProgress progress;
     Diagnostics diagnostics;
     private String reportedHero="";
     private final Map<String,Bitmap> assets=new HashMap<>();
@@ -73,6 +74,7 @@ final class PrimeView extends View {
             String meta=String.join("   ",nonempty(item.year(),readableType(item.type()),logo!=null&&Arrays.asList("season","episode").contains(item.type())?item.name():""));
             text(canvas,meta,76,364,HeroLayout.TEXT_WIDTH,52,"medium",0xFFD5DAE0,2,22);
             text(canvas,item.plot(),76,426,HeroLayout.TEXT_WIDTH,178,"regular",0xFFE6E8EB,6,24);
+            text(canvas,watch(item).label(),76,608,HeroLayout.TEXT_WIDTH,30,"medium",0xFFD5DAE0,1,18);
             text(canvas,section,76,648,1160,28,"medium",0xFFB7BEC6,1,15);
             int first=selected; // Kodi fixedlist(200): focused item stays at its original left pivot.
             for(int i=first;i<Math.min(titles.size(),first+5);i++)drawCard(canvas,titles.get(i),64+(i-first)*420,688,i==selected);
@@ -123,9 +125,13 @@ final class PrimeView extends View {
         if(thumb!=null)bitmap(c,thumb,x+8,y+16,392,220,selected?255:196,false);
         else if(item.image().isEmpty())text(c,item.name(),x+20,y+76,360,100,"regular",0xFF969EA6,3,24);
         if(selected&&!top){rect(c,x+3,y+11,402,6,Color.WHITE);rect(c,x+3,y+235,402,6,Color.WHITE);rect(c,x+3,y+11,6,230,Color.WHITE);rect(c,x+399,y+11,6,230,Color.WHITE);}
+        WatchState watching=watch(item);double percent=watching.percent();
+        if(percent>0){rect(c,x+12,y+225,384,6,0xAA414A55);rect(c,x+12,y+225,(float)(384*Math.min(100,percent)/100),6,0xFFF2F4F7);}
+        text(c,watching.label(),x+10,y+310,388,30,"medium",0xFFD5DAE0,1,16);
         text(c,item.name(),x+10,y+246,388,32,"bold",selected?Color.WHITE:0xFFB7BEC6,1,20);
         text(c,String.join("   ",nonempty(item.year(),readableType(item.type()))),x+10,y+278,388,28,"regular",0xFFD5DAE0,1,16);
     }
+    private WatchState watch(ProviderDocuments.Title item){return signedIn&&progress!=null?progress.state(item):WatchState.UNKNOWN;}
     private List<String> nonempty(String... values){List<String> found=new ArrayList<>();for(String s:values)if(!s.isEmpty())found.add(s);return found;}
     private String readableType(String type){return switch(type){case "movie","film"->"MOVIE";case "tvshow","show","series","season","seasons"->"TV";case "episode"->"EPISODE";default->"";};}
     private void rect(Canvas c,float x,float y,float w,float h,int color){paint.setColor(color);paint.setAlpha(Color.alpha(color));c.drawRect(x,y,x+w,y+h,paint);paint.setAlpha(255);}
@@ -168,7 +174,7 @@ final class PrimeView extends View {
     private void cancelSelect(){if(selectLongPress!=null)removeCallbacks(selectLongPress);selectLongPress=null;selectKey=KeyEvent.KEYCODE_UNKNOWN;selectHeld=false;}
     @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(!focused)cancelSelect();}
     @Override protected void onDetachedFromWindow(){cancelSelect();super.onDetachedFromWindow();}
-    private void focus(){if(!titles.isEmpty()){String type=titles.get(selected).type();boolean browse=Arrays.asList("genre","service","tvshow","season").contains(type);setContentDescription(titles.get(selected).name()+(browse?". Select to browse.":". Select to play."));announceForAccessibility(titles.get(selected).name());actions.focus(titles.get(selected));}}
+    private void focus(){if(!titles.isEmpty()){String type=titles.get(selected).type();boolean browse=Arrays.asList("genre","service","tvshow","season").contains(type);setContentDescription(titles.get(selected).name()+". "+watch(titles.get(selected)).label()+(browse?". Select to browse.":". Select to play."));announceForAccessibility(titles.get(selected).name());actions.focus(titles.get(selected));}}
     @Override public boolean performClick(){super.performClick();return true;}
     @Override public boolean onTouchEvent(android.view.MotionEvent e){
         if(e.getAction()!=MotionEvent.ACTION_UP)return true;float x=(e.getX()-offsetX)/scale,y=(e.getY()-offsetY)/scale;

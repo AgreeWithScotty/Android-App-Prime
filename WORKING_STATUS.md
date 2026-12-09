@@ -1,34 +1,41 @@
-# SMooth Prime Android TV 0.1.20-private
+# SMooth Prime Android TV 0.1.21-private
 
-Ported the shared Kodi0.2.81 playlist repair. Android now selects one exact Main
-feature with optional startup Cards, preserving the original Main object, URLs,
-quality metadata and existing CDN ranking. Unknown segments, malformed/oversized
-arrays and missing/multiple Main entries remain explicit errors. No title-name
-or ID special case. This addresses the same single-entry guard that rejected
-Neagley's actual HTTP200 Card/Main episode response in Kodi.
+Added Kodi-style Watched/Unwatched/In Progress and played/time-left labels to
+catalog cards and the hero, with a card progress bar. Unknown state remains blank;
+estimated durations carry ~. A bounded parser reads explicit feature statuses,
+flags, seconds/milliseconds, remaining minutes and percentage units. Detail
+enrichment joins only the selected identity and its own feature actions. Visible
+cards refresh asynchronously for the confirmed Amazon profile; private local
+positions can supply the farther positive position. Account/profile/page/stop
+changes invalidate the read cache. The final progress observer refreshes cards
+after the existing PES request settles; reporting itself remains unchanged.
 
-Actual Kodi evidence is redacted, from resource attempt8d8dc507cb47a17f; sensitive
-raw account response was removed after validation. Current Android checks read
-fresh public resources, retain their exact Main, and construct Card/Main shape
-regressions plus four malformed/ambiguous cases. Constructed mixed shapes are NOT
-actual Neagley account responses. Authenticated Neagley/ONN playback remains
-unverified. No saved credentials or replacement title/source used.
+Original report/view/Save/share block, Diagnostics and ReportProvider are exact.
+Playback request, manifest/license/DRM, native controls, resume choice and storage,
+preview playback/audio, hero/video geometry and all92 bundled assets preserved.
+Native player and PES implementation add only catalog invalidation observers.
+No dependencies added; published maintainer releases reverified.
 
-Native real public Widevine playback/local+explicit resume, farthest-only choice,
-Start over/Back cancel/Retry, OK pause/15s skips/Back Stop and real PES Start/
-Update/Stop acknowledgments passed. A first run was interrupted by an emulator
-WebView package update (exit-info PACKAGE UPDATED); its report was retained and
-the rerun passed. No production workaround for the emulator interruption.
+Parser/labels/profile guard/native UI checks use explicitly constructed positive
+states and a saved real public unstarted episode response. These do not verify
+signed-in watched collections, two real profiles, cross-device readback or ONN.
+See watched-check, watched-playback-check, release-smoke and resume-report-export
+evidence for observed check outcomes. Main/testing test artifacts only; no release,
+ScottyWins, workflow dispatch, signing keys, credentials or private reports.
 
-Only production delta: shared WebPlaylist selector and its call replacing the
-one-entry guard. All other WebPlayback request/license/quality/progress methods,
-native player, profile/cloud/local resume, UI/previews/menus and92assets exact.
-Original MainActivity/Diagnostics/ReportProvider/view/Save/share exact. Complete
-Save exported131256B/251JSONL to a separate UID including playlist/PES/native
-events, original filename/read grant, logging_failure false.
-
-Signed non-debuggable0.1.20/code21 retains package/signing identity. Build/lint
-0errors/6existing warnings. No new dependency; maintainer versions reverified.
-Main/testing artifacts only; release/ScottyWins/workflow untouched. No signing
-keys/account files/private reports/downloaded tools shipped. Signed-in account
-progress write/readback, physical ONN and new login remain separately unverified.
+Observed validation: native UI screenshot visually confirmed the hero/card
+6:00 played /24:00 left, partial/full bars, Watched and Unwatched; unknown and
+changed/unconfirmed profile guards passed. Parser tests cover provider percentage
+scale, exact versus estimated timing, duration formats, sibling/trailer rejection,
+fresh completed data replacing an older card and farthest positive local/cloud
+position. Positive/account scopes in these tests are explicitly constructed.
+Fresh public Main resources, native Widevine frames, local/explicit45.141s resume,
+single farthest choice, Start over/Back cancel/Retry, OK pause/15s/Back Stop and
+real PES Start/Update/Stop acknowledgments passed. First public preparation was
+temporarily missing its matching feature action; a fresh rerun passed using the
+same selected provider title and unchanged playback parser, without substitution.
+Original Save exported220034B/445 valid JSONL to a separate UID with native/PES/
+resume/new presentation evidence, original filename/read grant and no logging
+failure. Signed0.1.20 ->21 install-r retained diagnostic history/viewer/Save;
+46428B/105 valid JSONL exported. Build/lint passed,0 errors/6 existing warnings.
+Same signing identity/package, versionCode22, non-debuggable APK.

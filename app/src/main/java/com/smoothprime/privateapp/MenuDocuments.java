@@ -79,8 +79,8 @@ final class MenuDocuments {
             String type=kind(ProviderDocuments.first(node,"titleType","entityType","contentType","catalogType","mediaType"));
             if(name.isEmpty()||!Arrays.asList("movie","tvshow","season","episode","video","live","shortfilm","short film","educational").contains(type)||primeOnly&&!prime(node)||menu==0&&!type.equals("movie")||menu==1&&!Arrays.asList("tvshow","season","episode").contains(type))continue;
             String image=image(node,false);if(image.isEmpty())continue;
-            ProviderDocuments.Title card=new ProviderDocuments.Title(id,name,address,image,image(node,true),ProviderDocuments.first(node,"synopsis","plot","description","shortSynopsis"),type,ProviderDocuments.first(node,"releaseYear","year"),logo(node));
-            ProviderDocuments.Title old=result.get(id);if(old==null||card.plot().length()>old.plot().length())result.put(id,card);
+            ProviderDocuments.Title card=new ProviderDocuments.Title(id,name,address,image,image(node,true),ProviderDocuments.first(node,"synopsis","plot","description","shortSynopsis"),type,ProviderDocuments.first(node,"releaseYear","year"),logo(node),WatchState.parse(node));
+            ProviderDocuments.Title old=result.get(id);result.put(id,old==null?card:(card.plot().length()>old.plot().length()?card:old).withWatch(old.watch().fill(card.watch())));
         }return new ArrayList<>(result.values());
     }
     static String sectionLink(ProviderDocuments doc,String base,int menu){
@@ -120,7 +120,7 @@ final class MenuDocuments {
                 String address=link(record,base),linkedId=ProviderDocuments.id(address),name=ProviderDocuments.first(record,"title","displayTitle"),compact=record.optString("compactGTI");
                 if(linkedId==null||!compact.isEmpty()&&!compact.equals(linkedId)||name.isEmpty()||!kind(ProviderDocuments.first(record,"titleType","entityType")).equals("episode"))continue;
                 String number=ProviderDocuments.first(record,"episodeNumber","sequenceNumber");if(!number.isEmpty())name=number+". "+name;
-                result.putIfAbsent(linkedId,new ProviderDocuments.Title(linkedId,name,address,image(record,false),image(record,true),ProviderDocuments.first(record,"synopsis","plot","description"),"episode",ProviderDocuments.first(record,"releaseYear","year")));
+                result.putIfAbsent(linkedId,new ProviderDocuments.Title(linkedId,name,address,image(record,false),image(record,true),ProviderDocuments.first(record,"synopsis","plot","description"),"episode",ProviderDocuments.first(record,"releaseYear","year"),logo(record),WatchState.selected(doc,new ProviderDocuments.Title(linkedId,name,address,"","","","episode","", "",WatchState.parse(record)))));
             }
         }return new ArrayList<>(result.values());
     }

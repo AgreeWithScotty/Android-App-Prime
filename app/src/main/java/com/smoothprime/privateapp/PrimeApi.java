@@ -23,6 +23,7 @@ final class PrimeApi {
         "amazon.com.au","amazon.sg","amazon.co.za","primevideo.com"));
     private static final Set<String> CLASSIC=new HashSet<>(Arrays.asList("ATVPDKIKX0DER","A1F83G8C2ARO7P","A1PA6795UKMFR9","A1VC38T7YXB528"));
     final Diagnostics log;
+    Runnable catalogProgressChanged=()->{};
     private final SharedPreferences preferences;
     final String userAgent,deviceId;
     private final Context context;
