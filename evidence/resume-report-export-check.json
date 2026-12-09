@@ -1,5 +1,5 @@
 {
-  "release": "0.1.19-private",
+  "release": "0.1.20-private",
   "scope": "original Settings Save, SEND URI/read grant and actual separate-UID attachment read/file save on task-owned TV emulator",
   "credentials_used": false,
   "onn_transfer_tested": false,
@@ -7,12 +7,12 @@
     "actual_content_uri_read": true,
     "received_file_saved": true,
     "filename": "diagnostic-report.jsonl",
-    "bytes": 137720,
+    "bytes": 131256,
     "declared_bytes_match": true,
-    "valid_json_lines": 258,
-    "release": "0.1.19-private",
+    "valid_json_lines": 251,
+    "release": "0.1.20-private",
     "read_permission_granted": true,
-    "sha256": "bed5c7425da7ca17ba4163e9d4f0d55fdd6d5f9755025aec6ec0c66df4fced7d"
+    "sha256": "66fa033461cede3aa4e833307b3d5c689f70a8a67e313276e524f24840d25e3e"
   },
   "complete_report_includes_resume_events": true,
   "complete_report_includes_remote_button_events": true,

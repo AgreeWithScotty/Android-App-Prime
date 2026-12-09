@@ -63,9 +63,7 @@ final class WebPlayback {
         JSONObject playlisted=value.optJSONObject("vodPlaylistedPlaybackUrls");
         JSONObject result=playlisted==null?null:playlisted.optJSONObject("result");
         JSONObject playback=result==null?null:result.optJSONObject("playbackUrls");
-        JSONArray playlist=playback==null?null:playback.optJSONArray("intraTitlePlaylist");
-        if(playlist==null||playlist.length()!=1||playlist.optJSONObject(0)==null||!"Main".equals(playlist.getJSONObject(0).optString("type")))throw new IOException("Amazon returned an unsupported selected-title playlist");
-        JSONObject main=playlist.getJSONObject(0);JSONArray choices=main.optJSONArray("urls");
+        JSONObject main=WebPlaylist.mainFeature(playback,log,op);JSONArray choices=main.optJSONArray("urls");
         JSONObject policy=playback.optJSONObject("failoverPolicy");JSONArray order=policy==null?null:policy.optJSONArray("cdnOrder");
         List<JSONObject> manifests=new ArrayList<>();
         if(choices!=null)for(int i=0;i<choices.length();i++){JSONObject candidate=choices.optJSONObject(i);if(candidate!=null&&PrimeApi.validHttps(candidate.optString("url")))manifests.add(candidate);}

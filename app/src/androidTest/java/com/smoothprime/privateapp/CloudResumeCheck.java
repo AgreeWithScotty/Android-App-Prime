@@ -82,6 +82,7 @@ final class CloudResumeCheck {
             activity.getSharedPreferences("amazon_profile",0).edit().putString("confirmed_resume_scope",scope).commit();Diagnostics.put(facts,"legacy_same_title_host_migration_and_local_profile_isolation",true);
             controlsAndChoice(title,store,cloud,op);Diagnostics.put(facts,"native_choice_storage_checks_passed",true);
             stage="fresh_real_public_feature_prepare";PrimeApi api=new PrimeApi(activity,log,ui(()->WebSettings.getDefaultUserAgent(activity)));api.discover(op);Diagnostics.Operation movie=new Diagnostics.Operation("real_public_resume_selected_position");PrimeApi.Playback media=api.prepare(title,movie);
+            Diagnostics.put(facts,"shared_playlist_check",PlaylistCheck.run(media.session(),log,op));
             playerField=MainActivity.class.getDeclaredField("playback");playerField.setAccessible(true);
             PrimeApi.Playback firstMedia=media;Diagnostics.Operation firstMovie=movie;ui(()->{activity.openPlayback(firstMedia,firstMovie);return null;});frame();key(KeyEvent.KEYCODE_MEDIA_PAUSE);require(Math.abs(ui(()->active().player.getContentPosition())-60000)<3000);Diagnostics.put(facts,"actual_public_feature_local_resume_frame",true);
             key(KeyEvent.KEYCODE_MEDIA_STOP);await("explicit_native_stop",()->active()==null,5000);

@@ -1,0 +1,17 @@
+{
+  "release": "0.1.20-private",
+  "fix_scope": "shared provider playlist selector; no title-specific branch",
+  "source": "Smooth Prime Kodi0.2.81 shared web_playlist.main_feature",
+  "kodi_fix_commit": "581ab43fbf4576f4ccd9e62e7de17c153f30e6a7",
+  "actual_kodi_resource_attempt": "8d8dc507cb47a17f",
+  "actual_sequence": [
+    "Card",
+    "Main"
+  ],
+  "actual_provider_main_quality": "HD",
+  "actual_provider_main_url_count": 2,
+  "old_single_entry_guard_rejects_this_structure": true,
+  "raw_response_reused": false,
+  "account_credentials_used": false,
+  "physical_onn_neagley_playback_verified": false
+}

@@ -6,7 +6,22 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.19-private
+## Current update: 0.1.20-private
+
+
+The shared playback parser now accepts one provider Main feature with optional
+startup Card entries, matching the Kodi Neagley fix. It preserves that Main's
+original URLs, quality metadata and the existing CDN ordering. Unknown segments,
+missing/multiple Main entries, malformed entries and oversized playlists remain
+explicit errors. This applies to every selected title; there is no show-name or
+title-ID exception. DRM, source selection, cloud progress and diagnostic saving
+retain their existing behavior.
+
+The original Neagley failure was established by a real Kodi HTTP200 resource
+response containing Card + Main. Its sensitive raw response was removed after
+retaining redacted evidence. Android regression checks use fresh public Main
+resources and explicitly constructed mixed-shape cases; these do not certify
+authenticated Neagley playback on the ONN.
 
 Opening a movie or episode checks Amazon's saved progress for the selected
 profile, then offers **Resume from [time]** and **Start over**. Resume receives
@@ -105,10 +120,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.19.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.19-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.20.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.20-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.19.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.20.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -121,7 +136,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.19.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.20.apk
 ```
 
 ## Diagnostics and verification
