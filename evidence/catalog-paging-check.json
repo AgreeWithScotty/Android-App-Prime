@@ -1,0 +1,153 @@
+{
+  "release": "0.1.22-private",
+  "source": "real public Amazon pages and continuations plus native TV navigation",
+  "credentials_used": false,
+  "authenticated_account_verified": false,
+  "physical_onn_tested": false,
+  "real_genre_pagination": [
+    {
+      "genre": "Action & adventure",
+      "menu": 0,
+      "unique_count_after_each_page": [
+        19,
+        52,
+        84,
+        113,
+        141,
+        165
+      ],
+      "more_retained": true,
+      "movie_tv_type_scope_preserved": true
+    },
+    {
+      "genre": "Action & adventure",
+      "menu": 1,
+      "unique_count_after_each_page": [
+        17,
+        48,
+        74,
+        96,
+        117,
+        136
+      ],
+      "more_retained": true,
+      "movie_tv_type_scope_preserved": true
+    },
+    {
+      "genre": "Comedy",
+      "menu": 0,
+      "unique_count_after_each_page": [
+        16,
+        50,
+        79,
+        110,
+        138,
+        156
+      ],
+      "more_retained": true,
+      "movie_tv_type_scope_preserved": true
+    },
+    {
+      "genre": "Comedy",
+      "menu": 1,
+      "unique_count_after_each_page": [
+        18,
+        42,
+        68,
+        95,
+        121,
+        143
+      ],
+      "more_retained": true,
+      "movie_tv_type_scope_preserved": true
+    },
+    {
+      "genre": "Horror",
+      "menu": 0,
+      "unique_count_after_each_page": [
+        15,
+        42,
+        68,
+        92,
+        116,
+        133
+      ],
+      "more_retained": true,
+      "movie_tv_type_scope_preserved": true
+    },
+    {
+      "genre": "Horror",
+      "menu": 1,
+      "unique_count_after_each_page": [
+        12,
+        40,
+        60,
+        87,
+        114,
+        118
+      ],
+      "more_retained": false,
+      "movie_tv_type_scope_preserved": true
+    },
+    {
+      "genre": "Anime",
+      "menu": 0,
+      "unique_count_after_each_page": [
+        11,
+        21
+      ],
+      "more_retained": false,
+      "movie_tv_type_scope_preserved": true
+    },
+    {
+      "genre": "Anime",
+      "menu": 1,
+      "unique_count_after_each_page": [
+        18,
+        46,
+        68,
+        81
+      ],
+      "more_retained": false,
+      "movie_tv_type_scope_preserved": true
+    }
+  ],
+  "all_catalogs": [
+    {
+      "menu": 0,
+      "unique_count_after_each_batch": [
+        39,
+        74,
+        87,
+        120,
+        190,
+        253,
+        288,
+        339
+      ],
+      "genre_sources": 12,
+      "more_retained": true,
+      "recommendation_fallback": false
+    },
+    {
+      "menu": 1,
+      "unique_count_after_each_batch": [
+        47,
+        80,
+        95,
+        123,
+        178,
+        214,
+        257,
+        305
+      ],
+      "genre_sources": 12,
+      "more_retained": true,
+      "recommendation_fallback": false
+    }
+  ],
+  "constructed_nested_related_card_excluded": true,
+  "native_cards_after_three_automatic_pages": 113,
+  "native_near_end_auto_load_and_focus_preserved": true,
+  "native_back_restores_genre": true
+}

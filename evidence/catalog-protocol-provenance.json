@@ -1,0 +1,30 @@
+{
+  "release": "0.1.22-private",
+  "verified_date": "2026-12-12",
+  "credentials_used": false,
+  "sources": [
+    {
+      "url": "https://m.media-amazon.com/images/S/sash/NIo1RSkadmr4VhY.js?DVWebClient_app.4a48470e.js",
+      "sha256": "00ece052c0056086ee248e2e66c3e645e70d155f088059d37237f1194e406459",
+      "role": "current first-party browser capability builder and device variants"
+    },
+    {
+      "url": "https://m.media-amazon.com/images/S/sash/71tFDiYjp7s5o7B.js?DVWebClient_page-genre.97a2d33a.js",
+      "sha256": "f28afd53c168ed87a7f9767d88b9ba79b0d977327abb874d7ea593c51710fc83",
+      "role": "current first-party paginateContainer request and response mapping"
+    }
+  ],
+  "old_context": "sitewide-alexa.primeVideoCapability; web-alexa-v1 / web-features-v6",
+  "correct_context": "main browser Browse/Search parameters, provider feature pivots and device variant",
+  "feature_scheme": "web-search-v4",
+  "primevideo_decoration_scheme": "web-search-decoration-tournaments-v2",
+  "widget_selection": "current first-party feature-flag branches; observed web-explore-v49",
+  "tokens": "provider serviceToken/paginationTargetId preserved verbatim; no decode or rewrite",
+  "genre_binding": "selected genre body.containers Movies/TV section; direct page-owned Grid entities only",
+  "all_catalogs": "union of provider-declared genre collections with separate cursors and ID deduplication; no storefront recommendation fallback",
+  "provider_end": "honor explicit hasMoreItems false; never manufacture a next token or promise a universal title total",
+  "personal_collection_protocol": "existing Watchlist/In Progress request unchanged",
+  "actual_public_old_request": "initial20 then40 and hasMoreItems false",
+  "actual_public_corrected_request": "same genre collection with browser parameters continues20->60->100->140->180->220->260 with more true; native Prime-only counts recorded separately",
+  "raw_provider_documents_or_script_bodies_in_package": false
+}

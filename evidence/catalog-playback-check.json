@@ -1,0 +1,41 @@
+{
+  "release": "0.1.22-private",
+  "credentials_used": false,
+  "physical_onn_tested": false,
+  "signed_in_cloud_progress_verified": false,
+  "positive_progress_input": "modified real public response; parser and native UI regression only",
+  "real_public_selected_episode_unwatched_schema_read": true,
+  "parser_regression_seconds_conversion_sibling_trailer_finished_cases": true,
+  "legacy_same_title_host_migration_and_local_profile_isolation": true,
+  "native_remote_default_resume_selects_farthest_position": true,
+  "only_one_farthest_resume_choice": true,
+  "three_vs_six_minutes_selects_six_in_either_direction": true,
+  "start_over_choice_does_not_erase_before_playback": true,
+  "native_back_cancels_and_preserves_bookmark": true,
+  "failed_lookup_defaults_to_retry_not_start_over": true,
+  "native_choice_storage_checks_passed": true,
+  "shared_playlist_check": {
+    "fresh_public_resource_read": true,
+    "card_main_shape_regression_retains_exact_main": true,
+    "main_urls_and_quality_untouched": true,
+    "malformed_or_ambiguous_cases_rejected": 4,
+    "constructed_mixed_shape_not_a_real_neagley_response": true,
+    "authenticated_neagley_playback_verified": false
+  },
+  "actual_public_feature_local_resume_frame": true,
+  "actual_public_feature_explicit_resume_frame_ms": 45195,
+  "cloud_progress_protocol": {
+    "credentials_used": false,
+    "authenticated_profile_progress_verified": false,
+    "source": "actual public feature session after native video rendered",
+    "actual_cookie_manager_snapshot_isolated_from_later_change": true,
+    "start_session_acknowledged": true,
+    "server_callback_interval_ms": 180000,
+    "pause_update_acknowledged": true,
+    "returned_session_token_consumed": true,
+    "stop_after_native_player_release_acknowledged": true,
+    "public_detail_readback_status": "FeatureNotStarted",
+    "public_detail_readback_position_ms": 0
+  },
+  "actual_native_pause_15s_back_stop_and_saved_position": true
+}

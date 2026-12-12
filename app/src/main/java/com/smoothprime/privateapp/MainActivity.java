@@ -212,7 +212,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
                 String identity=previous.page().titles().get(Math.min(previous.selected(),previous.page().titles().size()-1)).id();for(int i=0;i<result.titles().size();i++)if(result.titles().get(i).id().equals(identity)){selected=i;break;}
             }
             if(push&&previous!=null)browseBack.push(previous);
-            if(append&&previous!=null){List<ProviderDocuments.Title> cards=new ArrayList<>(previous.page().titles());Set<String> ids=new HashSet<>();for(var title:cards)ids.add(title.id());for(var title:result.titles())if(ids.add(title.id()))cards.add(title);
+            if(append&&previous!=null){if(page==previous.page()){selected=scene.selected;top=scene.top;}List<ProviderDocuments.Title> cards=new ArrayList<>(previous.page().titles());Set<String> ids=new HashSet<>();for(var title:cards)ids.add(title.id());for(var title:result.titles())if(ids.add(title.id()))cards.add(title);
                 result=new MenuBrowser.Page(cards,result.next(),previous.page().source(),result.menu(),result.kind(),result.heading(),result.notice(),result.primeOnly());
             }
             present(result,selected,top);active=null;pendingReturn=null;pendingMenu=-1;
@@ -233,7 +233,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         dialog.setOnShowListener(d->{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->submit.run());input.requestFocus();dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);});
         input.setOnEditorActionListener((v,action,event)->{if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){submit.run();return true;}return false;});dialog.show();
     }
-    @Override public void focus(ProviderDocuments.Title title){refreshPreview();}
+    @Override public void focus(ProviderDocuments.Title title){refreshPreview();if(!scene.top&&!scene.busy&&active==null&&page!=null&&page.next()!=null&&!scene.layout.equals("genres")&&!scene.layout.equals("services")&&scene.selected>=scene.titles.size()-5)more();}
     @Override public void titleOptions(ProviderDocuments.Title title){
         previews.stop("title_options");clearExitPrompt("cancelled","title_options");
         log.event("title_options_opened","watchlist_options","started",null,Diagnostics.object("menu",scene.nav,"selected_index",scene.selected));

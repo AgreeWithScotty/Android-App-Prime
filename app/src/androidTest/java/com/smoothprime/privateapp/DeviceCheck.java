@@ -22,8 +22,12 @@ public final class DeviceCheck extends Instrumentation {
     private boolean cloudResumeCheck;
     private boolean cloudProgressCheck;
     private boolean watchedCheck;
-    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));backExitCheck=args!=null&&"true".equals(args.getString("backExitCheck"));profileCheck=args!=null&&"true".equals(args.getString("profileCheck"));capturePlaybackPage=args!=null&&"true".equals(args.getString("capturePlaybackPage"));previewCheck=args!=null&&"true".equals(args.getString("previewCheck"));catalogStateCheck=args!=null&&"true".equals(args.getString("catalogStateCheck"));heroBrandingCheck=args!=null&&"true".equals(args.getString("heroBrandingCheck"));cloudResumeCheck=args!=null&&"true".equals(args.getString("cloudResumeCheck"));cloudProgressCheck=args!=null&&"true".equals(args.getString("cloudProgressCheck"));watchedCheck=args!=null&&"true".equals(args.getString("watchedCheck"));start();}
+    private boolean catalogPagingCheck;
+    private boolean catalogSearchCheck;
+    @Override public void onCreate(Bundle args){super.onCreate(args);playbackContract=args!=null&&"true".equals(args.getString("playbackContract"));resumeCheck=args==null?"":args.getString("resumeCheck","");menuCheck=args!=null&&"true".equals(args.getString("menuCheck"));backExitCheck=args!=null&&"true".equals(args.getString("backExitCheck"));profileCheck=args!=null&&"true".equals(args.getString("profileCheck"));capturePlaybackPage=args!=null&&"true".equals(args.getString("capturePlaybackPage"));previewCheck=args!=null&&"true".equals(args.getString("previewCheck"));catalogStateCheck=args!=null&&"true".equals(args.getString("catalogStateCheck"));heroBrandingCheck=args!=null&&"true".equals(args.getString("heroBrandingCheck"));cloudResumeCheck=args!=null&&"true".equals(args.getString("cloudResumeCheck"));cloudProgressCheck=args!=null&&"true".equals(args.getString("cloudProgressCheck"));watchedCheck=args!=null&&"true".equals(args.getString("watchedCheck"));catalogPagingCheck=args!=null&&"true".equals(args.getString("catalogPagingCheck"));catalogSearchCheck=args!=null&&"true".equals(args.getString("catalogSearchCheck"));start();}
     @Override public void onStart(){
+        if(catalogSearchCheck){CatalogSearchCheck.run(this);return;}
+        if(catalogPagingCheck){new CatalogPagingCheck(this).run();return;}
         if(watchedCheck){new WatchedCheck(this).run();return;}
         if(cloudProgressCheck){new CloudResumeCheck(this,true).run();return;}
         if(cloudResumeCheck){new CloudResumeCheck(this).run();return;}

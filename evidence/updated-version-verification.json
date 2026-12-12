@@ -1,5 +1,5 @@
 {
-  "verified_utc": "2026-12-09T22:49:40.603002+00:00",
+  "verified_utc": "2026-12-12T18:29:26.349256+00:00",
   "sources": {
     "agp": {
       "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml",
@@ -15,7 +15,7 @@
     },
     "gradle": {
       "url": "https://services.gradle.org/versions/current",
-      "latest_stable": "9.9.3"
+      "latest_stable": "9.9.4"
     }
   }
 }

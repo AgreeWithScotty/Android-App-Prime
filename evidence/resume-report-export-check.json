@@ -1,5 +1,5 @@
 {
-  "release": "0.1.21-private",
+  "release": "0.1.22-private",
   "scope": "original Settings Save, SEND URI/read grant and actual separate-UID attachment read/file save on task-owned TV emulator",
   "credentials_used": false,
   "onn_transfer_tested": false,
@@ -7,12 +7,12 @@
     "actual_content_uri_read": true,
     "received_file_saved": true,
     "filename": "diagnostic-report.jsonl",
-    "bytes": 220034,
+    "bytes": 559951,
     "declared_bytes_match": true,
-    "valid_json_lines": 445,
-    "release": "0.1.21-private",
+    "valid_json_lines": 1016,
+    "release": "0.1.22-private",
     "read_permission_granted": true,
-    "sha256": "c835ca18a967115ca6ef85eb4c66c3b573378d49dc35a34953ba8324632c5d4b"
+    "sha256": "ef2f6139e1d786cef8a2b0a8d9f9ce2a2a8f3ca783874bff31e1fdeb1ff82d72"
   },
   "complete_report_includes_resume_events": true,
   "complete_report_includes_remote_button_events": true,
@@ -20,8 +20,10 @@
   "complete_report_includes_resume_choice_and_host_migration": true,
   "logging_failure": false,
   "main_activity_exporter_and_diagnostic_provider_unchanged": true,
-  "watched_presentation_check_included": true,
+  "catalog_paging_check_included": true,
   "signed_in_cloud_lookup_included": false,
   "actual_pes_http_response_events_included": true,
-  "limit": "Actual Start/Update/Stop PES responses on a public native session; no signed-in account or cross-device account-readback claim."
+  "limit": "Actual Start/Update/Stop PES responses on a public native session; no signed-in account or cross-device account-readback claim.",
+  "catalog_search_check_included": true,
+  "actual_multi_genre_pagination_and_frontier_events_included": true
 }

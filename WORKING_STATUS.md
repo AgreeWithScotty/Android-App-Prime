@@ -1,41 +1,44 @@
-# SMooth Prime Android TV 0.1.21-private
+# SMooth Prime Android TV 0.1.22-private
 
-Added Kodi-style Watched/Unwatched/In Progress and played/time-left labels to
-catalog cards and the hero, with a card progress bar. Unknown state remains blank;
-estimated durations carry ~. A bounded parser reads explicit feature statuses,
-flags, seconds/milliseconds, remaining minutes and percentage units. Detail
-enrichment joins only the selected identity and its own feature actions. Visible
-cards refresh asynchronously for the confirmed Amazon profile; private local
-positions can supply the farther positive position. Account/profile/page/stop
-changes invalidate the read cache. The final progress observer refreshes cards
-after the existing PES request settles; reporting itself remains unchanged.
+Fixed Browse/Search continuation using Amazon's main browser request contract,
+verified from current first-party JavaScript. The prior code chose Alexa's
+capability from an unrelated sitewide fragment and stopped near60 raw results.
+Current browser feature/decorations/widget selection preserves opaque tokens and
+continues to the provider's explicit end. No invented endpoints or stream URLs.
 
-Original report/view/Save/share block, Diagnostics and ReportProvider are exact.
-Playback request, manifest/license/DRM, native controls, resume choice and storage,
-preview playback/audio, hero/video geometry and all92 bundled assets preserved.
-Native player and PES implementation add only catalog invalidation observers.
-No dependencies added; published maintainer releases reverified.
+Genres bind to their own Movies/TV section and page-owned direct Grid entities.
+Nested related/action records cannot enter the catalog. All movies/TV combine
+the provider-declared genre collections, maintain each cursor and deduplicate IDs
+instead of flattening a handful of storefront shelves. Prime filtering is kept.
+The public Kids directory has different typed shelves; their own declared links
+are used, never unrelated genres. Availability, Prime eligibility and legitimate
+genre overlap depend on the provider/session. No universal100k catalog claim.
 
-Parser/labels/profile guard/native UI checks use explicitly constructed positive
-states and a saved real public unstarted episode response. These do not verify
-signed-in watched collections, two real profiles, cross-device readback or ONN.
-See watched-check, watched-playback-check, release-smoke and resume-report-export
-evidence for observed check outcomes. Main/testing test artifacts only; no release,
-ScottyWins, workflow dispatch, signing keys, credentials or private reports.
+Real native checks: eight genre/type combinations across multiple continuation
+pages; Allmovies339unique/AllTV305unique aftereight batches withmore available;
+native automatic near-end pagination113titles, selectedcard retained andBack
+restores selectedgenre. Public raw HTTP correctedcapability reaches260withmore;
+nativePrime-only counts are recorded separately. Nestedrelated contamination
+case is explicitly constructed parser regression, not account or HTTP proof.
 
-Observed validation: native UI screenshot visually confirmed the hero/card
-6:00 played /24:00 left, partial/full bars, Watched and Unwatched; unknown and
-changed/unconfirmed profile guards passed. Parser tests cover provider percentage
-scale, exact versus estimated timing, duration formats, sibling/trailer rejection,
-fresh completed data replacing an older card and farthest positive local/cloud
-position. Positive/account scopes in these tests are explicitly constructed.
-Fresh public Main resources, native Widevine frames, local/explicit45.141s resume,
-single farthest choice, Start over/Back cancel/Retry, OK pause/15s/Back Stop and
-real PES Start/Update/Stop acknowledgments passed. First public preparation was
-temporarily missing its matching feature action; a fresh rerun passed using the
-same selected provider title and unchanged playback parser, without substitution.
-Original Save exported220034B/445 valid JSONL to a separate UID with native/PES/
-resume/new presentation evidence, original filename/read grant and no logging
-failure. Signed0.1.20 ->21 install-r retained diagnostic history/viewer/Save;
-46428B/105 valid JSONL exported. Build/lint passed,0 errors/6 existing warnings.
-Same signing identity/package, versionCode22, non-debuggable APK.
+Changed productionJava only BrowseProtocol,MenuBrowser,MenuDocuments,MainActivity.
+Original report/view/Save/share block, Diagnostics/ReportProvider, native player,
+DRM, exactselectedstream/license request, local/cloud progress, singlefarthest
+resume choice, profiles, Watchlist actions, hero/previews/sound and92assets exact.
+Search, publicnativeplayback/report/export/signedupgrade outcomes are recorded
+in catalog-search-check,catalog-playback-check,resume-report-export-check and
+release-smoke. Authenticatedaccount and physicalONN checks remain unverified.
+
+Signed0.1.22/code23 samepackage/signer; main/testing only, no release/ScottyWins or
+distribution workflow changes. Gradle9.9.4 currentmaintainerpatch checksumverified;
+AGP9.5.3,Media3/session1.11.1 reverified. No new runtime dependency. Signingkeys,
+credentials, raw responses/private reports and downloaded tools excluded.
+
+Final observed checks: actual native public Search returned9 matching results;
+native feature rendered with Widevine, local and explicit45.195s resume,
+single farthest choice, Start over/Back/Retry, OK pause,15s skips/Back Stop and
+real PES Start/Update/Stop acknowledgments. Full diagnostic Save exported559951B/
+1016validJSONL to a separateUID with catalog paging/search/native/PES events,
+originalfilename/readgrant and logging_failurefalse. Signed0.1.21->22 install-r
+retained previous report history, viewer and original Save. Build/lint passed
+with0errors/6existingwarnings. Authenticated profile catalog/ONN remains unverified.

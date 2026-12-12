@@ -1,9 +1,9 @@
 {
-  "verified_utc": "2026-11-27T19:38:09.529922+00:00",
+  "verified_utc": "2026-12-12T18:19:16.731852+00:00",
   "agp": "9.5.3",
   "media3": "1.11.1",
-  "gradle": "9.9.3",
-  "gradle_sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b",
+  "gradle": "9.9.4",
+  "gradle_sha256": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
   "compile_sdk": 37,
   "compile_sdk_minor": 2,
   "build_tools": "37.0.0",

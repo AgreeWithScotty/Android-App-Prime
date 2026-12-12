@@ -30,13 +30,16 @@ final class MenuDocuments {
             String page=node.optString("pageTitleId");if(!page.isEmpty()&&node.has("detail")){alias|=!page.equals(identifier);JSONObject self=node.optJSONObject("self"),detail=node.optJSONObject("detail");JSONObject mapping=detail==null?null:detail.optJSONObject("detail");for(JSONObject owner:new JSONObject[]{self,mapping}){JSONObject record=owner==null?null:owner.optJSONObject(page);if(record==null)continue;records++;String type=kind(ProviderDocuments.first(record,"titleType","entityType"));if(Arrays.asList("movie","season","tvshow","episode","live","video").contains(type))types.add(type);}}
         }return Diagnostics.object("selected_record_types",new JSONArray(types),"selected_records",records,"page_bound_alias",alias,"ordered_episode_ids",ids,"declared_season_entries",seasons);
     }
-    static ProviderDocuments grid(ProviderDocuments doc,boolean search)throws Exception{
+    static ProviderDocuments grid(ProviderDocuments doc,boolean search)throws Exception{return grid(doc,search,false);}
+    static ProviderDocuments grid(ProviderDocuments doc,boolean search,boolean strict)throws Exception{
         LinkedHashMap<String,JSONObject> grids=new LinkedHashMap<>();
-        for(JSONObject node:doc.nodes)if("Grid".equals(node.optString("containerType"))){
+        List<JSONObject> owners=new ArrayList<>();JSONObject body=BrowseProtocol.body(doc);JSONArray containers=body==null?null:body.optJSONArray("containers");
+        if(containers!=null){for(int i=0;i<containers.length();i++){JSONObject node=containers.optJSONObject(i);if(node!=null)owners.add(node);}}else for(ProviderDocuments.Located entry:doc.locations)if(entry.path().isEmpty()||entry.path().size()==1&&entry.path().get(0) instanceof Integer)owners.add(entry.value());
+        for(JSONObject node:owners)if("Grid".equals(node.optString("containerType"))){
             String label=normalized(ProviderDocuments.first(node,"title","heading","displayTitle","id","widgetType"));if(search&&!Arrays.asList("topresults","searchresults","results","matchingresults").contains(label))continue;
             String identity=node.optString("paginationTargetId");if(identity.isEmpty())identity=node.toString();grids.putIfAbsent(identity,node);
         }
-        if(grids.isEmpty()){if(search)throw new MenuBrowser.Unavailable("Amazon did not return a readable search-results collection. Save the diagnostic report.");return doc;}
+        if(grids.isEmpty()){if(search||strict)throw new MenuBrowser.Unavailable("Amazon did not return this page's catalog grid. Save the diagnostic report.");return doc;}
         if(grids.size()!=1)throw new MenuBrowser.Unavailable("Amazon returned multiple page collections. Save the diagnostic report.");return new ProviderDocuments(grids.values().iterator().next().toString());
     }
     static String kind(String value){return switch(normalized(value)){case "film","movie"->"movie";case "tvshow","tvseries","series","show"->"tvshow";case "tvseason","season"->"season";case "tvepisode","episode"->"episode";default->value.toLowerCase(Locale.ROOT);};}
@@ -73,7 +76,8 @@ final class MenuDocuments {
     }
     static List<ProviderDocuments.Title> cards(ProviderDocuments doc,String base,int menu,boolean primeOnly){
         LinkedHashMap<String,ProviderDocuments.Title> result=new LinkedHashMap<>();
-        for(JSONObject node:doc.nodes){
+        List<JSONObject> direct=BrowseProtocol.directCards(doc);
+        for(JSONObject node:direct==null?doc.nodes:direct){
             String address=link(node,base),id=ProviderDocuments.id(address);if(id==null)continue;
             String name=Html.fromHtml(ProviderDocuments.first(node,"title","displayTitle","heading","name"),Html.FROM_HTML_MODE_LEGACY).toString();
             String type=kind(ProviderDocuments.first(node,"titleType","entityType","contentType","catalogType","mediaType"));

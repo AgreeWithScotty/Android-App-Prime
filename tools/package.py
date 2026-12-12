@@ -62,6 +62,7 @@ def main():
     evidence_names+=('farthest-resume-check.json','farthest-resume-preservation-check.json')
     evidence_names+=('playlist-protocol-provenance.json','playlist-playback-check.json','playlist-preservation-check.json')
     evidence_names+=('watched-check.json','watched-cards.png','watched-preservation-check.json','watched-playback-check.json')
+    evidence_names+=('catalog-protocol-provenance.json','catalog-paging-check.json','catalog-paging.png','catalog-search-check.json','catalog-paging-preservation-check.json','catalog-playback-check.json')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -83,6 +84,10 @@ def main():
         'watched_check':json.loads((EVIDENCE/'watched-check.json').read_text()) if (EVIDENCE/'watched-check.json').exists() else None,
         'watched_preservation_check':json.loads((EVIDENCE/'watched-preservation-check.json').read_text()) if (EVIDENCE/'watched-preservation-check.json').exists() else None,
         'watched_playback_check':json.loads((EVIDENCE/'watched-playback-check.json').read_text()) if (EVIDENCE/'watched-playback-check.json').exists() else None,
+        'catalog_paging_check':json.loads((EVIDENCE/'catalog-paging-check.json').read_text()) if (EVIDENCE/'catalog-paging-check.json').exists() else None,
+        'catalog_search_check':json.loads((EVIDENCE/'catalog-search-check.json').read_text()) if (EVIDENCE/'catalog-search-check.json').exists() else None,
+        'catalog_preservation_check':json.loads((EVIDENCE/'catalog-paging-preservation-check.json').read_text()) if (EVIDENCE/'catalog-paging-preservation-check.json').exists() else None,
+        'catalog_playback_check':json.loads((EVIDENCE/'catalog-playback-check.json').read_text()) if (EVIDENCE/'catalog-playback-check.json').exists() else None,
         'maintainer_release_verification':json.loads((EVIDENCE/'updated-version-verification.json').read_text()) if (EVIDENCE/'updated-version-verification.json').exists() else None,
         'main_menu_check':json.loads((EVIDENCE/'main-menu-check.json').read_text()) if (EVIDENCE/'main-menu-check.json').exists() else None,
         'startup_preload_check':json.loads((EVIDENCE/'startup-preload-check.json').read_text()) if (EVIDENCE/'startup-preload-check.json').exists() else None,

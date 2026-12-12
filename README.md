@@ -6,7 +6,31 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.21-private
+## Current update: 0.1.22-private
+
+Fixed the catalog's premature cutoff. Browse/Search grids now use Amazon's
+actual browser capability, not the unrelated Alexa capability found elsewhere
+in the page. The old requests stopped at roughly 60 raw results; the corrected
+requests retain the real continuation and keep loading until Amazon ends it.
+
+Genre selection is bound to that genre page's own Movies/TV section. Cards come
+from the selected grid's direct entries; nested related-title and action records
+cannot become catalog entries. Legitimate overlap between genres remains.
+
+All movies and All TV shows now combine the provider's genre catalogs, deduplicate
+program IDs, and retain each collection's continuation. They no longer flatten
+a few storefront recommendation shelves. Existing Prime eligibility filtering
+is retained. More pages load as focus approaches the final five cards, preserving
+the currently selected card and the Back path. Duplicate/filtered pages advance
+without falsely declaring the catalog finished.
+
+Actual Android TV checks loaded 339 unique Prime movie entries and 305 TV entries
+after eight All batches, both with more available. Individual movie/TV genres
+were checked across multiple real provider pages. These are observed loaded
+counts, not totals for Amazon's regional/account-dependent library. Real search,
+native playback, resume, remote controls and report export have separate evidence.
+
+## Existing watched status and resume support
 
 Browsing cards and the selected hero now show Kodi-style watched status and
 played/time-left labels, plus a progress bar. Completed programs say **Watched**;
@@ -144,10 +168,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.20.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.20-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.22.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.22-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.20.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.22.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -160,7 +184,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.20.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.22.apk
 ```
 
 ## Diagnostics and verification
@@ -225,7 +249,7 @@ protocol obtains its manifest and license. No stream URL, account security level
 alternative title or quality fallback is fabricated. Android capabilities choose
 the requested quality; the provider can grant less or refuse playback.
 
-Maintainer metadata reverified AGP9.5.3, Media3/session1.11.1 and Gradle9.9.3 for
+Maintainer metadata reverified AGP9.5.3, Media3/session1.11.1 and Gradle9.9.4 for
 this build. See `updated-version-verification.json`. No new dependency was added.
 The local Windows build uses the retained Android SDK/JDK toolchain:
 
