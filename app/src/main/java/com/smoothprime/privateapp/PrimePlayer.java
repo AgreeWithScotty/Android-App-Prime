@@ -23,12 +23,15 @@ import androidx.media3.ui.PlayerView;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.session.MediaSession;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
 import java.io.IOException;
 import java.util.*;
 
 @OptIn(markerClass=UnstableApi.class)
 final class PrimePlayer {
     private static final int SEEK_MS=15000;
+    private static final float CONTROL_SAFE_FRACTION=.05f;
     interface Callback {void failed(Throwable error);void ended();void stopped();default void firstFrame(){}}
     private final Context context;
     private final PrimeApi api;
@@ -84,10 +87,16 @@ final class PrimePlayer {
             .setUuidAndExoMediaDrmProvider(C.WIDEVINE_UUID,FrameworkMediaDrm.DEFAULT_PROVIDER).setMultiSession(false).build(license);
         DefaultMediaSourceFactory media=new DefaultMediaSourceFactory(new DefaultDataSource.Factory(context,new LoggingSourceFactory()))
             .setDrmSessionManagerProvider(item->drm);
-        player=new ExoPlayer.Builder(context).setMediaSourceFactory(media).setSeekBackIncrementMs(SEEK_MS).setSeekForwardIncrementMs(SEEK_MS).build();
+        player=new ExoPlayer.Builder(context).setMediaSourceFactory(media).setHandleAudioBecomingNoisy(true).setSeekBackIncrementMs(SEEK_MS).setSeekForwardIncrementMs(SEEK_MS).build();
         player.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS);
         PendingIntent returnToApp=PendingIntent.getActivity(context,0,new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         mediaSession=new MediaSession.Builder(context,player).setId("smooth-prime-playback").setSessionActivity(returnToApp).setCallback(new MediaSession.Callback(){
+            @Override public ListenableFuture<MediaSession.ConnectionResult> onConnectAsync(MediaSession session,MediaSession.ControllerInfo controller){
+                MediaSession.ConnectionResult.AcceptedResultBuilder result=new MediaSession.ConnectionResult.AcceptedResultBuilder(session,controller);
+                if(controller.isTrusted())result.setAvailablePlayerCommands(MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon().remove(Player.COMMAND_SET_MEDIA_ITEM).remove(Player.COMMAND_CHANGE_MEDIA_ITEMS).build());
+                log.event("playback_session_connection","playback_session","success",op,Diagnostics.object("trusted",controller.isTrusted(),"external_media_replacement",false,"default_read_only_for_untrusted",true));
+                return Futures.immediateFuture(result.build());
+            }
             @Override public void onPlayerInteractionFinished(MediaSession session,MediaSession.ControllerInfo controller,Player.Commands commands){
                 if(commands.contains(Player.COMMAND_STOP))main.post(()->requestStop("media_session"));
             }
@@ -107,6 +116,7 @@ final class PrimePlayer {
                 if(!firstFrame&&!closed&&view!=null)view.showController();
                 firstFrame=true;log.event("first_video_frame","rendered_playback","success",op,Diagnostics.object("startup_ms",SystemClock.elapsedRealtime()-started,"position_ms",player==null?0:player.getCurrentPosition(),"keys_loaded",keysLoaded));
                 logLayout("first_frame",root);
+                updateScreen("first_frame");
                 checkpoint("first_frame",false);callback.firstFrame();
             }
             @Override public void onLoadError(EventTime time,LoadEventInfo info,MediaLoadData data,IOException error,boolean canceled){
@@ -117,6 +127,9 @@ final class PrimePlayer {
             @Override public void onDroppedVideoFrames(EventTime time,int droppedFrames,long elapsedMs){log.event("dropped_frames","rendered_playback","observed",op,Diagnostics.object("dropped_frames",droppedFrames,"duration_ms",elapsedMs));}
         });
         player.addListener(new Player.Listener(){
+            @Override public void onEvents(Player value,Player.Events events){if(!closed&&events.containsAny(Player.EVENT_IS_PLAYING_CHANGED,Player.EVENT_PLAYBACK_STATE_CHANGED,Player.EVENT_PLAY_WHEN_READY_CHANGED,Player.EVENT_PLAYBACK_SUPPRESSION_REASON_CHANGED,Player.EVENT_TRACKS_CHANGED))updateScreen("player_events");}
+            @Override public void onPlaybackSuppressionReasonChanged(int reason){if(!closed){log.event("playback_suppression","playback_audio","observed",op,Diagnostics.object("reason",reason,"position_ms",player.getContentPosition(),"elapsed_ms",SystemClock.elapsedRealtime()-started));checkpoint(reason==Player.PLAYBACK_SUPPRESSION_REASON_NONE?"audio_focus_restored":"audio_focus_suppressed",true);}}
+            @Override public void onTracksChanged(Tracks tracks){if(!closed){org.json.JSONArray selected=new org.json.JSONArray();int count=0;for(Tracks.Group group:tracks.getGroups()){count+=group.length;for(int i=0;i<group.length;i++)if(group.isTrackSelected(i)){Format f=group.getTrackFormat(i);selected.put(Diagnostics.object("type",group.getType(),"supported",group.isTrackSupported(i),"mime_type",f.sampleMimeType,"language",f.language,"width",f.width,"height",f.height,"channels",f.channelCount,"sample_rate",f.sampleRate));}}log.event("playback_tracks","playback_tracks","observed",op,Diagnostics.object("group_count",tracks.getGroups().size(),"track_count",count,"selected",selected));}}
             @Override public void onVideoSizeChanged(VideoSize size){if(!closed&&view!=null)view.post(()->logLayout("video_size_changed",root));}
             @Override public void onPlayerError(PlaybackException error){if(closed)return;log.event("player_error","playback","failure",op,Diagnostics.object("error_code",error.getErrorCodeName(),"exception",Diagnostics.exception(error)));callback.failed(error);}
             @Override public void onPlaybackStateChanged(int state){if(closed)return;log.event("player_state","playback","observed",op,Diagnostics.object("state",state));validateResume();if(state==Player.STATE_ENDED&&player.getPlaybackState()==Player.STATE_ENDED){completed=true;checkpoint("completed",true);callback.ended();}}
@@ -143,13 +156,32 @@ final class PrimePlayer {
         result.setBackgroundColor(Color.BLACK);
         result.setShutterBackgroundColor(Color.BLACK);
         result.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+        result.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
+        insetTvControls(result);
         return result;
+    }
+    private static void insetTvControls(PlayerView owner){
+        View bar=owner.findViewById(androidx.media3.ui.R.id.exo_bottom_bar),timeline=owner.findViewById(androidx.media3.ui.R.id.exo_progress);
+        int height=bar.getLayoutParams().height,left=bar.getPaddingLeft(),top=bar.getPaddingTop(),right=bar.getPaddingRight(),bottom=bar.getPaddingBottom();
+        ViewGroup.MarginLayoutParams original=(ViewGroup.MarginLayoutParams)timeline.getLayoutParams();int start=original.leftMargin,end=original.rightMargin,below=original.bottomMargin;
+        owner.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            int x=(int)Math.ceil(owner.getWidth()*CONTROL_SAFE_FRACTION),y=(int)Math.ceil(owner.getHeight()*CONTROL_SAFE_FRACTION);
+            if(bar.getPaddingLeft()!=left+x||bar.getPaddingRight()!=right+x||bar.getPaddingBottom()!=bottom+y){bar.setPadding(left+x,top,right+x,bottom+y);ViewGroup.LayoutParams size=bar.getLayoutParams();size.height=height+y;bar.setLayoutParams(size);}
+            ViewGroup.MarginLayoutParams line=(ViewGroup.MarginLayoutParams)timeline.getLayoutParams();if(line.leftMargin!=start+x||line.rightMargin!=end+x||line.bottomMargin!=below+y){line.leftMargin=start+x;line.rightMargin=end+x;line.bottomMargin=below+y;timeline.setLayoutParams(line);}
+        });
+    }
+    private void updateScreen(String trigger){
+        if(closed||view==null||player==null)return;
+        boolean keep=firstFrame&&player.isPlaying()&&player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_VIDEO);
+        if(view.getKeepScreenOn()==keep)return;
+        view.setKeepScreenOn(keep);
+        log.event("playback_screen_on","playback_power","success",op,Diagnostics.object("trigger",trigger,"keep_screen_on",keep,"is_playing",player.isPlaying(),"state",player.getPlaybackState(),"suppression_reason",player.getPlaybackSuppressionReason(),"first_frame",firstFrame,"elapsed_ms",SystemClock.elapsedRealtime()-started));
     }
     private void logLayout(String trigger,ViewGroup root){
         if(closed||view==null||player==null)return;
-        VideoSize size=player.getVideoSize();View surface=view.getVideoSurfaceView();
+        VideoSize size=player.getVideoSize();View surface=view.getVideoSurfaceView();View bar=view.findViewById(androidx.media3.ui.R.id.exo_bottom_bar);
         boolean covered=view.getLeft()==0&&view.getTop()==0&&view.getWidth()==root.getWidth()&&view.getHeight()==root.getHeight()&&view.isOpaque();
-        log.event("playback_viewport","playback_layout",covered?"success":"failure",op,Diagnostics.object("trigger",trigger,"elapsed_ms",SystemClock.elapsedRealtime()-started,"viewport_width",view.getWidth(),"viewport_height",view.getHeight(),"root_width",root.getWidth(),"root_height",root.getHeight(),"opaque",view.isOpaque(),"resize_mode",view.getResizeMode(),"covers_catalog",covered,"video_width",size.width,"video_height",size.height,"pixel_ratio",size.pixelWidthHeightRatio,"surface_width",surface==null?0:surface.getWidth(),"surface_height",surface==null?0:surface.getHeight()));
+        log.event("playback_viewport","playback_layout",covered?"success":"failure",op,Diagnostics.object("trigger",trigger,"elapsed_ms",SystemClock.elapsedRealtime()-started,"viewport_width",view.getWidth(),"viewport_height",view.getHeight(),"root_width",root.getWidth(),"root_height",root.getHeight(),"opaque",view.isOpaque(),"resize_mode",view.getResizeMode(),"covers_catalog",covered,"video_width",size.width,"video_height",size.height,"pixel_ratio",size.pixelWidthHeightRatio,"surface_width",surface==null?0:surface.getWidth(),"surface_height",surface==null?0:surface.getHeight(),"controls_safe_fraction",CONTROL_SAFE_FRACTION,"controls_horizontal_padding",bar.getPaddingLeft(),"controls_bottom_padding",bar.getPaddingBottom()));
     }
     private void validateResume(){
         if(player==null||resumeValidated||resumePositionMs<=0)return;
@@ -166,7 +198,7 @@ final class PrimePlayer {
         if(!firstFrame||player.isPlayingAd()||player.isCurrentMediaItemLive()||!player.isCurrentMediaItemSeekable())return;
         long duration=player.getContentDuration(),position=Math.max(0,player.getContentPosition());
         if(duration<=0||position>=duration)return;
-        if(cloudProgress!=null)cloudProgress.offer(position,duration,!player.getPlayWhenReady(),trigger.equals("close"),false,trigger);
+        if(cloudProgress!=null)cloudProgress.offer(position,duration,!player.getPlayWhenReady()||player.getPlaybackSuppressionReason()!=Player.PLAYBACK_SUPPRESSION_REASON_NONE,trigger.equals("close"),false,trigger);
         if(trigger.equals("first_frame")||trigger.equals("play"))return;
         if("periodic".equals(trigger)&&(!player.getPlayWhenReady()||position==lastCheckpointMs))return;
         if(resumes.save(playbackSession.title(),position,duration,trigger,durable,op))lastCheckpointMs=position;
@@ -177,7 +209,7 @@ final class PrimePlayer {
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)visibility->{
             if(!closed)log.event("playback_controls_visibility","playback_controls","observed",op,Diagnostics.object("visible",visibility==View.VISIBLE));
         });
-        log.event("playback_controls_configured","playback_controls","success",op,Diagnostics.object("on_screen_stop_button",false,"back_action","stop_and_return","seek_increment_ms",SEEK_MS));
+        log.event("playback_controls_configured","playback_controls","success",op,Diagnostics.object("on_screen_stop_button",false,"back_action","stop_and_return","seek_increment_ms",SEEK_MS,"buffering_indicator","when_playing","audio_focus_managed_by_media3",true,"pause_on_audio_disconnect",true));
     }
     void requestStop(String source){
         if(closed)return;
@@ -229,7 +261,7 @@ final class PrimePlayer {
         if(closed)return;checkpoint("close",true);if(cloudProgress!=null)cloudProgress.closeWithoutFrame();closed=true;main.post(api.catalogProgressChanged);main.removeCallbacks(sample);long begin=SystemClock.elapsedRealtime();
         long position=player==null?0:Math.max(0,player.getCurrentPosition());int frames=player==null||player.getVideoDecoderCounters()==null?0:player.getVideoDecoderCounters().renderedOutputBufferCount;
         op.cancel();
-        try{if(view!=null){view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(mediaSession!=null){mediaSession.release();mediaSession=null;}if(player!=null)player.release();}
+        try{if(view!=null){view.setKeepScreenOn(false);view.setPlayer(null);if(view.getParent() instanceof ViewGroup group)group.removeView(view);}if(mediaSession!=null){mediaSession.release();mediaSession=null;}if(player!=null)player.release();}
         catch(Exception e){log.event("player_release","shutdown","failure",op,Diagnostics.exception(e));}
         finally{player=null;view=null;if(playbackSession!=null){playbackSession.session().close();playbackSession=null;}op.finish(log,outcome,Diagnostics.object("position_ms",position,"rendered_frames",frames,"first_frame",firstFrame,"keys_loaded",keysLoaded,"shutdown_ms",SystemClock.elapsedRealtime()-begin));}
     }

@@ -62,13 +62,14 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
 
     @androidx.annotation.OptIn(markerClass=androidx.media3.common.util.UnstableApi.class)
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        super.onCreate(state);
         // Media3 failures are captured by our redacted analytics sink. Its stock
         // log messages may contain signed media addresses, so disable that sink.
         androidx.media3.common.util.Log.setLogLevel(androidx.media3.common.util.Log.LOG_LEVEL_OFF);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         root=new FrameLayout(this);root.setBackgroundColor(Color.BLACK);setContentView(root);
         log=new Diagnostics(this);
+        log.event("playback_screen_policy","playback_power","success",null,Diagnostics.object("global_keep_screen_on",false,"preview_keeps_screen_on",false,"policy","active_user_feature_video_only"));
         String agent=WebSettings.getDefaultUserAgent(this);
         api=new PrimeApi(this,log,agent);browser=new MenuBrowser(this,api);artwork=new Artwork(api);scene=new PrimeView(this,artwork,this);root.addView(scene,match());scene.requestFocus();
         previews=new HeroPreview(api,scene,root);

@@ -52,6 +52,7 @@ final class HeroPreviewCheck {
             Diagnostics.put(facts,"artwork_visible_during_dwell",true);Diagnostics.put(facts,"dedicated_hero_envelope_distinct_from_feature",true);
             await("native_first_preview_frame",()->(Boolean)read(scene,"previewVisible"),55000);
             PreviewPlayer player=ui(()->(PreviewPlayer)read(previews,"player"));require(player!=null);
+            require(ui(()->(activity.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)==0&&!((View)read(player,"viewport")).getKeepScreenOn()&&!((View)read(player,"surface")).getKeepScreenOn()));Diagnostics.put(facts,"autoplay_preview_does_not_inhibit_ambient_mode",true);
             await("preview_audio_decoder",()->player.player.getAudioFormat()!=null,6000);
             require(ui(()->player.player.getVolume()==1&&!player.player.getTrackSelectionParameters().disabledTrackTypes.contains(C.TRACK_TYPE_AUDIO)&&player.player.getAudioDecoderCounters()!=null));
             long position=ui(()->player.player.getCurrentPosition());await("preview_advancing",()->player.player.getCurrentPosition()>position+700,6000);SystemClock.sleep(2000);screenshot("preview-video.png");

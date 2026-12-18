@@ -112,3 +112,19 @@ These local clips establish compositor/layout behavior, not Amazon playback or
 Ghost Stories account access. A separate actual public-provider Widevine run
 checks playback, resume, remote controls and progress acknowledgments. Physical
 ONN/Ghost Stories validation remains unverified.
+
+
+## Current TV integration: 0.1.24-private
+
+Read ANDROID_TV_PLAYBACK_AUDIT.md for the documentation-to-code review and native
+verification. Only active user-started feature video inhibits Ambient Mode;
+browsing, previews, paused/suppressed/buffering/ended/released playback do not.
+ExoPlayer owns audio focus and output-disconnect pause. Suppression/restoration
+also checkpoints progress. Buffering uses Media3's WHEN_PLAYING indicator.
+Controller trust defaults are retained while external replacement/clearing of
+the selected provider item is disabled. Transport and Stop remain available.
+The timeline and bottom controls use the documented5% overscan-safe margins;
+background video, aspect ratio and the full-screen scrim remain unchanged.
+The native caption/audio defaults, secure SurfaceView, FIT, seamless frame-rate
+hints and adaptive quality remain. Current behavior supersedes the historical
+0.1.6 on-screen Stop reference above: that button remains removed as requested.

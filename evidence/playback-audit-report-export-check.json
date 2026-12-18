@@ -1,0 +1,28 @@
+{
+  "release": "0.1.24-private",
+  "scope": "original Settings Save, SEND URI/read grant and actual separate-UID attachment read/file save on task-owned TV emulator",
+  "credentials_used": false,
+  "onn_transfer_tested": false,
+  "receipt": {
+    "actual_content_uri_read": true,
+    "received_file_saved": true,
+    "filename": "diagnostic-report.jsonl",
+    "bytes": 765344,
+    "declared_bytes_match": true,
+    "valid_json_lines": 1333,
+    "release": "0.1.24-private",
+    "read_permission_granted": true,
+    "sha256": "a2894a7fdb6c948e7ad35c9349233339e8b39cc1ae7249a2e54ec5001db06c00"
+  },
+  "complete_report_includes_resume_events": true,
+  "complete_report_includes_remote_button_events": true,
+  "complete_report_includes_actual_feature_frame_events": true,
+  "complete_report_includes_resume_choice_and_host_migration": true,
+  "logging_failure": false,
+  "main_activity_exporter_and_diagnostic_provider_unchanged": true,
+  "playback_audit_check_included": true,
+  "power_focus_session_and_track_events_included": true,
+  "signed_in_cloud_lookup_included": false,
+  "actual_pes_http_response_events_included": true,
+  "limit": "Actual Start/Update/Stop PES responses on a public native session; no signed-in account or cross-device account-readback claim."
+}

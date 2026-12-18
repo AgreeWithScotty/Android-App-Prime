@@ -1,5 +1,5 @@
 {
-  "release": "0.1.23-private",
+  "release": "0.1.24-private",
   "scope": "native decoder and Android compositor using production PlayerView factory with local generated AVC clips",
   "credentials_used": false,
   "provider_playback_verified_by_this_check": false,

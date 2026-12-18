@@ -6,7 +6,29 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.23-private
+## Current update: 0.1.24-private
+
+Reviewed playback against current Android TV and Media3 documentation. See
+[the audit](ANDROID_TV_PLAYBACK_AUDIT.md) for sources, findings and test limits.
+
+- Only active user-started feature video keeps the TV awake. Browsing, previews,
+  pause, suppression, buffering, completion and release allow Ambient Mode.
+- Feature playback now enables Media3's audio-output-disconnect pause, matching
+  previews. Audio-focus suppression/restoration also saves progress correctly.
+- Media3's buffering indicator appears while playback is waiting for data.
+- Timeline, time labels and bottom buttons sit inside the5% overscan-safe area;
+  the video and background scrim still fill the screen.
+- Connected controllers retain transport/Stop but cannot replace or clear the
+  selected provider stream. Untrusted controllers retain their default read-only
+  access. Selected-track and playback-power diagnostics are recorded.
+
+Native public-provider checks verified screen/audio-focus transitions, buffering,
+D-pad settings/subtitle popups, media-session permissions, Home cleanup, resume
+and all remote Stop routes. Android blocked protected disconnect-event injection;
+physical Bluetooth/HDMI/ONN and authenticated account checks remain unverified.
+The original diagnostic viewer/Save/share implementation and92assets are exact.
+
+## Existing full-screen containment: 0.1.23-private
 
 Full-screen playback now covers the underlying seasons/catalog screen with an
 opaque black background. Video retains its original aspect ratio: 4:3 has black
@@ -188,10 +210,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.23.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.23-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.24.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.24-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.23.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.24.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -204,7 +226,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.23.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.24.apk
 ```
 
 ## Diagnostics and verification

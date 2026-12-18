@@ -41,7 +41,7 @@ def main():
     target=OUT/f'SmoothPrime-Android-Private-{filename_version}.apk';shutil.copyfile(apk,target)
     shutil.copyfile(ROOT/'README.md',OUT/'INSTALL-PRIVATE-TEST.md')
     source_paths=[]
-    for name in ('README.md','WORKING_STATUS.md','ANDROID_PLAYBACK_DECISION.md','AGENTS.md','NOTICE.md','LICENSE','.gitignore','build.gradle','settings.gradle','gradle.properties','app/build.gradle'):
+    for name in ('README.md','WORKING_STATUS.md','ANDROID_PLAYBACK_DECISION.md','ANDROID_TV_PLAYBACK_AUDIT.md','AGENTS.md','NOTICE.md','LICENSE','.gitignore','build.gradle','settings.gradle','gradle.properties','app/build.gradle'):
         source_paths.append(ROOT/name)
     source_paths.extend(p for p in (ROOT/'app/src').rglob('*') if p.is_file())
     tool_names=('bootstrap.py','build.ps1','capture_emulator.py','install_sdk.py','package.py','prepare_assets.py','release_smoke.py','setup_emulator.py','start_emulator.ps1','verify_build_versions.py')
@@ -64,6 +64,7 @@ def main():
     evidence_names+=('watched-check.json','watched-cards.png','watched-preservation-check.json','watched-playback-check.json')
     evidence_names+=('catalog-protocol-provenance.json','catalog-paging-check.json','catalog-paging.png','catalog-search-check.json','catalog-paging-preservation-check.json','catalog-playback-check.json')
     evidence_names+=('playback-layout-documentation.json','playback-layout-check.json','layout-320x240.png','layout-384x160.png','layout-negative-control.png','playback-layout-preservation-check.json','playback-layout-feature-check.json','playback-layout-report-export-check.json')
+    evidence_names+=('playback-audit-check.json','playback-audit-feature-check.json','playback-audit-preservation-check.json','playback-audit-report-export-check.json','playback-audit-controls.png','playback-audit-preview-check.json')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -93,6 +94,11 @@ def main():
         'playback_layout_preservation':json.loads((EVIDENCE/'playback-layout-preservation-check.json').read_text()) if (EVIDENCE/'playback-layout-preservation-check.json').exists() else None,
         'playback_layout_feature_regression':json.loads((EVIDENCE/'playback-layout-feature-check.json').read_text()) if (EVIDENCE/'playback-layout-feature-check.json').exists() else None,
         'playback_layout_report_export':json.loads((EVIDENCE/'playback-layout-report-export-check.json').read_text()) if (EVIDENCE/'playback-layout-report-export-check.json').exists() else None,
+        'playback_audit_check':json.loads((EVIDENCE/'playback-audit-check.json').read_text()) if (EVIDENCE/'playback-audit-check.json').exists() else None,
+        'playback_audit_preservation':json.loads((EVIDENCE/'playback-audit-preservation-check.json').read_text()) if (EVIDENCE/'playback-audit-preservation-check.json').exists() else None,
+        'playback_audit_feature_regression':json.loads((EVIDENCE/'playback-audit-feature-check.json').read_text()) if (EVIDENCE/'playback-audit-feature-check.json').exists() else None,
+        'playback_audit_report_export':json.loads((EVIDENCE/'playback-audit-report-export-check.json').read_text()) if (EVIDENCE/'playback-audit-report-export-check.json').exists() else None,
+        'playback_audit_previews':json.loads((EVIDENCE/'playback-audit-preview-check.json').read_text()) if (EVIDENCE/'playback-audit-preview-check.json').exists() else None,
         'maintainer_release_verification':json.loads((EVIDENCE/'updated-version-verification.json').read_text()) if (EVIDENCE/'updated-version-verification.json').exists() else None,
         'main_menu_check':json.loads((EVIDENCE/'main-menu-check.json').read_text()) if (EVIDENCE/'main-menu-check.json').exists() else None,
         'startup_preload_check':json.loads((EVIDENCE/'startup-preload-check.json').read_text()) if (EVIDENCE/'startup-preload-check.json').exists() else None,
