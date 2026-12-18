@@ -1,0 +1,45 @@
+{
+  "release": "0.1.23-private",
+  "scope": "native decoder and Android compositor using production PlayerView factory with local generated AVC clips",
+  "credentials_used": false,
+  "provider_playback_verified_by_this_check": false,
+  "physical_onn_tested": false,
+  "black_before_first_frame": true,
+  "missing_outer_background_reproduces_sibling_bleed": true,
+  "cases": [
+    {
+      "video_width": 320,
+      "video_height": 240,
+      "viewport_width": 1920,
+      "viewport_height": 1080,
+      "surface_width": 1440,
+      "surface_height": 1080,
+      "first_frame_rendered": true,
+      "black_bars": true,
+      "aspect_ratio_retained": true
+    },
+    {
+      "video_width": 384,
+      "video_height": 160,
+      "viewport_width": 1920,
+      "viewport_height": 1080,
+      "surface_width": 1920,
+      "surface_height": 799,
+      "first_frame_rendered": true,
+      "black_bars": true,
+      "aspect_ratio_retained": true
+    },
+    {
+      "video_width": 320,
+      "video_height": 180,
+      "viewport_width": 1920,
+      "viewport_height": 1080,
+      "surface_width": 1920,
+      "surface_height": 1080,
+      "first_frame_rendered": true,
+      "black_bars": true,
+      "aspect_ratio_retained": true
+    }
+  ],
+  "underlying_screen_restored_after_removal": true
+}

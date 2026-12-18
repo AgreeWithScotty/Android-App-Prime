@@ -1,44 +1,41 @@
-# SMooth Prime Android TV 0.1.22-private
+# SMooth Prime Android TV 0.1.23-private
 
-Fixed Browse/Search continuation using Amazon's main browser request contract,
-verified from current first-party JavaScript. The prior code chose Alexa's
-capability from an unrelated sitewide fragment and stopped near60 raw results.
-Current browser feature/decorations/widget selection preserves opaque tokens and
-continues to the provider's explicit end. No invented endpoints or stream URLs.
+Fixed seasons/catalog content showing behind videos with a different aspect
+ratio. Reviewed project playback decisions and official Media3 PlayerView/FIT
+documentation. The installed maintainer layout places its shutter inside the
+resized content frame. PrimePlayer now sets the full-screen outer PlayerView
+opaque black, retains FIT and sets the shutter black before attachment.
+The original video proportions, native surface type, controls and stop/remove
+lifecycle are retained. Viewport diagnostics record root/view/surface/video
+dimensions, pixel ratio, opacity, resize mode, elapsed time and coverage outcome.
 
-Genres bind to their own Movies/TV section and page-owned direct Grid entities.
-Nested related/action records cannot enter the catalog. All movies/TV combine
-the provider-declared genre collections, maintain each cursor and deduplicate IDs
-instead of flattening a handful of storefront shelves. Prime filtering is kept.
-The public Kids directory has different typed shelves; their own declared links
-are used, never unrelated genres. Availability, Prime eligibility and legitimate
-genre overlap depend on the provider/session. No universal100k catalog claim.
+Native Android decoding/compositor checks passed with generated local AVC clips
+at 4:3, 16:9 and 2.4:1. The real surface retained each aspect ratio; black bars
+covered a visible sibling. Removing the outer background alone reproduced the
+leak. Black before first frame and sibling return after removal also passed.
+Local clips are layout evidence, never provider playback proof.
 
-Real native checks: eight genre/type combinations across multiple continuation
-pages; Allmovies339unique/AllTV305unique aftereight batches withmore available;
-native automatic near-end pagination113titles, selectedcard retained andBack
-restores selectedgenre. Public raw HTTP correctedcapability reaches260withmore;
-nativePrime-only counts are recorded separately. Nestedrelated contamination
-case is explicitly constructed parser regression, not account or HTTP proof.
+Separate actual public-provider Widevine playback passed: local and explicit
+45-second resume, single farthest resume choice, Start over/Back/Retry, OK pause,
+15-second skips, Back stop and actual PES Start/Update/Stop acknowledgments.
+Authenticated Ghost Stories/physical ONN and cross-device account readback are
+unverified. No saved credentials were read or imported.
 
-Changed productionJava only BrowseProtocol,MenuBrowser,MenuDocuments,MainActivity.
-Original report/view/Save/share block, Diagnostics/ReportProvider, native player,
-DRM, exactselectedstream/license request, local/cloud progress, singlefarthest
-resume choice, profiles, Watchlist actions, hero/previews/sound and92assets exact.
-Search, publicnativeplayback/report/export/signedupgrade outcomes are recorded
-in catalog-search-check,catalog-playback-check,resume-report-export-check and
-release-smoke. Authenticatedaccount and physicalONN checks remain unverified.
+Only PrimePlayer.java changes in production Java. MainActivity/report block,
+Diagnostics/ReportProvider, requests/DRM protocol, catalog pagination, profiles,
+Watchlists, watched state, progress/resume, previews/audio/hero and all92assets
+match0.1.22. Signed0.1.23/code24 uses the same package and private signer.
+Main/testing only; no release/ScottyWins or distribution workflow changes.
+Signing material, account data, raw reports/responses and tools are excluded.
+Maintainer verification retained current AGP9.5.3, Media3/session1.11.1 and
+Gradle9.9.4. Build/lint passed with zero errors and six existing warnings.
+Final original diagnostic export and signed upgrade results are recorded in
+playback-layout-report-export-check.json and release-smoke.json.
 
-Signed0.1.22/code23 samepackage/signer; main/testing only, no release/ScottyWins or
-distribution workflow changes. Gradle9.9.4 currentmaintainerpatch checksumverified;
-AGP9.5.3,Media3/session1.11.1 reverified. No new runtime dependency. Signingkeys,
-credentials, raw responses/private reports and downloaded tools excluded.
-
-Final observed checks: actual native public Search returned9 matching results;
-native feature rendered with Widevine, local and explicit45.195s resume,
-single farthest choice, Start over/Back/Retry, OK pause,15s skips/Back Stop and
-real PES Start/Update/Stop acknowledgments. Full diagnostic Save exported559951B/
-1016validJSONL to a separateUID with catalog paging/search/native/PES events,
-originalfilename/readgrant and logging_failurefalse. Signed0.1.21->22 install-r
-retained previous report history, viewer and original Save. Build/lint passed
-with0errors/6existingwarnings. Authenticated profile catalog/ONN remains unverified.
+Final checks: original diagnostic Save exported 165444 bytes / 320 valid
+JSONL records, including actual playback/layout/progress events, to a separate
+UID using diagnostic-report.jsonl and the original read grant; no logging
+failure. Signed0.1.22 ->0.1.23 install-r retained report history/viewer and Save
+(48722 bytes / 108 JSONL records). Actual public feature first-frame
+diagnostics confirmed an opaque1920x1080 player covering the catalog. Layout
+screenshots were visually inspected. No physical ONN/Ghost Stories claim.

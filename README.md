@@ -6,7 +6,27 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.22-private
+## Current update: 0.1.23-private
+
+Full-screen playback now covers the underlying seasons/catalog screen with an
+opaque black background. Video retains its original aspect ratio: 4:3 has black
+side bars, widescreen has black top/bottom bars, and 16:9 fits normally. The
+Media3 shutter is inside the resized video frame, so setting only its color
+cannot cover the surrounding screen. See ANDROID_PLAYBACK_DECISION.md for the
+maintainer references and the containment rule.
+
+Real native decoding/compositor checks cover 4:3, 16:9 and 2.4:1 local clips,
+including a negative control reproducing the former transparency leak. A
+separate public-provider run verifies native Widevine playback, resume, OK
+pause, 15-second skips, Back stop and progress acknowledgments. Local layout
+checks do not establish authenticated Ghost Stories playback on the ONN.
+
+Only PrimePlayer changes in production Java. Stream requests, DRM protocol,
+catalog, profiles, progress, previews and the original diagnostic viewer/Save
+code are preserved. Diagnostic events now include viewport/video/surface sizes
+and whether the opaque player fully covers the catalog.
+
+## Existing catalog repair: 0.1.22-private
 
 Fixed the catalog's premature cutoff. Browse/Search grids now use Amazon's
 actual browser capability, not the unrelated Alexa capability found elsewhere
@@ -168,10 +188,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.22.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.22-source.zip)
+[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.23.apk)
+· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.23-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.22.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.23.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -184,7 +204,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.22.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.23.apk
 ```
 
 ## Diagnostics and verification

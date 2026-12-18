@@ -1,0 +1,34 @@
+{
+  "release": "0.1.23-private",
+  "reviewed_before_player_change": [
+    "AGENTS.md",
+    "README.md",
+    "WORKING_STATUS.md",
+    "evidence/package-validation.json",
+    "ANDROID_PLAYBACK_DECISION.md",
+    "Media3 PlayerView API",
+    "Media3 AspectRatioFrameLayout API"
+  ],
+  "maintainer_layout_review": "media3-ui 1.11.1/res/layout/exo_player_view.xml",
+  "layout_sha256": "b1cb54f16001e81864eee3be0cc8dd3f7e633755878519e331a52ce9f04ae832",
+  "shutter_inside_resized_content_frame": true,
+  "outer_background_required_to_hide_catalog_sibling": true,
+  "fit_rule": "retain decoded aspect ratio by reducing inner width or height",
+  "sources": [
+    {
+      "url": "https://developer.android.com/reference/androidx/media3/ui/PlayerView",
+      "relevant_sections": [
+        "resize_mode",
+        "shutter_background_color",
+        "setShutterBackgroundColor"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/reference/androidx/media3/ui/AspectRatioFrameLayout",
+      "relevant_sections": [
+        "RESIZE_MODE_FIT"
+      ]
+    }
+  ],
+  "verification_scope": "native layout composition and separate public provider regression; no authenticated Ghost Stories/ONN claim"
+}

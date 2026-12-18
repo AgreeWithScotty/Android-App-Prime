@@ -3,6 +3,7 @@ package com.smoothprime.privateapp;
 import android.content.Context;
 import android.content.Intent;
 import android.app.PendingIntent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,6 +20,7 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.drm.*;
 import androidx.media3.exoplayer.source.*;
 import androidx.media3.ui.PlayerView;
+import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.session.MediaSession;
 import java.io.IOException;
@@ -90,11 +92,12 @@ final class PrimePlayer {
                 if(commands.contains(Player.COMMAND_STOP))main.post(()->requestStop("media_session"));
             }
         }).build();
-        view=new PlayerView(context);view.setPlayer(player);view.setUseController(true);view.setShowSubtitleButton(true);
+        view=createVideoView(context);view.setPlayer(player);view.setUseController(true);view.setShowSubtitleButton(true);
         view.setFocusable(true);view.setFocusableInTouchMode(true);view.setControllerAutoShow(true);view.setControllerShowTimeoutMs(5000);view.setControllerHideDuringAds(false);
         view.setShowPreviousButton(false);view.setShowNextButton(false);
         configureControls();
         root.addView(view,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));view.requestFocus();
+        view.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->logLayout("viewport_layout",root));
         player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),true);
         player.addAnalyticsListener(new AnalyticsListener(){
             @Override public void onDrmKeysLoaded(EventTime eventTime){keysLoaded=true;log.event("drm_keys_loaded","drm_session","success",op,Diagnostics.object());}
@@ -103,6 +106,7 @@ final class PrimePlayer {
                 if(!firstFrame&&resumePositionMs>0)log.event("resume_applied","playback_resume","success",op,Diagnostics.object("requested_position_ms",resumePositionMs,"content_position_ms",player.getContentPosition()));
                 if(!firstFrame&&!closed&&view!=null)view.showController();
                 firstFrame=true;log.event("first_video_frame","rendered_playback","success",op,Diagnostics.object("startup_ms",SystemClock.elapsedRealtime()-started,"position_ms",player==null?0:player.getCurrentPosition(),"keys_loaded",keysLoaded));
+                logLayout("first_frame",root);
                 checkpoint("first_frame",false);callback.firstFrame();
             }
             @Override public void onLoadError(EventTime time,LoadEventInfo info,MediaLoadData data,IOException error,boolean canceled){
@@ -113,6 +117,7 @@ final class PrimePlayer {
             @Override public void onDroppedVideoFrames(EventTime time,int droppedFrames,long elapsedMs){log.event("dropped_frames","rendered_playback","observed",op,Diagnostics.object("dropped_frames",droppedFrames,"duration_ms",elapsedMs));}
         });
         player.addListener(new Player.Listener(){
+            @Override public void onVideoSizeChanged(VideoSize size){if(!closed&&view!=null)view.post(()->logLayout("video_size_changed",root));}
             @Override public void onPlayerError(PlaybackException error){if(closed)return;log.event("player_error","playback","failure",op,Diagnostics.object("error_code",error.getErrorCodeName(),"exception",Diagnostics.exception(error)));callback.failed(error);}
             @Override public void onPlaybackStateChanged(int state){if(closed)return;log.event("player_state","playback","observed",op,Diagnostics.object("state",state));validateResume();if(state==Player.STATE_ENDED&&player.getPlaybackState()==Player.STATE_ENDED){completed=true;checkpoint("completed",true);callback.ended();}}
             @Override public void onTimelineChanged(Timeline timeline,int reason){if(!closed)validateResume();}
@@ -130,6 +135,21 @@ final class PrimePlayer {
         player.prepare();player.play();main.postDelayed(sample,10000);
         view.showController();
         log.event("player_prepared","playback","started",op,Diagnostics.object("drm_scheme","Widevine","requested_quality",selected.quality(),"security_level",selected.securityLevel(),"resume_position_ms",resumePositionMs));
+    }
+    static PlayerView createVideoView(Context context){
+        PlayerView result=new PlayerView(context);
+        // FIT resizes the inner content frame. Its shutter cannot cover the outer
+        // letterbox/pillarbox area, so the full-screen parent must also be opaque.
+        result.setBackgroundColor(Color.BLACK);
+        result.setShutterBackgroundColor(Color.BLACK);
+        result.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+        return result;
+    }
+    private void logLayout(String trigger,ViewGroup root){
+        if(closed||view==null||player==null)return;
+        VideoSize size=player.getVideoSize();View surface=view.getVideoSurfaceView();
+        boolean covered=view.getLeft()==0&&view.getTop()==0&&view.getWidth()==root.getWidth()&&view.getHeight()==root.getHeight()&&view.isOpaque();
+        log.event("playback_viewport","playback_layout",covered?"success":"failure",op,Diagnostics.object("trigger",trigger,"elapsed_ms",SystemClock.elapsedRealtime()-started,"viewport_width",view.getWidth(),"viewport_height",view.getHeight(),"root_width",root.getWidth(),"root_height",root.getHeight(),"opaque",view.isOpaque(),"resize_mode",view.getResizeMode(),"covers_catalog",covered,"video_width",size.width,"video_height",size.height,"pixel_ratio",size.pixelWidthHeightRatio,"surface_width",surface==null?0:surface.getWidth(),"surface_height",surface==null?0:surface.getHeight()));
     }
     private void validateResume(){
         if(player==null||resumeValidated||resumePositionMs<=0)return;

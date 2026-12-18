@@ -78,3 +78,37 @@ included in this update.
 - [TV playback remote recommendations](https://developer.android.com/training/tv/playback/controls)
 - [TV Back navigation](https://developer.android.com/training/tv/get-started/navigation)
 - [MediaSession interaction callback](https://developer.android.com/reference/androidx/media3/session/MediaSession.Callback#onPlayerInteractionFinished(androidx.media3.session.MediaSession,androidx.media3.session.MediaSession.ControllerInfo,androidx.media3.common.Player.Commands))
+
+
+## Full-screen containment: 0.1.23-private
+
+Read before changing playback layout:
+
+- Media3 PlayerView API: https://developer.android.com/reference/androidx/media3/ui/PlayerView
+- AspectRatioFrameLayout API: https://developer.android.com/reference/androidx/media3/ui/AspectRatioFrameLayout
+- Media3 surface guidance: https://developer.android.com/media/media3/ui/surface
+- The installed media3-ui 1.11.1 AAR, res/layout/exo_player_view.xml.
+
+RESIZE_MODE_FIT reduces the inner content frame's width or height to retain the
+decoded aspect ratio. The maintainer's layout places exo_shutter INSIDE that
+frame. A black shutter therefore does not cover the outer letterbox/pillarbox
+space. The application must give the full-screen PlayerView an opaque black
+background. A black Activity root alone is insufficient when the catalog is
+another sibling beneath the player. Cropping, zooming or stretching the video
+does not fix this containment error.
+
+PrimePlayer now creates an opaque black PlayerView, explicitly selects FIT and
+sets its shutter black before attachment. The catalog remains in place to retain
+season selection/focus and is revealed by the existing stop/remove lifecycle.
+Viewport diagnostics record the operation/attempt, trigger, elapsed time, root,
+viewport, surface and decoded video dimensions, pixel ratio, opacity, fit mode
+and coverage outcome. No title/account identifiers or stream URLs are added.
+
+The native Android regression uses that exact production PlayerView factory and
+real AVC decoding at 320x240, 384x160 and 320x180. It measures the native surface
+and screenshots the bars above an intentionally visible sibling. Removing only
+the outer background reproduces the leak; restoring it covers the sibling.
+These local clips establish compositor/layout behavior, not Amazon playback or
+Ghost Stories account access. A separate actual public-provider Widevine run
+checks playback, resume, remote controls and progress acknowledgments. Physical
+ONN/Ghost Stories validation remains unverified.
