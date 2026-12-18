@@ -21,12 +21,16 @@ final class MenuBrowser {
     private final PrimeApi api;
     private final SeasonArtwork seasonArtwork;
     private final JSONObject seeds;
+    private final JSONObject originals;
+    private final PublicBrowseReads publicReads;
+    private final Map<String,String> refreshedArt=new HashMap<>(),artOwners=new HashMap<>();
+    private volatile String watchlistEntry="";
     private record PreparedSearch(MenuDocuments.SearchForm form,String source,long preparedAt) {}
     private volatile PreparedSearch preparedSearch;
     private long searchGeneration;
     MenuBrowser(Context context,PrimeApi api){
-        this.api=api;this.seasonArtwork=new SeasonArtwork(api);
-        try{seeds=asset(context,"menu-genres.json");}
+        this.api=api;this.seasonArtwork=new SeasonArtwork(api);this.publicReads=new PublicBrowseReads(api.log);
+        try{seeds=asset(context,"menu-genres.json");originals=asset(context,"genre-artwork.json").getJSONObject("images");}
         catch(Exception error){throw new IllegalStateException("Bundled menu metadata unavailable",error);}
     }
     static JSONObject asset(Context context,String name)throws Exception{
@@ -34,13 +38,17 @@ final class MenuBrowser {
     }
     static Page landing(int menu,String heading,String notice){return new Page(List.of(),null,null,menu,"landing",heading,notice,false);}
     private ProviderDocuments document(PrimeApi.Reply reply,Diagnostics.Operation op,String stage)throws Exception{
-        ProviderDocuments doc=new ProviderDocuments(reply.text());
+        ProviderDocuments doc=publicReads.parsed(reply);
         api.log.event("menu_document",stage,"observed",op,MenuDocuments.inventory(doc));
         if(doc.truncated)throw new IOException("Menu document exceeded parser bounds");
         if(doc.signInForm)throw new PrimeApi.SignInRequired();
         return doc;
     }
     private PrimeApi.Reply fetch(Request request,Diagnostics.Operation op,String stage)throws Exception{
+        if(request.form()==null&&Arrays.asList("menu_genre_navigation","menu_genre_section","menu_titles","menu_seasons","menu_episodes","menu_recent_page").contains(stage))return publicReads.get(request.address(),op,shared->fetchUncached(request,shared,stage));
+        return fetchUncached(request,op,stage);
+    }
+    private PrimeApi.Reply fetchUncached(Request request,Diagnostics.Operation op,String stage)throws Exception{
         op.check();Map<String,String> headers=PrimeApi.headers("Accept",stage.equals("menu_search_form")?"text/html":"application/json");if(!stage.equals("menu_search_form"))headers.put("X-Requested-With","XMLHttpRequest");byte[] data=null;
         if(request.form()!=null){data=formData(request.form());headers.put("Accept","application/json");headers.put("Content-Type","application/x-www-form-urlencoded");headers.put("Origin","https://"+URI.create(request.address()).getHost());headers.put("Referer",request.source());}
         for(int attempt=0;attempt<2;attempt++){
@@ -60,8 +68,9 @@ final class MenuBrowser {
     Page genres(int menu,Diagnostics.Operation op)throws Exception{
         PrimeApi.Reply reply=fetch(Request.get(seeds.getString("categories")),op,"menu_genre_navigation");ProviderDocuments doc=document(reply,op,"genre_parse");
         LinkedHashMap<String,ProviderDocuments.Title> rows=new LinkedHashMap<>();
-        String all=menu==0?"All movies":"All TV shows";String allImage=seeds.optString(menu==0?"movies_image":"tv_image");
+        String all=menu==0?"All movies":"All TV shows";String allImage=genreImage(menu==0?"__prime_movies__":"__prime_tv__",menu,seeds.optString(menu==0?"movies_image":"tv_image"));
         rows.put("all",new ProviderDocuments.Title("menu:all",all,seeds.getString("prime_catalog"),allImage,allImage,"Browse titles included with Prime.","genre",""));
+        String recent=genreImage("__recent__/"+(menu==0?"movies":"tv"),menu,"");rows.put("recent",new ProviderDocuments.Title("menu:recent","Recently Added",RecentCatalog.ENTRY,recent,recent,"Recently added to Prime, in Amazon's order.","genre",""));
         JSONArray known=seeds.getJSONArray("genres");
         for(JSONObject node:doc.nodes){
             String address=MenuDocuments.link(node,reply.address());if(address.isEmpty())continue;
@@ -69,7 +78,7 @@ final class MenuBrowser {
             JSONObject seed=null;for(int i=0;i<known.length();i++){JSONObject candidate=known.getJSONObject(i);if(MenuDocuments.path(candidate.getString("address")).equals(path)){seed=candidate;break;}}
             String name=ProviderDocuments.first(node,"displayTitle","label","text","title","heading","displayName");
             if(seed!=null)name=seed.getString("title");if(name.isEmpty())continue;
-            String image=seed==null?"":seed.optString(menu==0?"movies_image":"tv_image");
+            String image=genreImage(address,menu,seed==null?"":seed.optString(menu==0?"movies_image":"tv_image"));
             rows.putIfAbsent(path,new ProviderDocuments.Title("menu:"+path,name,address,image,image,"Choose a genre to browse Prime "+(menu==0?"movies.":"TV shows."),"genre",""));
         }
         if(rows.size()<2)throw new Unavailable("Amazon did not return genre choices. Save the diagnostic report.");
@@ -78,14 +87,15 @@ final class MenuBrowser {
     Page tvGenres(Page movies){
         List<ProviderDocuments.Title> titles=new ArrayList<>();JSONArray known=seeds.optJSONArray("genres");
         for(ProviderDocuments.Title original:movies.titles()){
-            String name=original.id().equals("menu:all")?"All TV shows":original.name(),image=original.id().equals("menu:all")?seeds.optString("tv_image"):"";
+            String name=original.id().equals("menu:all")?"All TV shows":original.name(),image=original.id().equals("menu:all")?genreImage("__prime_tv__",1,seeds.optString("tv_image")):original.id().equals("menu:recent")?genreImage("__recent__/tv",1,""):"";
             if(known!=null&&!original.id().equals("menu:all"))for(int i=0;i<known.length();i++){JSONObject row=known.optJSONObject(i);if(row!=null&&MenuDocuments.path(row.optString("address")).equals(MenuDocuments.path(original.detail()))){image=row.optString("tv_image");break;}}
-            titles.add(new ProviderDocuments.Title(original.id(),name,original.detail(),image,image,"Choose a genre to browse Prime TV shows.","genre",""));
+            if(!original.id().equals("menu:all")&&!original.id().equals("menu:recent"))image=genreImage(original.detail(),1,image);titles.add(new ProviderDocuments.Title(original.id(),name,original.detail(),image,image,"Choose a genre to browse Prime TV shows.","genre",""));
         }return new Page(titles,null,movies.source(),1,"genres","TV","",true);
     }
     Page open(ProviderDocuments.Title card,Page parent,Diagnostics.Operation op)throws Exception{
         if(card.type().equals("genre")){
-            if(card.id().equals("menu:all")){List<ProviderDocuments.Title> genres=new ArrayList<>();for(ProviderDocuments.Title genre:parent.titles())if(genre.type().equals("genre")&&!genre.id().equals("menu:all"))genres.add(genre);if(genres.isEmpty())throw new Unavailable("Amazon did not provide genre catalogs. Save the diagnostic report.");return all(Request.all(new AllCursor(genres,List.of())),parent.menu(),card.name(),op);}
+            if(card.id().equals("menu:recent"))return recent(parent.menu(),op);
+            if(card.id().equals("menu:all")){List<ProviderDocuments.Title> genres=new ArrayList<>();for(ProviderDocuments.Title genre:parent.titles())if(genre.type().equals("genre")&&!genre.id().equals("menu:all")&&!genre.id().equals("menu:recent"))genres.add(genre);if(genres.isEmpty())throw new Unavailable("Amazon did not provide genre catalogs. Save the diagnostic report.");return all(Request.all(new AllCursor(genres,List.of())),parent.menu(),card.name(),op);}
             return genre(card,parent.menu(),op);
         }
         if(card.type().equals("service"))return titles(Request.get(card.detail()),3,false,"titles",card.name(),op);
@@ -95,6 +105,24 @@ final class MenuBrowser {
         PrimeApi.Reply reply=fetch(Request.get(card.detail()),op,"menu_genre_section");ProviderDocuments doc=document(reply,op,"genre_section_parse");String target=BrowseProtocol.section(doc,reply.address(),menu);
         api.log.event("genre_collection_selected","genre_scope","success",op,Diagnostics.object("genre_route",Diagnostics.route(reply.address()),"collection_route",Diagnostics.route(target),"menu",menu,"page_owned_section",true,"structure",MenuDocuments.inventory(doc)));
         return titles(Request.get(target),menu,true,"titles",card.name(),op);
+    }
+    private static String artKey(ProviderDocuments.Title card,int menu){return card.id().equals("menu:all")?menu==0?"__prime_movies__":"__prime_tv__":card.id().equals("menu:recent")?"__recent__/"+(menu==0?"movies":"tv"):"https://www.primevideo.com"+MenuDocuments.path(card.detail());}
+    private synchronized String genreImage(String address,int menu,String fallback){String key=address;if(address.startsWith("https://"))key="https://www.primevideo.com"+MenuDocuments.path(address);String current=refreshedArt.get(menu+"\n"+key);if(current!=null)return current;JSONObject row=originals.optJSONObject(key);String image=row==null?"":row.optString(menu==0?"movies":"tv");return PrimeApi.imageUrl(image)?image:fallback;}
+    synchronized void refreshGenreArt(ProviderDocuments.Title card,int menu,Page content,Diagnostics.Operation op){
+        if(!card.type().equals("genre"))return;String slot=menu+"\n"+artKey(card,menu);Set<String> used=new HashSet<>();for(Iterator<String> keys=originals.keys();keys.hasNext();){String key=keys.next();for(int scope=0;scope<2;scope++)if(!(scope+"\n"+key).equals(slot))used.add(genreImage(key,scope,""));}for(Map.Entry<String,String> owner:artOwners.entrySet())if(!owner.getKey().equals(slot))used.add(owner.getValue());
+        for(ProviderDocuments.Title candidate:content.titles()){String image=candidate.hero().isEmpty()?candidate.image():candidate.hero();if(!PrimeApi.imageUrl(image)||used.contains(image)||used.contains(candidate.id()))continue;String previous=genreImage(artKey(card,menu),menu,"");refreshedArt.put(slot,image);artOwners.put(slot,candidate.id());api.log.event("genre_artwork_metadata","artwork_refresh","success",op,Diagnostics.object("menu",menu,"source_changed",!image.equals(previous),"provider_title_original",true,"distinct_source_reserved",true));return;}
+    }
+    Page genreArtwork(Page root){List<ProviderDocuments.Title> rows=new ArrayList<>();for(ProviderDocuments.Title old:root.titles()){String image=genreImage(artKey(old,root.menu()),root.menu(),old.image());rows.add(new ProviderDocuments.Title(old.id(),old.name(),old.detail(),image,image,old.plot(),old.type(),old.year(),old.logo(),old.watch()));}return new Page(rows,root.next(),root.source(),root.menu(),root.kind(),root.heading(),root.notice(),root.primeOnly());}
+    List<String> genreOriginals(){LinkedHashSet<String> result=new LinkedHashSet<>();for(Iterator<String> keys=originals.keys();keys.hasNext();){String key=keys.next();if(key.startsWith("__purchases__"))continue;JSONObject row=originals.optJSONObject(key);for(String field:new String[]{"movies","tv"})if(row!=null&&PrimeApi.imageUrl(row.optString(field)))result.add(row.optString(field));}return new ArrayList<>(result);}
+    private Page recent(int menu,Diagnostics.Operation op)throws Exception{
+        String address=RecentCatalog.ENTRY;Set<String> seen=new HashSet<>();List<RecentCatalog.Shelf> candidates=new ArrayList<>();
+        for(int page=0;page<6&&!address.isEmpty();page++){
+            op.check();if(!seen.add(address))throw new Unavailable("Amazon repeated a Recently Added page. Save the diagnostic report.");PrimeApi.Reply reply=fetch(Request.get(address),op,"menu_recent_page");ProviderDocuments doc=document(reply,op,"recent_parse");RecentCatalog.Page found=RecentCatalog.parse(doc,reply.address(),menu);candidates.addAll(found.shelves());List<RecentCatalog.Shelf> explicit=new ArrayList<>();for(RecentCatalog.Shelf shelf:candidates)if(shelf.explicit())explicit.add(shelf);
+            api.log.event("recent_collection_discovery","recent_selection","observed",op,Diagnostics.object("menu",menu,"pages_read",page+1,"candidates",candidates.size(),"explicit_candidates",explicit.size(),"has_next_page",!found.next().isEmpty(),"release_year_filter",false));
+            if(explicit.size()>1)throw new Unavailable("Amazon returned multiple Recently Added collections. Save the diagnostic report.");if(explicit.size()==1||found.next().isEmpty()&&candidates.size()==1){RecentCatalog.Shelf selected=explicit.isEmpty()?candidates.get(0):explicit.get(0);api.log.event("recent_collection_selected","recent_selection","success",op,Diagnostics.object("menu",menu,"provider_owned_link",true,"prime_scope",true,"explicit_label",selected.explicit()));ProviderDocuments scoped=new ProviderDocuments(selected.container().toString());List<ProviderDocuments.Title> cards=MenuDocuments.cards(scoped,selected.address(),menu,true);Request next=continuation(selected.document(),scoped,selected.address(),"recent");Page result=new Page(cards,next,Request.get(RecentCatalog.ENTRY),menu,"recent","Recently Added","",true);ready(result,op,scoped);return result;}
+            address=found.next();
+        }
+        throw new Unavailable("Amazon did not expose a unique Recently Added Prime collection for this region. Save the diagnostic report.");
     }
     private Page all(Request request,int menu,String heading,Diagnostics.Operation op)throws Exception{
         ArrayDeque<ProviderDocuments.Title> genres=new ArrayDeque<>(request.all().genres());ArrayDeque<Request> pages=new ArrayDeque<>(request.all().pages());LinkedHashMap<String,ProviderDocuments.Title> rows=new LinkedHashMap<>();int reads=0;
@@ -135,7 +163,7 @@ final class MenuBrowser {
                 String target=MenuDocuments.link(entity,base);if(target.isEmpty())continue;String path=MenuDocuments.path(target);
                 if(!(path.startsWith("/channel/")||path.startsWith("/storefront/subscription/"))||path.endsWith("/default")||path.endsWith("/prime"))continue;
                 String name=ProviderDocuments.first(entity,"displayTitle","title");if(name.isEmpty())continue;String image=MenuDocuments.image(entity,false);
-                rows.putIfAbsent(path,new ProviderDocuments.Title("service:"+path,name,target,image,image,"Browse this service’s catalog. Access depends on your subscription or the title’s offer.","service",""));
+                rows.putIfAbsent(path,new ProviderDocuments.Title("service:"+path,name,target,image,image,"Browse this serviceâ€™s catalog. Access depends on your subscription or the titleâ€™s offer.","service",""));
             }
         }
         List<ProviderDocuments.Title> result=new ArrayList<>(rows.values());result.sort(Comparator.comparing(ProviderDocuments.Title::name,String.CASE_INSENSITIVE_ORDER));return result;
@@ -144,6 +172,8 @@ final class MenuBrowser {
         if(!api.hasVerifiedAccount())throw new PrimeApi.SignInRequired();
         api.profiles.ensure(op);
         if(menu==2)return titles(Request.get(HOME),menu,false,"progress","IN PROGRESS",op);
+        try{Page direct=titles(Request.get(watchlistEntry.isEmpty()?"https://www.primevideo.com/mystuff/watchlist":watchlistEntry),menu,false,"watchlist","WATCHLIST",op);watchlistEntry=direct.source().address();api.log.event("watchlist_direct_entry","menu_watchlist","success",op,Diagnostics.object("membership_fresh",true,"confirmed_collection",true));return direct;}
+        catch(PrimeApi.SignInRequired error){throw error;}catch(Exception error){op.check();watchlistEntry="";api.log.event("watchlist_direct_entry","menu_watchlist","failure",op,Diagnostics.object("bounded_rediscovery",true,"exception",Diagnostics.exception(error)));}
         PrimeApi.Reply landing=fetch(Request.get(HOME),op,"menu_watchlist_navigation");ProviderDocuments nav=document(landing,op,"watchlist_navigation_parse");
         String address="";for(JSONObject node:nav.nodes){String target=MenuDocuments.link(node,landing.address());if(target.isEmpty())continue;String path=MenuDocuments.path(target);if(path.equals("/mystuff")||path.equals("/mystuff/watchlist")||path.equals("/watchlist")){address=target;if(!path.equals("/mystuff"))break;}}
         if(address.isEmpty())throw new Unavailable("Amazon did not provide Watchlist navigation for this session. Save the diagnostic report.");
@@ -172,7 +202,7 @@ final class MenuBrowser {
         synchronized(this){if(generation!=searchGeneration)throw new InterruptedIOException("Search preparation superseded");preparedSearch=new PreparedSearch(form,home.address(),android.os.SystemClock.elapsedRealtime());}
         return landing(5,"SEARCH","Search the Prime Video catalog. Press OK to enter a title, actor, or keyword.");
     }
-    synchronized void clearPrepared(){searchGeneration++;preparedSearch=null;seasonArtwork.clear();}
+    synchronized void clearPrepared(){searchGeneration++;preparedSearch=null;seasonArtwork.clear();publicReads.clear();watchlistEntry="";refreshedArt.clear();artOwners.clear();}
     void close(){seasonArtwork.close();}
     Page more(Page page,Diagnostics.Operation op)throws Exception{
         if(page.next()==null)throw new IOException("No declared next page");
@@ -181,7 +211,7 @@ final class MenuBrowser {
         if(result==null)throw new IOException("Catalog continuation is missing");return result;
     }
     Page reload(Page page,Diagnostics.Operation op)throws Exception{
-        if(page.kind().equals("genres"))return genres(page.menu(),op);if(page.kind().equals("services"))return extras(op);
+        if(page.kind().equals("recent"))return recent(page.menu(),op);if(page.kind().equals("genres"))return genres(page.menu(),op);if(page.kind().equals("services"))return extras(op);
         if(page.kind().equals("progress")||page.kind().equals("watchlist"))return personal(page.menu(),op);
         if(page.source()==null)return page;
         if(page.source().all()!=null)return all(page.source(),page.menu(),page.heading(),op);
@@ -196,7 +226,7 @@ final class MenuBrowser {
     private Page titles(Request request,int menu,boolean primeOnly,String kind,String heading,Diagnostics.Operation op)throws Exception{
         Request current=request;int skipped=0;
         while(true){PrimeApi.Reply reply=fetch(current,op,current.collection()?"menu_collection_page":"menu_"+kind);ProviderDocuments doc=document(reply,op,"menu_title_parse");Page page=parsed(current,reply,doc,menu,primeOnly,kind,heading,op);
-            if(!Arrays.asList("titles","search").contains(kind)||!page.titles().isEmpty()||page.next()==null)return new Page(page.titles(),page.next(),request,menu,kind,heading,page.notice(),primeOnly);
+            if(!Arrays.asList("titles","search","recent").contains(kind)||!page.titles().isEmpty()||page.next()==null)return new Page(page.titles(),page.next(),request,menu,kind,heading,page.notice(),primeOnly);
             skipped++;api.log.event("catalog_filtered_page_advanced","menu_pagination","observed",op,Diagnostics.object("skipped_pages",skipped,"provider_continuation_present",true,"prime_filter",primeOnly));if(skipped>=12)throw new Unavailable("Amazon returned repeated pages without matching titles. Retry or save the diagnostic report.");current=page.next();
         }
     }
@@ -234,6 +264,7 @@ final class MenuBrowser {
         JSONObject nativePage=MenuDocuments.personalPage(doc,scope);if(nativePage!=null)page=nativePage;
         for(JSONObject node:scoped.nodes){
             boolean collection=scope.equals("progress")?Boolean.TRUE.equals(node.opt("isContinueWatching")):"Grid".equals(node.optString("containerType"));
+            if(scope.equals("recent"))collection=Arrays.asList("Grid","StandardCarousel").contains(node.optString("containerType"));
             if(collection&&!node.optString("paginationServiceToken").isEmpty()&&!Boolean.FALSE.equals(node.opt("hasMoreItems")))grids.add(node);
         }
         if(grids.isEmpty())return null;if(grids.size()!=1||page==null||capability==null)throw new Unavailable("Amazon did not provide an unambiguous next page. Save the diagnostic report.");

@@ -65,7 +65,7 @@ final class WatchedCheck {
             try{
                 prefs.edit().putString("confirmed_resume_scope","constructed-ui-scope-a").commit();
                 instrument.runOnMainSync(()->{
-                    api[0]=new PrimeApi(activity,log,"UI fixture");api[0].markVerified(true);art[0]=new Artwork(api[0]);progress[0]=new CatalogProgress(activity,api[0],()->{});
+                    api[0]=new PrimeApi(activity,log,"UI fixture");api[0].markVerified(true);art[0]=new Artwork(activity,api[0]);progress[0]=new CatalogProgress(activity,api[0],()->{});
                     progress[0].focus(List.of(),0,true);
                     scene[0]=new PrimeView(activity,art[0],new PrimeView.Actions(){public void nav(int i){}public void play(ProviderDocuments.Title t){}public void more(){}public void account(){}public void focus(ProviderDocuments.Title t){}});
                     scene[0].progress=progress[0];scene[0].diagnostics=log;scene[0].signedIn=true;scene[0].profileName="UI fixture";

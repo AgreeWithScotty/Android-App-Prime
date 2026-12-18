@@ -62,7 +62,7 @@ final class PrimeView extends View {
         else if(layout.equals("services"))drawServices(canvas);
         else{
             ProviderDocuments.Title item=titles.get(selected);
-            Bitmap hero=artwork.get(item.hero().isEmpty()?item.image():item.hero(),this::invalidate);
+            Bitmap hero=artwork.get("hero:"+nav+":"+item.id(),item.hero().isEmpty()?item.image():item.hero(),1280,720,this::invalidate);
             if(hero!=null&&!video)bitmap(canvas,hero,HeroLayout.LEFT,0,HeroLayout.WIDTH,HeroLayout.HEIGHT,255,false);
             rect(canvas,0,0,HeroLayout.LEFT,HeroLayout.HEIGHT,Color.BLACK);
             canvas.drawRect(HeroLayout.LEFT,0,HeroLayout.LEFT+HeroLayout.EDGE,HeroLayout.HEIGHT,heroFade);canvas.drawRect(HeroLayout.LEFT,0,1920,150,navigationFade);canvas.drawRect(HeroLayout.LEFT,624,1920,720,bottomFade);rect(canvas,0,720,1920,360,Color.BLACK);
@@ -103,7 +103,7 @@ final class PrimeView extends View {
         int first=Math.max(0,selected-1);float x=0;
         for(int i=first;i<Math.min(titles.size(),selected+2);i++){
             ProviderDocuments.Title item=titles.get(i);boolean active=i==selected;float width=active?(selected==0||selected==titles.size()-1?1760:1600):160;
-            Bitmap cover=artwork.get(item.image(),this::invalidate);if(cover!=null)bitmap(canvas,cover,x,120,width,880,active?172:86,true);rect(canvas,x,120,width,880,active?0x3F000000:0xC9000000);
+            Bitmap cover=artwork.get("genre:"+nav+":"+item.id(),item.image(),1920,1080,this::invalidate);if(cover!=null)bitmap(canvas,cover,x,120,width,880,active?172:86,true);rect(canvas,x,120,width,880,active?0x3F000000:0xC9000000);
             JSONObject glyph=genreType.optJSONObject(item.name());String file=glyph==null?"":glyph.optString(active?"title":"spine");
             if(!file.isEmpty())asset(canvas,"genre-type/"+file,x+(active?80:25),active?400:148,width-(active?160:50),active?280:824,255,false);
             else if(active)centered(canvas,item.name().toUpperCase(Locale.ROOT),x+80,420,width-160,120,54,Color.WHITE);
@@ -114,14 +114,14 @@ final class PrimeView extends View {
         text(canvas,"EXTRAS",84,112,1700,50,"medium",Color.WHITE,1,28);int first=selected/3*3;
         for(int i=first;i<Math.min(titles.size(),first+6);i++){
             ProviderDocuments.Title item=titles.get(i);float x=80+(i%3)*560,y=180+(i-first)/3*374;rect(canvas,x,y,536,310,Color.BLACK);
-            Bitmap logo=artwork.get(item.image(),this::invalidate);if(logo!=null)bitmap(canvas,logo,x+8,y+8,520,292,255,false);
+            Bitmap logo=artwork.get("service:"+item.id(),item.image(),600,340,this::invalidate);if(logo!=null)bitmap(canvas,logo,x+8,y+8,520,292,255,false);
             if(i==selected&&!top){rect(canvas,x,y,536,4,Color.WHITE);rect(canvas,x,y+306,536,4,Color.WHITE);rect(canvas,x,y,4,310,Color.WHITE);rect(canvas,x+532,y,4,310,Color.WHITE);}
             text(canvas,item.name(),x+10,y+316,516,40,"bold",Color.WHITE,1,24);
         }
         text(canvas,(selected+1)+" / "+titles.size(),1560,1020,300,32,"regular",0xFFB7BEC6,1,16);
     }
     private void drawCard(Canvas c,ProviderDocuments.Title item,float x,float y,boolean selected){
-        rect(c,x+8,y+16,392,220,Color.BLACK);Bitmap thumb=artwork.get(item.image(),this::invalidate);
+        rect(c,x+8,y+16,392,220,Color.BLACK);Bitmap thumb=artwork.get("card:"+nav+":"+item.id(),item.image(),420,240,this::invalidate);
         if(thumb!=null)bitmap(c,thumb,x+8,y+16,392,220,selected?255:196,false);
         else if(item.image().isEmpty())text(c,item.name(),x+20,y+76,360,100,"regular",0xFF969EA6,3,24);
         if(selected&&!top){rect(c,x+3,y+11,402,6,Color.WHITE);rect(c,x+3,y+235,402,6,Color.WHITE);rect(c,x+3,y+11,6,230,Color.WHITE);rect(c,x+399,y+11,6,230,Color.WHITE);}

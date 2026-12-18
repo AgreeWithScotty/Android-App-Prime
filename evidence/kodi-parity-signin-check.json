@@ -1,0 +1,14 @@
+{
+  "release": "0.1.25-private",
+  "scope": "real anonymous Amazon WebView declared-link navigation; provider challenge retained",
+  "email_phone_prompt_observed": false,
+  "provider_continue_shopping_challenge_observed": true,
+  "amazon_ap_signin_reached": true,
+  "credential_values_read_or_entered": false,
+  "authenticated_login_verified": false,
+  "declared_signin_link_follow_counts": [
+    1
+  ],
+  "navigation_cap": 3,
+  "physical_onn_tested": false
+}

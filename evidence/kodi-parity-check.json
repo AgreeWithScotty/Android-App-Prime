@@ -1,0 +1,48 @@
+{
+  "release": "0.1.25-private",
+  "source": "real anonymous Amazon collections/CDN originals and Android TV UI",
+  "credentials_used": false,
+  "signed_in_watchlist_or_cross_device_verified": false,
+  "physical_onn_tested": false,
+  "recently_added": [
+    {
+      "menu": 0,
+      "first_page_count": 20,
+      "after_continuation": 59,
+      "provider_order_prefix_retained": true,
+      "more_retained": false,
+      "movie_tv_scope_preserved": true,
+      "no_release_year_guess": true
+    },
+    {
+      "menu": 1,
+      "first_page_count": 17,
+      "after_continuation": 53,
+      "provider_order_prefix_retained": true,
+      "more_retained": false,
+      "movie_tv_scope_preserved": true,
+      "no_release_year_guess": true
+    }
+  ],
+  "real_concurrent_get_requests": 1,
+  "same_decoded_document_reused": true,
+  "original_image": {
+    "bytes": 3791835,
+    "width": 1920,
+    "height": 1080,
+    "actual_http_transfers_for_two_readers_and_reopen": 1,
+    "unchanged_original_bytes": true,
+    "jpeg_dimension_header_offset": 2274806,
+    "native_decoder_handles_header_after_1_mib": true
+  },
+  "actual_original_to_replacement_retains_image_until_ready": true,
+  "native_full_collection_reentry": {
+    "loaded_cards": 52,
+    "selected_index": 17,
+    "continuation_retained": true,
+    "movies_tv_position_retained": true,
+    "cached_restore_event_observed": true
+  },
+  "focused_real_provider_category_preloaded_without_activation": true,
+  "negative_signin_uri_policy_check_only": true
+}

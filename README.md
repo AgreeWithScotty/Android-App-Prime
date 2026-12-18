@@ -6,7 +6,34 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.24-private
+## Current update: 0.1.25-private
+
+Adapted the relevant Kodi0.2.82–87 changes to Android; see
+[the source-to-Android mapping and observed checks](KODI_PARITY.md).
+
+- Recently Added is available within Movies and TV. It uses Amazon's declared
+  Prime shelves, original order and continuations, with separate movie/TV scope.
+- Shared public GET responses and decoded documents are reused. Loaded public
+  categories retain appended pages, selection and continuations on reentry.
+  The collection cache expires after15min; existing independent tab-position
+  restoration remains. Profile/account changes clear the context.
+- Verified original genre artwork starts loading at launch. Visible images and
+  the focused collection take priority; nearby collections warm in the background.
+  Bounded original-image disk storage avoids duplicate transfers. The displayed
+  image stays until its replacement is decoded, without resetting the row.
+- Android's own low-RAM report sets background budgets. Original provider image
+  URLs/bytes and native adaptive playback quality are preserved.
+- Amazon WebView can follow up to3 distinct declared trusted sign-in GETs.
+  The direct Watchlist route has a bounded My Stuff rediscovery; personal
+  membership still refreshes on each visit and is never stored in the public cache.
+
+Real public-provider/native checks passed for the new collections, image cache,
+category positions, playback/remote controls, resume, preview sound, anonymous
+sign-in destination, original report Save and signed upgrade. Authenticated Watchlist,
+cross-device account state and the physical ONN/TV Downloader remain unverified.
+APK links below use the raw host directly to avoid GitHub's redirect.
+
+## Existing playback audit: 0.1.24-private
 
 Reviewed playback against current Android TV and Media3 documentation. See
 [the audit](ANDROID_TV_PLAYBACK_AUDIT.md) for sources, findings and test limits.
@@ -210,10 +237,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.24.apk)
-· [Source ZIP](https://github.com/AgreeWithScotty/Android-App-Prime/raw/refs/heads/main/dist/SmoothPrime-Android-Private-0.1.24-source.zip)
+[Download APK](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.25.apk)
+· [Source ZIP](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.25-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.24.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.25.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -226,7 +253,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.24.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.25.apk
 ```
 
 ## Diagnostics and verification
