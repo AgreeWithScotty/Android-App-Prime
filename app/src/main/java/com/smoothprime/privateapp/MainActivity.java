@@ -56,7 +56,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private String exportedReport="";
     private int epoch;
     private boolean destroyed;
-    private SignInNavigation signInLinks;
+    private boolean loginLinkFollowed;
     private static final int SAVE_REPORT=301;
     private static final long EXIT_CONFIRM_MS=3000;
     private Diagnostics.Operation exitAttempt;
@@ -328,7 +328,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
         menuPositions.clear();loadedViews.clear();browseBack.clear();page=null;lastBrowse=null;pendingReturn=null;scene.catalog(List.of(),false);
         stopPlayer("cancelled");cancel("sign_in_started");
         if(portal!=null)return;
-        signInLinks=new SignInNavigation();login=new Diagnostics.Operation("sign_in");log.event("operation_started","sign_in","started",login,Diagnostics.object("credential_entry","Amazon WebView only","passwords_read_by_app",false));
+        loginLinkFollowed=false;login=new Diagnostics.Operation("sign_in");log.event("operation_started","sign_in","started",login,Diagnostics.object("credential_entry","Amazon WebView only","passwords_read_by_app",false));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         loginLayout=new LinearLayout(this);loginLayout.setOrientation(LinearLayout.VERTICAL);loginLayout.setBackgroundColor(Color.BLACK);
         LinearLayout toolbar=new LinearLayout(this);toolbar.setPadding(16,8,16,8);toolbar.setGravity(Gravity.CENTER_VERTICAL);
@@ -352,12 +352,11 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
             @Override public void onPageFinished(WebView view,String url){
                 log.event("signin_page_finished","sign_in","observed",login,Diagnostics.object("route",Diagnostics.route(url),"authentication_cookie_present",api.cookiePresent(url)));
                 // Follow an actual provider-declared sign-in link. Never synthesize an auth callback.
-                if(signInLinks!=null&&signInLinks.followed()<3&&PrimeApi.website(url)&&!Uri.parse(url).getPath().startsWith("/ap/")){
-                    view.evaluateJavascript("JSON.stringify(Array.from(document.querySelectorAll('a[href]')).map(a=>a.href).filter(u=>u.includes('/ap/signin')||u.includes('/auth-redirect')).slice(0,16))",encoded->{
+                if(!loginLinkFollowed&&PrimeApi.website(url)&&!Uri.parse(url).getPath().startsWith("/ap/")){
+                    view.evaluateJavascript("JSON.stringify(Array.from(document.querySelectorAll('a[href]')).map(a=>a.href).find(h=>{try{const u=new URL(h);return u.pathname==='/ap/signin'||(u.pathname.startsWith('/auth-redirect')&&u.searchParams.get('signin')!=='0'&&u.searchParams.get('signout')!=='1');}catch(e){return false;}})||'')",encoded->{
                         if(portal!=view||login==null)return;
-                        try{Object outer=new JSONTokener(encoded).nextValue();JSONArray values=new JSONArray(outer instanceof String text?text:"[]");List<String> anchors=new ArrayList<>();for(int i=0;i<values.length();i++)anchors.add(values.optString(i));String target=signInLinks.next(url,anchors);
-                            log.event("provider_signin_navigation","sign_in",target.isEmpty()?"unavailable":"success",login,Diagnostics.object("declared_anchors",anchors.size(),"followed",signInLinks.followed(),"hop_limit",3,"credentials_read",false));
-                            if(!target.isEmpty()){log.event("provider_signin_link","sign_in","observed",login,Diagnostics.object("route",Diagnostics.route(target),"source","declared_page_anchor"));view.loadUrl(target);}
+                        try{Object first=new JSONTokener(encoded).nextValue();String target=first instanceof String s?new JSONTokener(s).nextValue().toString():"";
+                            if(PrimeApi.website(target)&&!target.equals(url)){loginLinkFollowed=true;log.event("provider_signin_link","sign_in","observed",login,Diagnostics.object("route",Diagnostics.route(target),"source","declared_page_anchor"));view.loadUrl(target);}
                         }catch(JSONException error){log.event("signin_link_decode","sign_in","failure",login,Diagnostics.exception(error));}
                     });
                 }

@@ -1,0 +1,20 @@
+{
+  "release": "0.1.26-private",
+  "scope": "actual restored native Android Activity/WebView and provider navigation; Cancel/Back cleanup",
+  "credentials_entered_or_read": false,
+  "authenticated_login_verified": false,
+  "physical_onn_tested": false,
+  "original_native_done_cancel_toolbar_opened": true,
+  "real_provider_page_finished": true,
+  "secure_signin_window": true,
+  "single_link_state_field_present": true,
+  "observed_provider_route": {
+    "scheme": "https",
+    "host": "www.primevideo.com",
+    "path": "/auth-redirect",
+    "query_fields": [],
+    "other_query_fields": 3
+  },
+  "cancel_destroys_portal_and_returns_catalog": true,
+  "back_destroys_portal_and_returns_catalog_without_exit": true
+}

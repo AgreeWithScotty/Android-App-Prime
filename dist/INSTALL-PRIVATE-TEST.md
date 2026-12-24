@@ -6,7 +6,19 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.25-private
+## Current update: 0.1.26-private
+
+Restored the working Android sign-in flow from 0.1.24. The Kodi-style navigation
+handler introduced in 0.1.25 has been removed. See
+[the restoration and source comparison](SIGNIN_RESTORATION.md).
+
+Original WebView navigation, Done verification, Cancel/Back cleanup, cookie
+settings and TLS handling are restored. The native sign-in UI/provider navigation,
+Cancel/Back, playback/remote controls, resume, original diagnostic Save and signed
+upgrade were checked. These checks do not establish a successful ONN account login.
+The catalog, artwork, Recently Added, playback and diagnostic-saving code is retained.
+
+## Retained catalog updates: 0.1.25-private
 
 Adapted the relevant Kodi0.2.82–87 changes to Android; see
 [the source-to-Android mapping and observed checks](KODI_PARITY.md).
@@ -23,7 +35,7 @@ Adapted the relevant Kodi0.2.82–87 changes to Android; see
   image stays until its replacement is decoded, without resetting the row.
 - Android's own low-RAM report sets background budgets. Original provider image
   URLs/bytes and native adaptive playback quality are preserved.
-- Amazon WebView can follow up to3 distinct declared trusted sign-in GETs.
+- The experimental sign-in change was withdrawn in 0.1.26.
   The direct Watchlist route has a bounded My Stuff rediscovery; personal
   membership still refreshes on each visit and is never stored in the public cache.
 
@@ -237,10 +249,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.25.apk)
-· [Source ZIP](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.25-source.zip)
+[Download APK](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.26.apk)
+· [Source ZIP](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.26-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.25.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.26.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -253,7 +265,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.25.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.26.apk
 ```
 
 ## Diagnostics and verification

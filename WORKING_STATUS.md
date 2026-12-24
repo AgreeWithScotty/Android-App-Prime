@@ -1,27 +1,21 @@
-# SMooth Prime Android TV 0.1.25-private
+# SMooth Prime Android TV 0.1.26-private
 
-Relevant Kodi0.2.82–87 updates adapted after reading the source and handoff:
-Recently Added Movies/TV via actual Prime shelves/continuations; exact public GET
-and decoded-document sharing; full loaded public collection reentry with paging
-and position; focused/adjacent preload; visible-first original artwork, bounded
-unaltered image disk cache and retained image during refresh; Android low-RAM
-budgets; bounded declared sign-in navigation and direct fresh Watchlist reads.
-Read KODI_PARITY.md for mapping, documentation, actual results and limits.
+Restored Android 0.1.24 sign-in after the user's 0.1.25 regression report.
+Removed the Kodi-style SignInNavigation helper; original loginLinkFollowed and
+sign-in method restored. The only retained addition within the method clears the
+new public catalog cache beside the existing menu-position reset. Read
+SIGNIN_RESTORATION.md before changing sign-in. All other production Java and
+93 assets are unchanged from 0.1.25. Original report/view/Save/share code exact.
 
-Native public-provider Recent/image/paging/selection checks passed. Actual native
-playback, remote controls, resume, preview/audio, anonymous sign-in destination,
-original diagnostic Save separate-UID export and signed upgrade passed. No saved
-credentials read/imported. Amazon retained its Continue shopping verification;
-email/phone form and authenticated login were not verified. Signed-in membership/progress readback, protected
-account playback, physical ONN and TV Downloader remain unverified.
+Actual native sign-in toolbar/provider navigation and Cancel/Back cleanup passed.
+This does not verify an authenticated ONN account login. No credentials entered,
+read or imported; no challenge bypassed. Native public playback/remote controls,
+focus/power/session/Home, resume and original Save passed. Signed 0.1.25 -> 0.1.26
+upgrade retained history/viewer/Save. Same package/private signer, code27,
+nondebuggable; build/debug+release lint passed. Catalog/artwork/Recently Added,
+DRM, progress, profiles and Watchlist actions retained. Dependency versions are
+unchanged; previous maintainer verification receipts are dated historical evidence.
 
-Native player/DRM wire, resume/local/cloud services, profile/Watchlist actions,
-hero geometry/preview audio and original report viewer/Save/share retained.
-Diagnostics/ReportProvider and92original assets exact. One public original-art
-metadata asset copied from Kodi. No keys/private reports/responses/account data
-or downloaded tools packaged. Same package/private signer; signed0.1.25/code26,
-nondebuggable. Build/debug+release lint passed. Maintainer versions reverified,
-no dependency change. Direct raw-host links avoid GitHub's redirect; old0.1.24
-raw and redirected links both returned the correct anonymous bytes. New live
-APK bytes must be verified after upload. Main/testing only; no release/ScottyWins
-or distribution workflow change.
+Main/testing only. No release, ScottyWins, workflow dispatch or neighboring Kodi
+changes. No keys, saved credentials, private provider responses/reports or tools
+packaged. Direct raw-host APK links remain in README/INSTALL.

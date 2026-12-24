@@ -1,5 +1,10 @@
 # Kodi updates adapted to Android TV
 
+**Sign-in correction in 0.1.26:** the Kodi-style sign-in change described below
+has been withdrawn after the user's regression report. Android uses its original
+0.1.24 sign-in flow again. Read [SIGNIN_RESTORATION.md](SIGNIN_RESTORATION.md).
+The following 0.1.25 sign-in observations are historical, not current behavior.
+
 Baseline reviewed: Kodi0.2.87 main e0cd1c480b34fbc5230e1b271df5f1bdb851d313,
 Android0.1.24 main17d6437d09ca7e1ff2ba233c696f18d05617070b.
 Read Kodi HANDOFF,0.2.82–87 implementation notes and current production modules
