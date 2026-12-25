@@ -1,13 +1,13 @@
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:33: Warning: A newer version of androidx.media3:media3-exoplayer than 1.11.1 is available: 1.11.2 [GradleDependency]
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:35: Warning: A newer version of androidx.media3:media3-exoplayer than 1.11.1 is available: 1.11.2 [GradleDependency]
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:34: Warning: A newer version of androidx.media3:media3-exoplayer-dash than 1.11.1 is available: 1.11.2 [GradleDependency]
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:36: Warning: A newer version of androidx.media3:media3-exoplayer-dash than 1.11.1 is available: 1.11.2 [GradleDependency]
     implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:35: Warning: A newer version of androidx.media3:media3-ui than 1.11.1 is available: 1.11.2 [GradleDependency]
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:37: Warning: A newer version of androidx.media3:media3-ui than 1.11.1 is available: 1.11.2 [GradleDependency]
     implementation 'androidx.media3:media3-ui:1.11.1'
                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:36: Warning: A newer version of androidx.media3:media3-session than 1.11.1 is available: 1.11.2 [GradleDependency]
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\build.gradle:38: Warning: A newer version of androidx.media3:media3-session than 1.11.1 is available: 1.11.2 [GradleDependency]
     implementation 'androidx.media3:media3-session:1.11.1'
                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -54,15 +54,21 @@ final class PrimeView extends View {
    to see if View#isInEditMode() is false, since that method will return false
    at runtime but true within a user interface editor.
 
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:335: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-        TextView title=new TextView(this);title.setText("SMOOTH PRIME  ·  Amazon sign-in");title.setTextColor(Color.WHITE);title.setTextSize(18);toolbar.addView(title,new LinearLayout.LayoutParams(0,64,1));
-                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:336: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-        Button done=new Button(this);done.setText("Done");done.setContentDescription("Finish Amazon sign-in and verify session");toolbar.addView(done);
-                                                  ~~~~~~
-C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\MainActivity.java:337: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-        Button cancel=new Button(this);cancel.setText("Cancel");toolbar.addView(cancel);
-                                                      ~~~~~~~~
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\NativeSignIn.java:28: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        LinearLayout buttons=new LinearLayout(activity);submit=new Button(activity);submit.setText("Continue");submit.setOnClickListener(v->submit());buttons.addView(submit);retry=new Button(activity);retry.setText("Try again");retry.setOnClickListener(v->start());buttons.addView(retry);Button cancel=new Button(activity);cancel.setText("Cancel");cancel.setOnClickListener(v->cancel());buttons.addView(cancel);Button save=new Button(activity);save.setText("Save diagnostic report");save.setOnClickListener(v->report.run());buttons.addView(save);root.addView(buttons);
+                                                                                                   ~~~~~~~~~~
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\NativeSignIn.java:28: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        LinearLayout buttons=new LinearLayout(activity);submit=new Button(activity);submit.setText("Continue");submit.setOnClickListener(v->submit());buttons.addView(submit);retry=new Button(activity);retry.setText("Try again");retry.setOnClickListener(v->start());buttons.addView(retry);Button cancel=new Button(activity);cancel.setText("Cancel");cancel.setOnClickListener(v->cancel());buttons.addView(cancel);Button save=new Button(activity);save.setText("Save diagnostic report");save.setOnClickListener(v->report.run());buttons.addView(save);root.addView(buttons);
+                                                                                                                                                                                                                       ~~~~~~~~~~~
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\NativeSignIn.java:28: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        LinearLayout buttons=new LinearLayout(activity);submit=new Button(activity);submit.setText("Continue");submit.setOnClickListener(v->submit());buttons.addView(submit);retry=new Button(activity);retry.setText("Try again");retry.setOnClickListener(v->start());buttons.addView(retry);Button cancel=new Button(activity);cancel.setText("Cancel");cancel.setOnClickListener(v->cancel());buttons.addView(cancel);Button save=new Button(activity);save.setText("Save diagnostic report");save.setOnClickListener(v->report.run());buttons.addView(save);root.addView(buttons);
+                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\NativeSignIn.java:28: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        LinearLayout buttons=new LinearLayout(activity);submit=new Button(activity);submit.setText("Continue");submit.setOnClickListener(v->submit());buttons.addView(submit);retry=new Button(activity);retry.setText("Try again");retry.setOnClickListener(v->start());buttons.addView(retry);Button cancel=new Button(activity);cancel.setText("Cancel");cancel.setOnClickListener(v->cancel());buttons.addView(cancel);Button save=new Button(activity);save.setText("Save diagnostic report");save.setOnClickListener(v->report.run());buttons.addView(save);root.addView(buttons);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\src\main\java\com\smoothprime\privateapp\NativeSignIn.java:34: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        clearValues();content.removeAllViews();status.setText("Connecting to Amazon…");submit.setEnabled(false);retry.setVisibility(View.GONE);int turn=++generation;Diagnostics.Operation request=new Diagnostics.Operation("native_signin_attempt");attempt=request;
+                                                              ~~~~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "SetTextI18n":
    When calling TextView#setText
@@ -77,4 +83,4 @@ C:\Users\Blazer\Documents\ChatGPT\Kodi Stream fix\Amazon\SmoothPrimeAndroid\app\
 
    https://developer.android.com/guide/topics/resources/localization.html
 
-0 errors, 10 warnings
+0 errors, 12 warnings

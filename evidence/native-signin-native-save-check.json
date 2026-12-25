@@ -1,0 +1,19 @@
+{
+  "release": "0.1.27-private",
+  "scope": "actual native sign-in dialog Save button invokes original exporter and separate-UID receiver saves complete JSONL",
+  "no_credential_input_entered": true,
+  "no_webview_in_dialog": true,
+  "receipt": {
+    "actual_content_uri_read": true,
+    "received_file_saved": true,
+    "filename": "diagnostic-report.jsonl",
+    "bytes": 242345,
+    "declared_bytes_match": true,
+    "valid_json_lines": 561,
+    "release": "0.1.27-private",
+    "read_permission_granted": true,
+    "sha256": "175a372bea498c040d3d96b5cccd2941331510143a96b6cd2e93cc3de580ad56"
+  },
+  "native_auth_http_form_and_prompt_events_included": true,
+  "logging_failure": false
+}

@@ -7,8 +7,8 @@ android {
         applicationId 'com.smoothprime.privateapp'
         minSdk 26
         targetSdk 37
-        versionCode 27
-        versionName '0.1.26-private'
+        versionCode 28
+        versionName '0.1.27-private'
         testInstrumentationRunner 'com.smoothprime.privateapp.DeviceCheck'
     }
     buildFeatures { buildConfig true }
@@ -26,10 +26,12 @@ android {
         }
         buildTypes { release { signingConfig signingConfigs.privateTest; minifyEnabled false; debuggable false } }
     }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    compileOptions { coreLibraryDesugaringEnabled true; sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError true }
 }
 dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+    implementation 'org.jsoup:jsoup:1.24.1'
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
     implementation 'androidx.media3:media3-ui:1.11.1'

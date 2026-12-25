@@ -1,5 +1,9 @@
 # Kodi updates adapted to Android TV
 
+**Superseded for sign-in by 0.1.27:** the user requires native app controls.
+Read [Native_SIGNIN.md](Native_SIGNIN.md). Historical WebView observations below
+are not the current sign-in implementation.
+
 **Sign-in correction in 0.1.26:** the Kodi-style sign-in change described below
 has been withdrawn after the user's regression report. Android uses its original
 0.1.24 sign-in flow again. Read [SIGNIN_RESTORATION.md](SIGNIN_RESTORATION.md).

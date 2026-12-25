@@ -42,8 +42,7 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
     private Diagnostics.Operation active,login;
-    private WebView portal;
-    private LinearLayout loginLayout;
+    private NativeSignIn portal;
     private PrimePlayer playback;
     private HeroPreview previews;
     private TitleLogos logos;
@@ -56,7 +55,6 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
     private String exportedReport="";
     private int epoch;
     private boolean destroyed;
-    private boolean loginLinkFollowed;
     private static final int SAVE_REPORT=301;
     private static final long EXIT_CONFIRM_MS=3000;
     private Diagnostics.Operation exitAttempt;
@@ -321,62 +319,19 @@ public final class MainActivity extends Activity implements PrimeView.Actions {
             switch(index){case 0->signIn();case 1->loadCatalog(!scene.signedIn,false);case 2->report();case 3->saveReport();case 4->shareReport();case 5->signOut();default->{} }
         }).setNegativeButton("Close",null).show();
     }
-    @SuppressLint("SetJavaScriptEnabled")
     private void signIn(){
+        if(portal!=null)return;
         epoch++;profileBusy=false;api.profiles.invalidate(true);scene.profileName="";
         preloader.clear();logos.clear();progress.clear("account_context_changed");scene.preloading=false;
         menuPositions.clear();loadedViews.clear();browseBack.clear();page=null;lastBrowse=null;pendingReturn=null;scene.catalog(List.of(),false);
         stopPlayer("cancelled");cancel("sign_in_started");
-        if(portal!=null)return;
-        loginLinkFollowed=false;login=new Diagnostics.Operation("sign_in");log.event("operation_started","sign_in","started",login,Diagnostics.object("credential_entry","Amazon WebView only","passwords_read_by_app",false));
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        loginLayout=new LinearLayout(this);loginLayout.setOrientation(LinearLayout.VERTICAL);loginLayout.setBackgroundColor(Color.BLACK);
-        LinearLayout toolbar=new LinearLayout(this);toolbar.setPadding(16,8,16,8);toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=new TextView(this);title.setText("SMOOTH PRIME  ·  Amazon sign-in");title.setTextColor(Color.WHITE);title.setTextSize(18);toolbar.addView(title,new LinearLayout.LayoutParams(0,64,1));
-        Button done=new Button(this);done.setText("Done");done.setContentDescription("Finish Amazon sign-in and verify session");toolbar.addView(done);
-        Button cancel=new Button(this);cancel.setText("Cancel");toolbar.addView(cancel);
-        loginLayout.addView(toolbar);portal=new WebView(this);WebSettings settings=portal.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);settings.setSaveFormData(false);settings.setMediaPlaybackRequiresUserGesture(true);
-        settings.setUseWideViewPort(true);settings.setLoadWithOverviewMode(true);settings.setSupportMultipleWindows(false);settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(portal,false);WebView.setWebContentsDebuggingEnabled(false);
-        // No Javascript interface, credential extraction, cookies-in-JS, or remote debugging.
-        portal.setWebViewClient(new WebViewClient(){
-            @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
-                boolean allowed=PrimeApi.website(request.getUrl().toString());
-                if(request.isForMainFrame())log.event("signin_navigation","sign_in",allowed?"observed":"failure",login,Diagnostics.object("route",Diagnostics.route(request.getUrl().toString()),"method",request.getMethod(),"allowed",allowed));
-                return !allowed;
-            }
-            @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap favicon){
-                log.event("signin_page_started","sign_in","started",login,Diagnostics.object("route",Diagnostics.route(url)));
-            }
-            @Override public void onPageFinished(WebView view,String url){
-                log.event("signin_page_finished","sign_in","observed",login,Diagnostics.object("route",Diagnostics.route(url),"authentication_cookie_present",api.cookiePresent(url)));
-                // Follow an actual provider-declared sign-in link. Never synthesize an auth callback.
-                if(!loginLinkFollowed&&PrimeApi.website(url)&&!Uri.parse(url).getPath().startsWith("/ap/")){
-                    view.evaluateJavascript("JSON.stringify(Array.from(document.querySelectorAll('a[href]')).map(a=>a.href).find(h=>{try{const u=new URL(h);return u.pathname==='/ap/signin'||(u.pathname.startsWith('/auth-redirect')&&u.searchParams.get('signin')!=='0'&&u.searchParams.get('signout')!=='1');}catch(e){return false;}})||'')",encoded->{
-                        if(portal!=view||login==null)return;
-                        try{Object first=new JSONTokener(encoded).nextValue();String target=first instanceof String s?new JSONTokener(s).nextValue().toString():"";
-                            if(PrimeApi.website(target)&&!target.equals(url)){loginLinkFollowed=true;log.event("provider_signin_link","sign_in","observed",login,Diagnostics.object("route",Diagnostics.route(target),"source","declared_page_anchor"));view.loadUrl(target);}
-                        }catch(JSONException error){log.event("signin_link_decode","sign_in","failure",login,Diagnostics.exception(error));}
-                    });
-                }
-            }
-            @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,SslError error){handler.cancel();log.event("signin_tls_error","sign_in","failure",login,Diagnostics.object("tls_error",error.getPrimaryError(),"route",Diagnostics.route(error.getUrl())));}
-            @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame())log.event("signin_load_error","sign_in","failure",login,Diagnostics.object("error_code",error.getErrorCode(),"route",Diagnostics.route(request.getUrl().toString())));}
-            @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,WebResourceResponse response){if(request.isForMainFrame())log.event("signin_http_error","sign_in","failure",login,Diagnostics.object("http_status",response.getStatusCode(),"route",Diagnostics.route(request.getUrl().toString())));}
-        });
-        portal.setDownloadListener((url,agent,disposition,mime,length)->log.event("signin_download_blocked","sign_in","failure",login,Diagnostics.object("route",Diagnostics.route(url))));
-        loginLayout.addView(portal,new LinearLayout.LayoutParams(-1,0,1));root.addView(loginLayout,match());
-        done.setOnClickListener(v->{if(portal==null)return;String url=portal.getUrl();
-            if(url==null||!PrimeApi.website(url)||!api.cookiePresent(url)){new AlertDialog.Builder(this).setMessage("Complete Amazon sign-in in the page below, then choose Done.").setPositiveButton("OK",null).show();return;}
-            // Catalog always starts at the provider storefront, never an authentication callback or a selected trailer.
-            catalogEntry="https://www.primevideo.com/storefront";CookieManager.getInstance().flush();closePortal(false);loadCatalog(true,false);
-        });
-        cancel.setOnClickListener(v->{closePortal(true);preloader.reset(scene.signedIn);showMenu(wantedMenu,false);});portal.loadUrl(catalogEntry);portal.requestFocus();
+        login=new Diagnostics.Operation("sign_in");Diagnostics.Operation nativeLogin=login;getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        log.event("operation_started","sign_in","started",login,Diagnostics.object("credential_entry","native Android TV controls","browser_created",false,"password_or_code_saved",false));
+        portal=new NativeSignIn(this,api,log,login,()->{if(destroyed||login!=nativeLogin)return;catalogEntry="https://www.primevideo.com/storefront";CookieManager.getInstance().flush();closePortal(false);loadCatalog(true,false);},()->{if(destroyed||login!=nativeLogin)return;closePortal(true);preloader.reset(scene.signedIn);showMenu(wantedMenu,false);},this::saveReport);
+        portal.start();
     }
     private void closePortal(boolean cancelled){
-        if(portal!=null){portal.stopLoading();portal.setWebViewClient(new WebViewClient());portal.loadUrl("about:blank");portal.clearHistory();portal.removeAllViews();portal.destroy();portal=null;}
-        if(loginLayout!=null){root.removeView(loginLayout);loginLayout=null;}
+        NativeSignIn nativePortal=portal;portal=null;if(nativePortal!=null)nativePortal.close();
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if(cancelled&&login!=null){login.cancel();login.finish(log,"cancelled",Diagnostics.object("reason","user_cancel"));login=null;}
         scene.requestFocus();

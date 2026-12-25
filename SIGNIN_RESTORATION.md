@@ -1,5 +1,9 @@
 # Restore the working Android sign-in flow
 
+**Superseded for sign-in by 0.1.27:** the user requires native app controls.
+Read [Native_SIGNIN.md](Native_SIGNIN.md). Historical WebView observations below
+are not the current sign-in implementation.
+
 Version 0.1.25 replaced Android's existing sign-in navigation while adapting
 Kodi changes. The user reports that this broke a previously working sign-in.
 Its anonymous emulator navigation check never established a successful account

@@ -1,0 +1,8 @@
+{
+  "checked_utc": "2026-12-25T16:21:12.220601+00:00",
+  "jsoup": "1.24.1",
+  "jsoup_maintainer": "https://jsoup.org/download",
+  "native_flow_reference": "Kodi current resources/lib/prime_signin.py; native prompts and exact declared forms, no browser",
+  "desugar_nio": "2.1.5",
+  "desugar_metadata": "https://dl.google.com/android/maven2/com/android/tools/desugar_jdk_libs_nio/maven-metadata.xml"
+}

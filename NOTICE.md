@@ -27,3 +27,7 @@ component and normal device provisioning supply DRM.
 The historical Kodi NOTICE is retained as a labeled reference in the assets;
 its Windows component descriptions do not describe this Android application.
 This project does not claim affiliation with or endorsement by Amazon or Google.
+
+Native sign-in uses jsoup 1.24.1, maintained by Jonathan Hedley, under the MIT
+license included at app/src/main/assets/licenses/jsoup-MIT.txt. Google NIO
+desugaring retains its Apache-2.0 and associated library notices.

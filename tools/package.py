@@ -41,7 +41,7 @@ def main():
     target=OUT/f'SmoothPrime-Android-Private-{filename_version}.apk';shutil.copyfile(apk,target)
     shutil.copyfile(ROOT/'README.md',OUT/'INSTALL-PRIVATE-TEST.md')
     source_paths=[]
-    for name in ('README.md','WORKING_STATUS.md','ANDROID_PLAYBACK_DECISION.md','ANDROID_TV_PLAYBACK_AUDIT.md','KODI_PARITY.md','SIGNIN_RESTORATION.md','AGENTS.md','NOTICE.md','LICENSE','.gitignore','build.gradle','settings.gradle','gradle.properties','app/build.gradle'):
+    for name in ('README.md','WORKING_STATUS.md','ANDROID_PLAYBACK_DECISION.md','ANDROID_TV_PLAYBACK_AUDIT.md','KODI_PARITY.md','SIGNIN_RESTORATION.md','Native_SIGNIN.md','AGENTS.md','NOTICE.md','LICENSE','.gitignore','build.gradle','settings.gradle','gradle.properties','app/build.gradle'):
         source_paths.append(ROOT/name)
     source_paths.extend(p for p in (ROOT/'app/src').rglob('*') if p.is_file())
     tool_names=('bootstrap.py','build.ps1','capture_emulator.py','install_sdk.py','package.py','prepare_assets.py','release_smoke.py','setup_emulator.py','start_emulator.ps1','verify_build_versions.py')
@@ -67,6 +67,7 @@ def main():
     evidence_names+=('playback-audit-check.json','playback-audit-feature-check.json','playback-audit-preservation-check.json','playback-audit-report-export-check.json','playback-audit-controls.png','playback-audit-preview-check.json')
     evidence_names+=('kodi-parity-check.json','kodi-parity-playback-check.json','kodi-parity-feature-check.json','kodi-parity-preservation-check.json','kodi-parity-report-export-check.json','kodi-parity-preview-check.json','kodi-parity-signin-check.json','kodi-parity-controls.png','kodi-parity-catalog.png')
     evidence_names+=('signin-restore-check.json','signin-restore-preservation-check.json','signin-restore-playback-check.json','signin-restore-feature-check.json','signin-restore-report-export-check.json')
+    evidence_names+=('native-signin-check.json','native-signin-preservation-check.json','native-signin-playback-check.json','native-signin-feature-check.json','native-signin-report-export-check.json','native-signin-dependencies.json','native-signin-native-save-check.json')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -113,6 +114,12 @@ def main():
         'signin_restoration_playback':json.loads((EVIDENCE/'signin-restore-playback-check.json').read_text()) if (EVIDENCE/'signin-restore-playback-check.json').exists() else None,
         'signin_restoration_resume':json.loads((EVIDENCE/'signin-restore-feature-check.json').read_text()) if (EVIDENCE/'signin-restore-feature-check.json').exists() else None,
         'signin_restoration_report_export':json.loads((EVIDENCE/'signin-restore-report-export-check.json').read_text()) if (EVIDENCE/'signin-restore-report-export-check.json').exists() else None,
+        'native_signin':json.loads((EVIDENCE/'native-signin-check.json').read_text()) if (EVIDENCE/'native-signin-check.json').exists() else None,
+        'native_signin_preservation':json.loads((EVIDENCE/'native-signin-preservation-check.json').read_text()) if (EVIDENCE/'native-signin-preservation-check.json').exists() else None,
+        'native_signin_playback':json.loads((EVIDENCE/'native-signin-playback-check.json').read_text()) if (EVIDENCE/'native-signin-playback-check.json').exists() else None,
+        'native_signin_resume':json.loads((EVIDENCE/'native-signin-feature-check.json').read_text()) if (EVIDENCE/'native-signin-feature-check.json').exists() else None,
+        'native_signin_report_export':json.loads((EVIDENCE/'native-signin-report-export-check.json').read_text()) if (EVIDENCE/'native-signin-report-export-check.json').exists() else None,
+        'native_signin_dependencies':json.loads((EVIDENCE/'native-signin-dependencies.json').read_text()) if (EVIDENCE/'native-signin-dependencies.json').exists() else None,
         'maintainer_release_verification':json.loads((EVIDENCE/'updated-version-verification.json').read_text()) if (EVIDENCE/'updated-version-verification.json').exists() else None,
         'main_menu_check':json.loads((EVIDENCE/'main-menu-check.json').read_text()) if (EVIDENCE/'main-menu-check.json').exists() else None,
         'startup_preload_check':json.loads((EVIDENCE/'startup-preload-check.json').read_text()) if (EVIDENCE/'startup-preload-check.json').exists() else None,

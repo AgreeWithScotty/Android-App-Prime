@@ -16,6 +16,7 @@
   authenticated sign-in nor granted protected Amazon playback on the ONN.
 - Keep original provider-selected titles/URLs and SMooth Prime font/art assets.
   Do not add silent source/title substitutions or invent media endpoints.
-- Preserve the Android sign-in flow restored from 0.1.24. Do not replace it
-  with Kodi sign-in navigation as part of catalog or artwork updates. Read
-  SIGNIN_RESTORATION.md and its source comparison before changing this flow.
+- Sign-in must use native app email/password and verification screens, as the
+  user explicitly clarified. Never replace these with a WebView, website,
+  browser handoff or automatic browser fallback. Read Native_SIGNIN.md first.
+  Earlier SIGNIN_RESTORATION.md describes a superseded WebView rollback.
