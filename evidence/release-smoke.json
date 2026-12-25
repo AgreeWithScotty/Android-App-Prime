@@ -1,37 +1,28 @@
 {
-  "release": "0.1.27",
-  "signed_release_install": true,
-  "upgrade_from_0_1_26_without_uninstall": true,
-  "release_launch": "success",
-  "complete_report_view_opened": true,
-  "previous_report_history_retained": true,
-  "original_save_attachment_export_verified": true,
-  "export_receipt": {
+  "release": "0.1.28-private",
+  "scope": "actual signed release upgrade, native email field/remote keyboard, original diagnostic Save to separate UID",
+  "upgrade_from": "0.1.27-private",
+  "install_r_succeeded": true,
+  "email_field_visible_and_focused": true,
+  "remote_ok_opens_keyboard": true,
+  "keyboard_back_retains_signin": true,
+  "report_history_retained": true,
+  "receipt": {
     "actual_content_uri_read": true,
     "received_file_saved": true,
     "filename": "diagnostic-report.jsonl",
-    "bytes": 97935,
+    "bytes": 107918,
     "declared_bytes_match": true,
-    "valid_json_lines": 228,
-    "release": "0.1.27-private",
+    "valid_json_lines": 242,
+    "release": "0.1.28-private",
     "read_permission_granted": true,
-    "sha256": "394c10a80b3780a70ea2c801a87d8517f2e492de9612c9356cf2c1c018cd8c1f"
+    "sha256": "2233919d7662704cbe9f5c54453b266c021396573669aaef3c7e72a1acce4e4e"
   },
-  "cold_launch_output": [
-    "Starting: Intent { cmp=com.smoothprime.privateapp/.MainActivity }",
-    "Status: ok",
-    "LaunchState: COLD",
-    "Activity: com.smoothprime.privateapp/.MainActivity",
-    "TotalTime: 450",
-    "WaitTime: 453",
-    "Complete"
-  ],
-  "emulator": "Android TV API 36 x86_64",
-  "account_sign_in_verified": false,
-  "onn_device_tested": false,
-  "real_public_stream_remote_controls_and_resume_verified_in_debug_build": true,
-  "actual_preview_video_and_sound_verified_in_debug_build": false,
-  "preview_evidence": "unchanged production preview code; previous 0.1.26 native preview observation",
-  "full_feature_fixture_unavailable_before_resources": false,
-  "signed_in_cloud_positive_position_verified": false
+  "native_signin_diagnostics_included": true,
+  "logging_failure": false,
+  "credentials_entered": false,
+  "authenticated_login_verified": false,
+  "physical_onn_tested": false,
+  "playback_production_code_exact_baseline": true,
+  "playback_retested_in_this_scoped_fix": false
 }

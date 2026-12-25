@@ -6,7 +6,24 @@ fonts and artwork. Source and signed test APKs are authorized on
 distribution workflow, PrimeScene release or ScottyWins update is authorized.
 Local signing keys, account data and downloaded tools are excluded.
 
-## Current update: 0.1.27-private
+## Current update: 0.1.28-private
+
+Fixed native email/phone entry. Sign-in starts at the same Prime Video account
+page as Kodi; it no longer appends a Prime-only settings path to Amazon's shopping
+site. The asynchronously added native input now clears AlertDialog's no-editor
+keyboard flag, so remote OK opens the TV keyboard.
+
+The actual Amazon email form passed visible-field bounds, remote OK, text entry
+and clearing, keyboard Back, and dialog Cancel/Back checks on the task-owned TV
+emulator. The signed 0.1.27-to-0.1.28 update and original diagnostic Save passed.
+No account credentials were submitted; completed account login and physical ONN
+behavior remain unverified. Only NativeSignIn changes in production; playback,
+resume, diagnostics, catalog and profiles are exact baseline code.
+See [native sign-in details and Android references](Native_SIGNIN.md),
+[entry check](evidence/email-entry-check.json), and
+[signed update and Save](evidence/email-entry-release-check.json).
+
+## Retained native sign-in: 0.1.27-private
 
 Amazon sign-in now uses **native Android TV app screens**, with no WebView,
 website display or external browser handoff. Native fields represent Amazon's
@@ -254,10 +271,10 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 
 ## Install the signed test update
 
-[Download APK](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.27.apk)
-· [Source ZIP](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.27-source.zip)
+[Download APK](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.28.apk)
+· [Source ZIP](https://raw.githubusercontent.com/AgreeWithScotty/Android-App-Prime/main/dist/SmoothPrime-Android-Private-0.1.28-source.zip)
 
-1. Transfer `SmoothPrime-Android-Private-0.1.27.apk` using the existing TV transfer
+1. Transfer `SmoothPrime-Android-Private-0.1.28.apk` using the existing TV transfer
    method and install it over the previous test app. The package and signing
    identity are retained; do not uninstall to update.
 2. Open SMooth Prime. A previously verified account retains its signed-in header
@@ -270,7 +287,7 @@ A held Back counts once. There is no upper-right on-screen Stop button.
 With an already authorized Android debugging connection:
 
 ```text
-adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.27.apk
+adb -s DEVICE_SERIAL install -r SmoothPrime-Android-Private-0.1.28.apk
 ```
 
 ## Diagnostics and verification
@@ -335,8 +352,9 @@ protocol obtains its manifest and license. No stream URL, account security level
 alternative title or quality fallback is fabricated. Android capabilities choose
 the requested quality; the provider can grant less or refuse playback.
 
-Maintainer metadata reverified AGP9.5.3, Media3/session1.11.1 and Gradle9.9.4 for
-this build. See `updated-version-verification.json`. No new dependency was added.
+Existing AGP9.5.3, Media3/session1.11.1 and Gradle9.9.4 dependencies remain
+unchanged for this input fix. Their earlier maintainer checks are dated historical
+evidence in `updated-version-verification.json`, not a claim of current releases.
 The local Windows build uses the retained Android SDK/JDK toolchain:
 
 ```powershell

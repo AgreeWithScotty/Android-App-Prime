@@ -1,0 +1,28 @@
+{
+  "release": "0.1.28-private",
+  "scope": "actual signed release upgrade, native email field/remote keyboard, original diagnostic Save to separate UID",
+  "upgrade_from": "0.1.27-private",
+  "install_r_succeeded": true,
+  "email_field_visible_and_focused": true,
+  "remote_ok_opens_keyboard": true,
+  "keyboard_back_retains_signin": true,
+  "report_history_retained": true,
+  "receipt": {
+    "actual_content_uri_read": true,
+    "received_file_saved": true,
+    "filename": "diagnostic-report.jsonl",
+    "bytes": 107918,
+    "declared_bytes_match": true,
+    "valid_json_lines": 242,
+    "release": "0.1.28-private",
+    "read_permission_granted": true,
+    "sha256": "2233919d7662704cbe9f5c54453b266c021396573669aaef3c7e72a1acce4e4e"
+  },
+  "native_signin_diagnostics_included": true,
+  "logging_failure": false,
+  "credentials_entered": false,
+  "authenticated_login_verified": false,
+  "physical_onn_tested": false,
+  "playback_production_code_exact_baseline": true,
+  "playback_retested_in_this_scoped_fix": false
+}

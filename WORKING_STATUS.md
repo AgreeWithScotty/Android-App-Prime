@@ -1,24 +1,13 @@
-# SMooth Prime Android TV 0.1.27-private
+# SMooth Prime 0.1.28-private
 
-Native email/password/verification app screens replace WebView sign-in as the
-user explicitly requires. No website, external browser, custom tab or browser
-fallback. Read Native_SIGNIN.md for provider-form contract and verification.
-Reference: Kodi current prime_signin.py native prompts. Native Android controls
-represent declared forms, hidden/submit values and choices. Same-origin Amazon
-/ap/ POSTs only; redirects/cookies/TLS scoped; no guessed auth/stream URLs,
-saved credentials, cookie import or challenge bypass. Native failure has
-Retry/Cancel/original Save. Existing server session check remains mandatory.
-
-Actual anonymous provider email prompt rendered natively; zero WebViews,
-native focus, secure window, disabled state saving and Back/Cancel cleanup
-observed. No credentials submitted. Password/MFA completion and authenticated
-ONN login remain unverified. Actual public native playback/remote, resume,
-original diagnostic export and signed0.26->27 upgrade passed. Player/DRM,
-progress/catalog/artwork/profile/Watchlist code, original report/view/Save/share,
-Diagnostics/ReportProvider and93assets exact. Same package/private signer,
-code28, nondebuggable. Build/lint passed. Added maintainer-verified jsoup1.24.1
-and Google NIO desugaring2.1.5; playback dependencies retained.
-
-Main/testing only; no release, ScottyWins, workflow dispatch or Kodi changes.
-Keys, account state, raw private responses/reports and tools excluded. Native
-request/redirect/form/attempt/cookie outcomes logged without values/secrets.
+Native email/phone entry fix: Prime Video account entry route matches Kodi;
+AlertDialog's no-editor IME flag is cleared after the real account fields arrive.
+Actual provider/native TV checks verify visible email input, remote OK keyboard,
+noncredential text entry/clearing, Back, Cancel and callback cleanup. Signed
+0.1.27-to-0.1.28 upgrade, retained report history and original diagnostic Save
+to a separate UID passed. No real credentials or authenticated account completion.
+Physical ONN untested. Only NativeSignIn.java changes in production; all other
+138 production files exact, including playback/resume/DRM/original exporter.
+Dependencies unchanged. Same package and private signing identity, code29.
+Main/testing only; no release/workflow/ScottyWins. Private reports/keys excluded.
+See email-entry-*.json for current checks; other versioned evidence is historical.

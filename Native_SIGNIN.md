@@ -64,3 +64,33 @@ Evidence: native-signin-check.json, native-signin-preservation-check.json,
 native-signin-playback-check.json, native-signin-feature-check.json,
 native-signin-report-export-check.json, native-signin-dependencies.json,
 native-signin-native-save-check.json and release-smoke.json. The earlier sign-in-restoration checks are historical.
+
+## 0.1.28 email/phone entry correction
+
+The real 0.1.27 attempt used a discovered www.amazon.com origin plus /settings/,
+which reached shopping-site navigation and returned no usable account form.
+PrimeVideo /settings/ is not a path to append to every Amazon origin. Entry now
+uses the same https://www.primevideo.com/settings/ as Kodi, letting Amazon's own
+redirects select the account form and regional destination.
+
+With that correction the actual provider returned a native email field, but the
+remote OK keyboard check failed. The dialog opened before its asynchronous
+EditText existed, so AlertDialog automatically set FLAG_ALT_FOCUSABLE_IM. The
+field could receive focus while the window blocked keyboard input. Render now
+clears that flag and enables adjustResize after the actual native fields arrive.
+No form parser, transport, credential submission, playback or exporter rewrite.
+
+Android documents the automatic editor flag in [AlertDialog](https://developer.android.com/reference/android/app/AlertDialog),
+keyboard resizing in [input visibility](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/visibility),
+and actual D-pad testing in [TV navigation](https://developer.android.com/training/tv/get-started/navigation).
+The new real-provider check measures a fully visible 91px email field, presses
+remote OK, observes the actual IME, enters/clears noncredential test text, then
+uses Back to dismiss the keyboard while retaining sign-in. Cancel/Back and stale
+callback cleanup pass. Signed release upgrade/keyboard/original Save are checked
+separately. The earlier 0.1.27 field-existence/focus check did not test keyboard
+opening, and must not be used as that proof.
+
+No account credentials submitted, no authenticated completion or physical ONN
+test. Playback is retained by exact production source comparison, not a new
+playback run. All other 138 production Java/manifest/resource/asset files match
+0.1.27. Main/testing only; no release branch, workflows or ScottyWins.

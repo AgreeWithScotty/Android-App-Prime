@@ -21,7 +21,7 @@ final class NativeSignIn {
     private final AlertDialog dialog;private final LinearLayout content;private final TextView status;private final Button submit,retry;private final Map<String,EditText> inputs=new LinkedHashMap<>();private final Map<String,RadioGroup> groups=new LinkedHashMap<>();private final Map<Integer,NativeAuthProtocol.Choice> choices=new HashMap<>();
     private volatile boolean closed;private volatile Diagnostics.Operation attempt;private NativeAuthProtocol.Page page;private NativeAuthProtocol.Form form;private int steps,generation;private final String entry;
     NativeSignIn(Activity activity,PrimeApi api,Diagnostics log,Diagnostics.Operation login,Runnable completed,Runnable cancelled,Runnable report){
-        this.activity=activity;this.api=api;this.log=log;this.login=login;this.completed=completed;this.cancelled=cancelled;this.report=report;transport=new NativeAuthTransport(api);entry=(api.account==null?"https://www.primevideo.com":api.account.base())+"/settings/";
+        this.activity=activity;this.api=api;this.log=log;this.login=login;this.completed=completed;this.cancelled=cancelled;this.report=report;transport=new NativeAuthTransport(api);entry="https://www.primevideo.com/settings/";
         LinearLayout root=new LinearLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(32,20,32,16);root.setBackgroundColor(0xFF101820);root.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         status=new TextView(activity);status.setTextColor(Color.WHITE);status.setTextSize(19);status.setPadding(0,0,0,16);root.addView(status);
         ScrollView scroll=new ScrollView(activity);content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -53,6 +53,9 @@ final class NativeSignIn {
         for(NativeAuthProtocol.Choice choice:form.choices()){
             RadioGroup group=groups.get(choice.name());if(group==null){group=new RadioGroup(activity);group.setOrientation(RadioGroup.VERTICAL);groups.put(choice.name(),group);content.addView(group);}RadioButton radio=new RadioButton(activity);radio.setId(View.generateViewId());radio.setText(choice.label().isEmpty()?"Verification option "+(group.getChildCount()+1):choice.label());radio.setTextColor(Color.WHITE);choices.put(radio.getId(),choice);group.addView(radio);if(group.getCheckedRadioButtonId()==-1)group.check(radio.getId());
         }
+        // AlertDialog was shown before its asynchronous account fields existed.
+        // Remove its no-editor IME flag when real native fields arrive.
+        Window window=dialog.getWindow();if(window!=null){window.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);}
         submit.setText(form.prompts().stream().anyMatch(p->p.kind().equals("password"))?"Sign in":form.prompts().stream().anyMatch(p->p.kind().equals("code"))?"Verify":"Continue");submit.setEnabled(true);retry.setVisibility(View.GONE);if(inputs.isEmpty())submit.requestFocus();else inputs.values().iterator().next().requestFocus();
         log.event("native_signin_prompt_presented","native_signin_ui","success",login,Diagnostics.object("field_count",inputs.size(),"choice_groups",groups.size(),"approval",form.approval(),"native_edit_text",true,"browser_created",false,"password_or_code_saved",false));
     }

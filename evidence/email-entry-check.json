@@ -1,0 +1,29 @@
+{
+  "release": "0.1.28-private",
+  "source": "actual anonymous Amazon account form and native Android TV dialog",
+  "credentials_entered_or_read": false,
+  "credential_post_sent": false,
+  "authenticated_login_verified": false,
+  "physical_onn_tested": false,
+  "email_field_measured_height": 91,
+  "email_field_visible_height": 91,
+  "email_field_fully_visible": true,
+  "remote_ok_opens_keyboard": true,
+  "noncredential_keyboard_text_entered_and_cleared": true,
+  "keyboard_back_keeps_signin_open": true,
+  "actual_provider_form_native_labels": [
+    "Email or mobile number"
+  ],
+  "native_edit_text_fields": 1,
+  "webviews_created": 0,
+  "external_browser_handoff": false,
+  "native_field_focus": true,
+  "native_input_state_not_saved": true,
+  "actual_password_field_observed": false,
+  "password_mask_verified_on_actual_form": false,
+  "secure_window": true,
+  "actual_hidden_and_submit_fields_preserved": true,
+  "negative_external_and_non_auth_action_checks_only": true,
+  "native_cancel_returns_catalog": true,
+  "native_back_and_stale_callback_cleanup": true
+}

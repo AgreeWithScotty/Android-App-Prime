@@ -68,6 +68,7 @@ def main():
     evidence_names+=('kodi-parity-check.json','kodi-parity-playback-check.json','kodi-parity-feature-check.json','kodi-parity-preservation-check.json','kodi-parity-report-export-check.json','kodi-parity-preview-check.json','kodi-parity-signin-check.json','kodi-parity-controls.png','kodi-parity-catalog.png')
     evidence_names+=('signin-restore-check.json','signin-restore-preservation-check.json','signin-restore-playback-check.json','signin-restore-feature-check.json','signin-restore-report-export-check.json')
     evidence_names+=('native-signin-check.json','native-signin-preservation-check.json','native-signin-playback-check.json','native-signin-feature-check.json','native-signin-report-export-check.json','native-signin-dependencies.json','native-signin-native-save-check.json')
+    evidence_names+=('email-entry-check.json','email-entry-preservation-check.json','email-entry-release-check.json')
     source_paths.extend(EVIDENCE/n for n in evidence_names if (EVIDENCE/n).exists())
     validation={'scope':'main/testing test artifacts only; no release or ScottyWins promotion','app_version':app_version,'version_code':int(version_code),'apk':{'name':target.name,'bytes':target.stat().st_size,'sha256':digest(target),'signature_verified':True,'same_signing_identity_as_0_1_0':True,'debuggable':False,'assets_exact':True,'zip_crc_valid':True},
         'lint':lint,'versions':versions,'live_device_check':json.loads((EVIDENCE/'live-provider-device-check.json').read_text()) if (EVIDENCE/'live-provider-device-check.json').exists() else None,
@@ -120,6 +121,7 @@ def main():
         'native_signin_resume':json.loads((EVIDENCE/'native-signin-feature-check.json').read_text()) if (EVIDENCE/'native-signin-feature-check.json').exists() else None,
         'native_signin_report_export':json.loads((EVIDENCE/'native-signin-report-export-check.json').read_text()) if (EVIDENCE/'native-signin-report-export-check.json').exists() else None,
         'native_signin_dependencies':json.loads((EVIDENCE/'native-signin-dependencies.json').read_text()) if (EVIDENCE/'native-signin-dependencies.json').exists() else None,
+        'email_entry_current':{name:json.loads((EVIDENCE/name).read_text()) for name in ('email-entry-check.json','email-entry-preservation-check.json','email-entry-release-check.json')},
         'maintainer_release_verification':json.loads((EVIDENCE/'updated-version-verification.json').read_text()) if (EVIDENCE/'updated-version-verification.json').exists() else None,
         'main_menu_check':json.loads((EVIDENCE/'main-menu-check.json').read_text()) if (EVIDENCE/'main-menu-check.json').exists() else None,
         'startup_preload_check':json.loads((EVIDENCE/'startup-preload-check.json').read_text()) if (EVIDENCE/'startup-preload-check.json').exists() else None,
