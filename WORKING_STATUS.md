@@ -1,13 +1,14 @@
-# SMooth Prime 0.1.28-private
+# SMooth Prime0.1.29-private
 
-Native email/phone entry fix: Prime Video account entry route matches Kodi;
-AlertDialog's no-editor IME flag is cleared after the real account fields arrive.
-Actual provider/native TV checks verify visible email input, remote OK keyboard,
-noncredential text entry/clearing, Back, Cancel and callback cleanup. Signed
-0.1.27-to-0.1.28 upgrade, retained report history and original diagnostic Save
-to a separate UID passed. No real credentials or authenticated account completion.
-Physical ONN untested. Only NativeSignIn.java changes in production; all other
-138 production files exact, including playback/resume/DRM/original exporter.
-Dependencies unchanged. Same package and private signing identity, code29.
-Main/testing only; no release/workflow/ScottyWins. Private reports/keys excluded.
-See email-entry-*.json for current checks; other versioned evidence is historical.
+Native keyboard Continue/Sign in/Verify invokes existing Submit. Next advances
+between inputs. Android30+ keyboard Back focuses Submit. Selected native buttons
+use white fill/black text/cyan border; D-pad field/button navigation explicit.
+Actual anonymous form keyboard/Enter/local validation/focus/highlight checks and
+signed28->29 update/original diagnostic Save pass. No credentials submitted;
+physical Hisense/password/MFA/completed account login remain unverified.
+Only NativeSignIn.java changes in production;138 other main files exact,
+including transport/parser/player/DRM/progress/resume/original exporter/assets.
+No dependency changes. Same package/private signer; versionCode30.
+Main/testing only; no release/workflow/ScottyWins. Private account data, reports
+and signing keys excluded. Current evidence signin-actions-*.json; previous
+versioned receipts remain historical. See Native_SIGNIN.md for scope and limits.

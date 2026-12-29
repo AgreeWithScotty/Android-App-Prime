@@ -94,3 +94,42 @@ No account credentials submitted, no authenticated completion or physical ONN
 test. Playback is retained by exact production source comparison, not a new
 playback run. All other 138 production Java/manifest/resource/asset files match
 0.1.27. Main/testing only; no release branch, workflows or ScottyWins.
+
+## 0.1.29 keyboard actions and clear remote focus
+
+The final native input advertises DONE with the current Continue/Sign in/Verify
+label and handles the editor action through the existing Submit path. Earlier
+fields use NEXT and move focus/keyboard to the next input. Enter also reaches
+the same path. Empty fields remain local validation failures; while a request
+is pending, duplicate editor/Submit actions are ignored. No parser, transport,
+provider route, credential POST or completion-policy change.
+
+On Android30+, actual IME visibility changes move focus from an editor to Submit
+when Back dismisses the keyboard. Explicit D-pad Up/Down links connect the field
+and Submit. Native buttons use white fill/black text/cyan border when focused,
+dark fill/white text otherwise, and a distinct disabled state. Focus and editor
+actions plus required-field failures log operation/time/control/action structure
+without field values. The original diagnostic Save and report UI remain exact.
+
+References: [Android editor actions](https://developer.android.com/reference/android/widget/TextView.OnEditorActionListener),
+[EditorInfo actionLabel](https://developer.android.com/reference/android/view/inputmethod/EditorInfo#actionLabel),
+and [clear TV focus](https://developer.android.com/training/tv/get-started/navigation).
+Actual anonymous provider form checks observed a visible email field, real TV
+keyboard, Enter invoking empty-field validation without Back, keyboard action
+label, Back selecting Submit, D-pad movement and actual button drawable/text
+colors. The first reopening check ran before the real IME close animation ended;
+waiting350ms for that animation made reopening/Enter pass. No production change
+was added for that test timing. Signed update/Save is separately recorded.
+
+No account credentials submitted or authenticated login claim. Actual password
+or verification screens, multi-field provider forms and the physical Hisense
+remain unverified. Existing reported password failure has no new device report.
+Local discovery found only two ONN debugging connections with NEC/Samsung HDMI
+identification; no Hisense connection was available. Do not control those boxes
+as if they were the Hisense or claim its diagnostics were retrieved.
+
+The missing explicit setDoOutput flag was investigated separately: an actual
+anonymous fixed-field POST on unchanged0.1.28 returned HTTP200/provider error,
+so the proposed pre-send failure did NOT reproduce. No speculative transport
+patch was made. This release addresses keyboard/Submit navigation, not a proven
+provider password failure. Main/testing only; no public release promotion.
